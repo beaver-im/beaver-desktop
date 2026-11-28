@@ -154,8 +154,7 @@ export const useMessageStore = defineStore('useMessageStore', {
       })
 
       if (result.list && result.list.length > 0) {
-        // 后端返回的是时间正序的数据（最旧的在前）
-        // 需要反转为时间倒序存储（最新的在数组末尾）
+        // 后端按 seq 降序返回，反转为时间正序存储（最旧在前，最新在后）
         const reversedList = [...result.list].reverse()
         // 加载期间用户可能已经发出去一条，不能用这次查询结果把它盖掉
         const current = this.chatHistory.get(conversationId) || []
@@ -239,16 +238,19 @@ export const useMessageStore = defineStore('useMessageStore', {
         return
       }
 
-      // 如果没有找到相同messageId，再通过seq去重（正常的消息接收）
-      existingIndex = history.findIndex(m => m.seq === message.seq)
-      if (existingIndex !== -1) {
-        // seq 重复是严重错误，但为了健壮性，我们更新消息
-        history.push(message)
-      }
-      else {
-        history.push(message)
+      // 如果没有找到相同 messageId，再对已落序消息通过 seq 去重
+      if (message.seq > 0) {
+        existingIndex = history.findIndex(m => m.seq === message.seq)
+        if (existingIndex !== -1) {
+          history[existingIndex] = { ...history[existingIndex], ...message }
+          this.chatHistory.set(conversationId, [...history])
+          this.dropFinishedStreams(conversationId, message.sender?.userId)
+          this.updateConversationPreview(conversationId, message)
+          return
+        }
       }
 
+      history.push(message)
       this.chatHistory.set(conversationId, history)
 
       // 终稿已经进来了，清掉同一发送者已经说完的草稿，避免和正式气泡叠在一起。
@@ -269,34 +271,32 @@ export const useMessageStore = defineStore('useMessageStore', {
     },
 
     /**
-     * @description: 根据seq范围拉取消息数据（用于处理后台推送通知）
-     * 大厂IM的做法：收到推送后主动拉取数据，避免推送大量数据
+     * @description: 根据seq范围拉取消息数据（用于处理后台推送/同步通知）
      */
     async fetchMessagesBySeqRange(conversationId: string, minSeq: number, maxSeq: number) {
+      if (maxSeq < minSeq)
+        return
+
       try {
         logger.info({
           text: '开始拉取消息数据',
           data: { conversationId, minSeq, maxSeq },
         })
-        // 调用后端API获取指定seq之后的消息（增量同步）
-        // 由于当前API设计是加载比seq更小的消息，我们需要反向思考
-        // 这里暂时保持原逻辑，后续可以考虑扩展API支持afterSeq参数
-        const result = await electron.database.chat.getChatHistory({
+        const result = await electron.database.chat.getChatMessagesBySeqRange({
           conversationId,
-          limit: maxSeq - minSeq + 1, // 加载指定范围的消息
+          startSeq: minSeq,
+          endSeq: maxSeq,
         })
         logger.info({
-          text: '拉取消息数据',
-          data: result,
+          text: '拉取消息数据完成',
+          data: { conversationId, count: result?.list?.length || 0 },
         })
 
         if (result && result.list && result.list.length > 0) {
-          // 将消息添加到store中
           for (const message of result.list) {
             this.addMessage(conversationId, message)
           }
 
-          // 更新分页状态的最大序列号
           const pagination = this.messagePagination.get(conversationId)
           if (pagination) {
             pagination.currentMaxSeq = Math.max(pagination.currentMaxSeq, maxSeq)

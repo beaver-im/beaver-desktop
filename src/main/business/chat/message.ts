@@ -194,6 +194,52 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
   }
 
   /**
+   * 批量补齐消息发送者信息并转换为前端消息格式
+   */
+  private async formatChatMessages(messages: any[]) {
+    const senderIds = [...new Set(messages.map((m: any) => m.sendUserId).filter((id: string) => id && id.trim()))]
+    await this.ensureLocalSenders(senderIds as string[])
+
+    const senderInfoMap = new Map()
+    if (senderIds.length > 0) {
+      try {
+        const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
+        senderDetails.forEach((detail) => {
+          senderInfoMap.set(detail.userId, {
+            userId: detail.userId,
+            nickName: detail.nickName,
+            avatar: detail.avatar,
+            userType: detail.userType,
+          })
+        })
+      }
+      catch (error) {
+        this.logger.error({ text: '获取聊天历史发送者信息失败', data: { senderCount: senderIds.length, error: (error as Error)?.message } })
+      }
+    }
+
+    return messages.map((message: any) => {
+      const senderDetail = senderInfoMap.get(message.sendUserId)
+      return {
+        id: message.id,
+        messageId: message.messageId,
+        conversationId: message.conversationId,
+        seq: message.seq,
+        msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg,
+        sender: {
+          userId: message.sendUserId || '',
+          avatar: senderDetail?.avatar || '',
+          nickName: senderDetail?.nickName || (message.sendUserId ? '用户' : '系统消息'),
+          userType: senderDetail?.userType ?? 1,
+        },
+        created_at: message.createdAt ? new Date(Number(message.createdAt) * 1000) : new Date(),
+        status: 0,
+        sendStatus: message.sendStatus || 0,
+      }
+    })
+  }
+
+  /**
    * 获取聊天历史
    */
   async getChatHistory(_header: ICommonHeader, params: IChatHistoryReq): Promise<IChatHistoryRes> {
@@ -209,51 +255,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       // 判断是否还有更多数据（返回 limit+1 条，如果超过 limit 条说明有更多数据）
       const hasMore = messages.length > limit
       const actualMessages = hasMore ? messages.slice(0, limit) : messages
-
-      // 业务逻辑：获取所有发送者ID（排除空值）
-      const senderIds = [...new Set(actualMessages.map((m: any) => m.sendUserId).filter((id: string) => id && id.trim()))]
-
-      await this.ensureLocalSenders(senderIds as string[])
-
-      // 业务逻辑：获取发送者信息
-      const senderInfoMap = new Map()
-      if (senderIds.length > 0) {
-        try {
-          const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
-          senderDetails.forEach((detail) => {
-            senderInfoMap.set(detail.userId, {
-              userId: detail.userId,
-              nickName: detail.nickName,
-              avatar: detail.avatar,
-              userType: detail.userType,
-            })
-          })
-        }
-        catch (error) {
-          this.logger.error({ text: '获取聊天历史发送者信息失败', data: { conversationId, senderCount: senderIds.length, error: (error as Error)?.message } })
-        }
-      }
-
-      // 业务逻辑：转换数据格式以匹配前端期望的API响应格式
-      const formattedMessages = actualMessages.map((message: any) => {
-        const senderDetail = senderInfoMap.get(message.sendUserId)
-        return {
-          id: message.id,
-          messageId: message.messageId,
-          conversationId: message.conversationId,
-          seq: message.seq,
-          msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg, // 解析JSON字符串
-          sender: {
-            userId: message.sendUserId || '',
-            avatar: senderDetail?.avatar || '',
-            nickName: senderDetail?.nickName || (message.sendUserId ? '用户' : '系统消息'),
-            userType: senderDetail?.userType ?? 1,
-          },
-          // 按照你的要求简写：
-          created_at: message.createdAt ? new Date(Number(message.createdAt) * 1000) : new Date(),
-          sendStatus: message.sendStatus || 0, // 发送状态（前端需要）
-        }
-      })
+      const formattedMessages = await this.formatChatMessages(actualMessages)
 
       return {
         count: formattedMessages.length, // 当前页的数量
@@ -279,36 +281,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         startSeq: params.startSeq,
         endSeq: params.endSeq,
       })
-
-      // 获取发送者信息
-      const senderIds = [...new Set(messages.map((m: any) => m.sendUserId).filter((id: any) => id))]
-      await this.ensureLocalSenders(senderIds as string[])
-      const senderInfoMap = new Map()
-      if (senderIds.length > 0) {
-        const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
-        senderDetails.forEach(d => senderInfoMap.set(d.userId, d))
-      }
-
-      const list = messages.map((m: any) => {
-        const sender = senderInfoMap.get(m.sendUserId)
-        return {
-          id: m.id,
-          messageId: m.messageId,
-          conversationId: m.conversationId,
-          seq: m.seq,
-          msg: typeof m.msg === 'string' ? JSON.parse(m.msg) : m.msg,
-          sender: {
-            userId: m.sendUserId || '',
-            avatar: sender?.avatar || '',
-            nickName: sender?.nickName || (m.sendUserId ? '用户' : '系统消息'),
-            userType: sender?.userType ?? 1,
-          },
-          created_at: m.createdAt ? new Date(Number(m.createdAt) * 1000) : new Date(),
-          status: 0,
-          sendStatus: m.sendStatus || 0,
-        }
-      })
-
+      const list = await this.formatChatMessages(messages)
       return { list } as any
     }
     catch (error) {

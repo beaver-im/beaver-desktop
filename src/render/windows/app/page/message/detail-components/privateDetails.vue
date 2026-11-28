@@ -170,19 +170,6 @@ export default defineComponent({
       return conversationStore.getConversationInfo(currentId)
     })
 
-    // 监听会话ID变化，确保会话数据存在
-    watch(() => messageViewStore.currentChatId, async (newConversationId) => {
-      if (newConversationId) {
-        try {
-          // 确保会话存在，如果不存在会自动从数据库/服务端获取
-          await conversationStore.initConversationById(newConversationId)
-        }
-        catch (error) {
-          logger.error({ text: '初始化会话失败', data: { error } })
-        }
-      }
-    }, { immediate: true })
-
     // 监听会话信息变化，初始化设置状态
     watch(currentConversationInfo, (info) => {
       if (info) {

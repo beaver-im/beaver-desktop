@@ -19,7 +19,7 @@
  * beaver-desktop-header-v2
  */
 
-import { and, desc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm'
 import { chats } from 'mainModule/database/tables/chat/message'
 import Logger from 'mainModule/utils/logger';
 const logger = new Logger('message')
@@ -108,16 +108,15 @@ class dBServiceMessage extends BaseService {
     logger.info({ text: 'getChatHistory 开始' })
     const { seq, limit = 20 } = req
 
-    let query = this.db.select().from(chats).where(eq(chats.conversationId as any, req.conversationId as any))
-
+    const conditions = [eq(chats.conversationId as any, req.conversationId as any)]
     if (seq !== undefined && seq !== null) {
       // 如果传入了seq，加载比这个seq更小的消息（历史消息）
-      query = query.where(lt(chats.seq as any, seq))
+      conditions.push(lt(chats.seq as any, seq))
     }
 
     // 获取消息列表 - 按seq降序排列，确保最新的消息在前
     // limit + 1 用于判断是否还有更多数据
-    const messages = await query.orderBy(desc(chats.seq as any)).limit(limit + 1).all()
+    const messages = await this.db.select().from(chats).where(and(...conditions)).orderBy(desc(chats.seq as any)).limit(limit + 1).all()
     return messages
   }
 
@@ -132,7 +131,7 @@ class dBServiceMessage extends BaseService {
         lte(chats.seq as any, req.endSeq as any),
         eq(chats.conversationId as any, req.conversationId as any),
       ),
-    ).orderBy(chats.seq, 'asc').all()
+    ).orderBy(asc(chats.seq as any)).all()
     return messages
   }
 

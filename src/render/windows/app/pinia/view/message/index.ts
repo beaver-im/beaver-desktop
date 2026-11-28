@@ -21,17 +21,22 @@
 
 import type { IChatHistory } from 'commonModule/type/ajax/chat'
 import { CacheType } from 'commonModule/type/cache/cache'
+import { ChatType } from 'commonModule/utils/conversation/chatType'
 import { defineStore } from 'pinia'
-import { calculateImageSize } from 'renderModule/utils/image/index'
-import { useConversationStore } from '../../conversation/conversation'
 import { AudioPlayer } from 'renderModule/core/media/audio'
-import Logger from 'renderModule/utils/logger';
+import { calculateImageSize } from 'renderModule/utils/image/index'
+import Logger from 'renderModule/utils/logger'
+import { useConversationStore } from '../../conversation/conversation'
+import { useGroupStore } from '../../group/group'
+import { useGroupMemberStore } from '../../group/group-member'
+import { useMessageStore } from '../../message/message'
+
 const logger = new Logger('pinia-view-message')
 
 
 /**
  * @description: 消息视图状态管理
- * 只负责当前会话ID的管理，已读逻辑委托给conversation store
+ * 负责当前会话切换及对应会话数据（元数据、历史消息、群成员、已读状态）的统一编排
  */
 export const useMessageViewStore = defineStore('useMessageViewStore', {
   state: () => ({
@@ -217,28 +222,66 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
     },
 
     /**
-     * @description: 设置当前会话，自动同步草稿状态
+     * @description: 设置当前会话，统一完成视图复位、草稿恢复与会话数据加载
      */
-    async setCurrentChat(conversationId: string) {
-    logger.info({ text: 'setCurrentChat 开始' })
-      if (this.currentChatId === conversationId) return
+    async setCurrentChat(conversationId: string | null) {
+      const targetId = conversationId || null
+      logger.info({ text: 'setCurrentChat 开始', data: { conversationId: targetId } })
+      if (this.currentChatId === targetId)
+        return
 
       AudioPlayer.stop()
-
-      // 退出多选模式
       this.exitMultiSelect()
-      this.showAiAssistant = false
+      this.setAiAssistantShow(false)
 
-      // 更新当前会话前，可以先根据新会话恢复 UI 状态 (由组件处理)
-      const draft = this.getDraft(conversationId)
+      if (!targetId) {
+        this.currentChatId = null
+        this.replyingTo = null
+        return
+      }
 
-      this.currentChatId = conversationId
+      const draft = this.getDraft(targetId)
+      this.currentChatId = targetId
       this.replyingTo = draft.replyingTo
 
-      // 如果切换到了不同的会话，才标记已读
-      // 委托给conversation store处理已读逻辑
       const conversationStore = useConversationStore()
-      await conversationStore.markConversationAsRead(conversationId)
+      const messageStore = useMessageStore()
+      const groupStore = useGroupStore()
+      const groupMemberStore = useGroupMemberStore()
+
+      let conversation = conversationStore.getConversationInfo(targetId) || null
+      if (!conversation) {
+        try {
+          conversation = await conversationStore.initConversationById(targetId)
+        }
+        catch (error) {
+          logger.error({ text: '初始化会话信息失败', data: { conversationId: targetId, error: (error as Error)?.message } })
+        }
+      }
+
+      if (this.currentChatId !== targetId)
+        return
+
+      await conversationStore.markConversationAsRead(targetId)
+
+      // 圈子会话由 CircleRight 自行拉取动态，不加载 IM 聊天消息
+      if (conversation?.chatType === ChatType.CIRCLE)
+        return
+
+      try {
+        await messageStore.init(targetId)
+        if (this.currentChatId !== targetId)
+          return
+
+        if (conversation?.chatType === ChatType.GROUP) {
+          const groupId = groupStore.getGroupIdByConversationId(targetId)
+            || (targetId.startsWith('group_') ? targetId.slice('group_'.length) : targetId)
+          await groupMemberStore.init(groupId)
+        }
+      }
+      catch (error) {
+        logger.error({ text: '加载会话消息失败', data: { conversationId: targetId, error: (error as Error)?.message } })
+      }
     },
-  }
+  },
 })

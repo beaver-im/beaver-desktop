@@ -212,7 +212,7 @@ export default defineComponent({
       hideDetails()
       activePost.value = null
       if (messageViewStore.currentChatId)
-        messageViewStore.setCurrentChat('')
+        messageViewStore.setCurrentChat(null)
     }
 
     watch(currentChatId, () => {

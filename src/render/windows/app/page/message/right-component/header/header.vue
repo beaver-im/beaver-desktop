@@ -65,7 +65,7 @@ import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { startCallApi } from 'renderModule/api/call'
 import { newChatTopicApi } from 'renderModule/api/chat'
-import { computed, defineComponent, watch } from 'vue'
+import { computed, defineComponent } from 'vue'
 import Logger from 'renderModule/utils/logger'
 
 const logger = new Logger('ChatHeader')
@@ -86,13 +86,6 @@ export default defineComponent({
     const friendInfo = computed<any>(() => {
       const currentId = messageViewStore.currentChatId
       return currentId ? conversationStore.getConversationInfo(currentId) || {} : {}
-    })
-    watch(() => messageViewStore.currentChatId, async (newConversationId) => {
-      // 判断当前会话类型
-      if (newConversationId) {
-        logger.info({ text: '会话切换', data: { conversationId: newConversationId } })
-        conversationStore.initConversationById(newConversationId)
-      }
     })
     const chatType = computed(() => {
       if (!friendInfo.value)

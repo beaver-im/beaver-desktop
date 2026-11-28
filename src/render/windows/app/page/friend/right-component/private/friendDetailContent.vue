@@ -103,15 +103,10 @@ export default {
     })
     // 处理发消息
     const handleSendMessage = () => {
-      if (friendInfo.value?.userId) {
-        // 设置当前聊天会话ID
-        logger.info({ text: '准备发送消息的好友信息', data: { friendInfo } })
-
-        // 跳转到聊天页面
+      if (friendInfo.value?.conversationId) {
+        logger.info({ text: '准备发送消息的好友信息', data: { friendInfo: friendInfo.value } })
+        messageViewStore.setCurrentChat(friendInfo.value.conversationId)
         routerHelper.push('/message')
-        setTimeout(() => {
-          messageViewStore.setCurrentChat(friendInfo.value.conversationId)
-        }, 100)
       }
     }
 

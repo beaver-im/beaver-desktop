@@ -65,7 +65,7 @@ export async function removeDissolvedGroupConversation(
   }
 
   if (messageViewStore.currentChatId === conversationId) {
-    messageViewStore.currentChatId = null
+    await messageViewStore.setCurrentChat(null)
   }
 }
 

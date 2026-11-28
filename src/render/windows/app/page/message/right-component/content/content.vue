@@ -105,7 +105,6 @@ import ContextMenu from 'renderModule/components/ui/context-menu/index.vue'
 import { ChatCore } from 'renderModule/core/message/index'
 import BeaverImage from 'renderModule/components/ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
-import { useGroupMemberStore } from 'renderModule/windows/app/pinia/group/group-member'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
@@ -175,29 +174,6 @@ export default defineComponent({
       const drafts = messageStore.getStreamDrafts(currentId)
       return drafts.length ? [...history, ...drafts] : history
     })
-
-    // 判断messageViewStore.currentChatId的值是否发生变化
-    watch(() => messageViewStore.currentChatId, async (newConversationId) => {
-      if (newConversationId) {
-        logger.info({ text: '会话切换', data: { conversationId: newConversationId } })
-
-        // 初始化消息
-        await messageStore.init(newConversationId)
-
-        // 判断是否是群聊，如果是则初始化群成员
-        const conversationStore = useConversationStore()
-        const conversation = conversationStore.getConversationInfo(newConversationId)
-        if (conversation && conversation.chatType === ChatType.GROUP) {
-          // 群聊：从 conversationId 提取 groupId
-          const groupId = newConversationId.startsWith('group_')
-            ? newConversationId.split('_').slice(1).join('_')
-            : newConversationId
-          const groupMemberStore = useGroupMemberStore()
-          await groupMemberStore.init(groupId)
-        }
-      }
-    })
-
 
     // 多选模式下点击消息气泡区域切换选中状态
     const handleMessageClick = (event: MouseEvent, message: any) => {
@@ -310,7 +286,7 @@ export default defineComponent({
         if (!list.length)
           return ''
         const last = list[list.length - 1]
-        return `${last.messageId}:${last.msg?.textMsg?.content?.length || 0}`
+        return `${messageViewStore.currentChatId || ''}:${last.messageId}:${last.msg?.textMsg?.content?.length || 0}`
       },
       (newLastId, oldLastId) => {
         if (newLastId && newLastId !== oldLastId)
