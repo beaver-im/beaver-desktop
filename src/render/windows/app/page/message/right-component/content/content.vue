@@ -27,7 +27,7 @@
       'multi-selected': messageViewStore.isMultiSelectMode && messageViewStore.selectedMessageIds.includes(message.messageId),
     }">
       <!-- 多选复选框 -->
-      <div v-if="messageViewStore.isMultiSelectMode && message.sender.userId !== ''" class="message-checkbox"
+      <div v-if="messageViewStore.isMultiSelectMode && message.sender.userId !== '' && !String(message.messageId).startsWith('stream:')" class="message-checkbox"
         @click.stop="messageViewStore.toggleMessageSelect(message.messageId)">
         <span
           :class="messageViewStore.selectedMessageIds.includes(message.messageId) ? 'cb-checked' : 'cb-unchecked'" />
@@ -81,7 +81,7 @@
           class="message-status status-failed"
           @click="retrySend(message)"
         >
-          <img class="retry-icon" src="renderModule/assets/image/chat/retry.svg" alt="重试" />
+          <img class="retry-icon" src="renderModule/assets/images/chat/retry.svg" alt="重试" />
           发送失败，点击重试
         </div>
       </div>
@@ -100,16 +100,17 @@
 import type { ContextMenuItem } from 'renderModule/components/ui/context-menu/index.vue'
 import { CacheType } from 'commonModule/type/cache/cache'
 import { MessageStatus } from 'commonModule/type/ajax/chat'
+import { ChatType } from 'commonModule/utils/conversation/chatType'
 import ContextMenu from 'renderModule/components/ui/context-menu/index.vue'
 import { ChatCore } from 'renderModule/core/message/index'
 import BeaverImage from 'renderModule/components/ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
-import { useGroupMemberStore } from 'renderModule/windows/app/pinia/group/group-member'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import ForwardDialog from './components/ForwardDialog.vue'
+import Logger from 'renderModule/utils/logger'
+import ForwardDialog from './components/forwardDialog.vue'
 import { getMenuItems, MessageHandlerFactory } from './contentHandler'
 import AudioFileMessage from './message/audio.vue'
 import CallMessage from './message/call.vue'
@@ -127,6 +128,8 @@ import VideoMessage from './message/video.vue'
 import VoiceMessage from './message/voice.vue'
 import { getSelectedText, hasTextSelected } from './utils/copy'
 import { MessageContentType } from './utils/data'
+
+const logger = new Logger('ChatContent')
 
 export default defineComponent({
   name: 'ChatContent',
@@ -165,31 +168,12 @@ export default defineComponent({
 
     const messages = computed(() => {
       const currentId = messageViewStore.currentChatId
-      return currentId ? messageStore.getChatHistory(currentId) : []
+      if (!currentId)
+        return []
+      const history = messageStore.getChatHistory(currentId)
+      const drafts = messageStore.getStreamDrafts(currentId)
+      return drafts.length ? [...history, ...drafts] : history
     })
-
-    // 判断messageViewStore.currentChatId的值是否发生变化
-    watch(() => messageViewStore.currentChatId, async (newConversationId) => {
-      if (newConversationId) {
-        console.log('会话切换:', newConversationId)
-
-        // 初始化消息
-        await messageStore.init(newConversationId)
-
-        // 判断是否是群聊，如果是则初始化群成员
-        const conversationStore = useConversationStore()
-        const conversation = conversationStore.getConversationInfo(newConversationId)
-        if (conversation && conversation.chatType === 2) {
-          // 群聊：从 conversationId 提取 groupId
-          const groupId = newConversationId.startsWith('group_')
-            ? newConversationId.split('_').slice(1).join('_')
-            : newConversationId
-          const groupMemberStore = useGroupMemberStore()
-          await groupMemberStore.init(groupId)
-        }
-      }
-    })
-
 
     // 多选模式下点击消息气泡区域切换选中状态
     const handleMessageClick = (event: MouseEvent, message: any) => {
@@ -202,8 +186,8 @@ export default defineComponent({
 
     // 处理右键菜单
     const handleContextMenu = (event: MouseEvent, message: any) => {
-      // 多选模式下禁用右键菜单
-      if (messageViewStore.isMultiSelectMode)
+      // 多选模式下禁用右键菜单。流式草稿还没落库，不能走撤回和删除。
+      if (messageViewStore.isMultiSelectMode || String(message?.messageId || '').startsWith('stream:'))
         return
 
       event.preventDefault()
@@ -236,14 +220,14 @@ export default defineComponent({
     // 处理菜单项点击
     const handleMenuCommand = async (item: ContextMenuItem, message?: any) => {
       if (!message) {
-        console.error('消息对象不存在')
+        logger.error({ text: '消息对象不存在' })
         return
       }
 
       // 获取消息类型
       const messageType = message.msg.type
       if (typeof messageType !== 'number' || !(messageType in MessageContentType)) {
-        console.error('无效的消息类型:', messageType)
+        logger.error({ text: '无效的消息类型', data: { messageType } })
         return
       }
 
@@ -278,7 +262,7 @@ export default defineComponent({
       if (isNearTop && currentId) {
         const pagination = messageStore.getMessagePagination(currentId)
         if (pagination.hasMore && !pagination.isLoadingMore) {
-          console.log('触发加载更多历史消息')
+          logger.info({ text: '触发加载更多历史消息' })
 
           // 记录加载前的滚动高度，用于保持滚动位置
           const prevScrollHeight = scrollHeight
@@ -301,7 +285,8 @@ export default defineComponent({
         const list = messages.value
         if (!list.length)
           return ''
-        return list[list.length - 1].messageId
+        const last = list[list.length - 1]
+        return `${messageViewStore.currentChatId || ''}:${last.messageId}:${last.msg?.textMsg?.content?.length || 0}`
       },
       (newLastId, oldLastId) => {
         if (newLastId && newLastId !== oldLastId)
@@ -332,7 +317,8 @@ export default defineComponent({
         return
       }
 
-      const chatType = conversationId.startsWith('group_') ? 'group' : 'private'
+      // 会话类型以会话数据为准，不从会话ID前缀推断
+      const chatType = useConversationStore().getConversationInfo(conversationId)?.chatType === ChatType.GROUP ? 'group' : 'private'
       await messageStore.removeMessages(conversationId, [message.messageId])
       await ChatCore.sendMessage(conversationId, message.msg, chatType)
     }

@@ -1,15 +1,17 @@
 ﻿# 🦫 Beaver IM - 海狸即时通讯桌面端
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.1-blue.svg)](VERSION)
-[![Electron](https://img.shields.io/badge/Electron-31.x-green.svg)](https://electronjs.org/)
+[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
+[![Electron](https://img.shields.io/badge/Electron-44.x-green.svg)](https://electronjs.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **现代化桌面即时通讯应用** - 基于 Electron + Vue3 + TypeScript 构建，支持 Windows/macOS/Linux，提供完整的社交聊天体验
+> 🚀 **现代化桌面即时通讯应用** - 基于 Electron + Vue3 + TypeScript 构建，支持 Windows/macOS/Linux，提供完整的核心社交聊天闭环体验。
+>
+> **核心闭环独立可用**：`beaver-desktop` 与 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即构成完整的即时通讯闭环；外置的 `beaver-desktop-package/`（AI 助手、在线文档）与 `beaver-server-package/` 均为**独立可选的增值能力包**，不安装/不部署也不影响核心 IM 正常使用。
 
-**当前版本：[2.1.1](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 文件为准，与 `package.json` 同步）
+**当前版本：[3.0.4](package.json)**（见 [`package.json`](package.json) 与 [`VERSION`](VERSION)）
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -27,12 +29,12 @@
 
 ## 🛠️ 技术栈
 
-- **Electron** 31 - 跨平台桌面应用
+- **Electron** 44 - 跨平台桌面应用
 - **Vue 3** + **Vite** + **TypeScript** - 前端渲染与工程化
 - **Pinia** + **Vue Router** - 状态管理与路由
 - **SQLite** + **Drizzle ORM** - 本地消息与会话存储
 - **WebSocket** - 实时消息推送
-- **LiveKit** - 音视频通话
+- **LiveKit** - 音视频通话（需搭配可选增值服务 `beaver-server-call`）
 
 ## 📱 功能展示
 
@@ -97,14 +99,21 @@
 
 ## 🔗 相关项目
 
-| 项目 | 仓库地址 | 说明 |
-|------|----------|------|
-| **beaver-server** | [GitHub](https://github.com/wsrh8888/beaver-server) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-server) | 后端微服务 |
-| **beaver-flutter** | [GitHub](https://github.com/wsrh8888/beaver-flutter) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-flutter) | 移动端（Flutter，推荐） |
-| **beaver-desktop** | [GitHub](https://github.com/wsrh8888/beaver-desktop) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-desktop) | 桌面端（Electron）（本仓库） |
-| **beaver-manager** | [GitHub](https://github.com/wsrh8888/beaver-manager) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-manager) | 后台管理系统 |
-| **beaver-open** | [GitHub](https://github.com/wsrh8888/beaver-open) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-open) | 开放平台 |
-| **beaver-oauth** | [GitHub](https://github.com/wsrh8888/beaver-oauth) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-oauth) | OAuth 授权登录 |
+以下仓库均位于 GitHub `beaver-im` 组织。**核心客户端与核心后端自身即完整闭环**；`beaver-desktop-package/` 与 `beaver-server-package/` 均为**独立可选的增值服务/能力包**。
+
+| 类别 | 项目 | 仓库地址 | 说明 |
+|------|------|----------|------|
+| **核心端** | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | 桌面端核心（Electron，本仓库） |
+| | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | 移动端（Flutter，推荐） |
+| | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | 后端微服务核心仓（自身即完整闭环） |
+| **周边门户 / SDK / 文档** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | 后台管理系统 |
+| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | 开放平台门户 |
+| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth 授权登录 |
+| | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw 插件 |
+| | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | 官方文档站点 |
+| **可选桌面增值包** | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | 桌面端 AI 能力包（可选） |
+| (`beaver-desktop-package`) | beaver-desktop-online | [GitHub](https://github.com/beaver-im/beaver-desktop-online) | 桌面端在线文档能力包（可选） |
+| **可选服务端增值包** | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | 独立可选增值服务（不部署不影响核心 IM） |
 ## 📚 文档与帮助
 
 - 📖 **详细文档**: [Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/)
@@ -144,4 +153,4 @@
 
 ## ⭐ Star历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=wsrh8888/beaver-desktop&type=Date)](https://star-history.com/#wsrh8888/beaver-desktop&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-desktop&type=Date)](https://star-history.com/#beaver-im/beaver-desktop&Date)

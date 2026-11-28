@@ -19,6 +19,9 @@
  * beaver-desktop-header-v2
  */
 
+/** AI 库子命令唯一定义在 @beaver-im/beaver/common（宿主主进程 / AI 窗口共用） */
+export { AI_DATABASE_IPC, DataAiCommand } from '@beaver-im/beaver/common'
+
 export enum DataUserCommand {
 
   GET_USER_INFO = 'user:getUserInfo',
@@ -46,10 +49,6 @@ export enum DataGroupCommand {
   GET_GROUP_JOIN_REQUEST_LIST = 'group:getGroupJoinRequestList',
 }
 
-export enum DataCircleCommand {
-  GET_CIRCLE_LIST = 'circle:getCircleList',
-}
-
 export enum DataChatCommand {
   GET_RECENT_CHAT_LIST = 'chat:getRecentChatList',
   GET_CONVERSATION_INFO = 'chat:getConversationInfo',
@@ -71,7 +70,11 @@ export enum DataEmojiCommand {
 export enum DataNotificationCommand {
   GET_EVENTS_BY_IDS = 'notification:getEventsByIds',
   GET_INBOX_BY_IDS = 'notification:getInboxByIds',
-  GET_INBOX_BY_CATEGORY = 'notification:getInboxByCategory',
+  GET_INBOX_BY_CATEGORIES = 'notification:getInboxByCategories',
   GET_READ_CURSORS = 'notification:getReadCursors',
   GET_UNREAD_SUMMARY = 'notification:getUnreadSummary',
+}
+
+export enum DataCircleCommand {
+  GET_CIRCLE_LIST = 'circle:getCircleList',
 }

@@ -90,7 +90,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         }
       }
     } catch (e) {
-      console.error('[MessageBusiness] 获取发送者本地信息失败:', e)
+      this.logger.error({ text: '获取发送者本地信息失败', data: { userId, error: (e as Error)?.message } })
     }
 
     const formattedMessage: IChatHistory = {
@@ -173,11 +173,11 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     // 如果已经不再是发送中（可能被 ACK 确认为成功了），则直接退出
     const currentMsg = await dBServiceMessage.getById(messageId)
     if (!currentMsg || currentMsg.sendStatus !== SendStatus.SENDING) {
-      console.log(`[MessageBusiness] 消息 ${messageId} 已处理或不再是发送中状态，取消超时处理`)
+      this.logger.info({ text: '消息已处理或不再是发送中状态，取消超时处理', data: { messageId, conversationId } })
       return
     }
 
-    console.warn(`[MessageBusiness] 消息发送超时: ${messageId}`)
+    this.logger.warn({ text: '消息发送超时', data: { messageId, conversationId } })
 
     // 2. 更新数据库状态为失败
     await dBServiceMessage.batchUpdateSendStatus({
@@ -194,6 +194,52 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
   }
 
   /**
+   * 批量补齐消息发送者信息并转换为前端消息格式
+   */
+  private async formatChatMessages(messages: any[]) {
+    const senderIds = [...new Set(messages.map((m: any) => m.sendUserId).filter((id: string) => id && id.trim()))]
+    await this.ensureLocalSenders(senderIds as string[])
+
+    const senderInfoMap = new Map()
+    if (senderIds.length > 0) {
+      try {
+        const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
+        senderDetails.forEach((detail) => {
+          senderInfoMap.set(detail.userId, {
+            userId: detail.userId,
+            nickName: detail.nickName,
+            avatar: detail.avatar,
+            userType: detail.userType,
+          })
+        })
+      }
+      catch (error) {
+        this.logger.error({ text: '获取聊天历史发送者信息失败', data: { senderCount: senderIds.length, error: (error as Error)?.message } })
+      }
+    }
+
+    return messages.map((message: any) => {
+      const senderDetail = senderInfoMap.get(message.sendUserId)
+      return {
+        id: message.id,
+        messageId: message.messageId,
+        conversationId: message.conversationId,
+        seq: message.seq,
+        msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg,
+        sender: {
+          userId: message.sendUserId || '',
+          avatar: senderDetail?.avatar || '',
+          nickName: senderDetail?.nickName || (message.sendUserId ? '用户' : '系统消息'),
+          userType: senderDetail?.userType ?? 1,
+        },
+        created_at: message.createdAt ? new Date(Number(message.createdAt) * 1000) : new Date(),
+        status: 0,
+        sendStatus: message.sendStatus || 0,
+      }
+    })
+  }
+
+  /**
    * 获取聊天历史
    */
   async getChatHistory(_header: ICommonHeader, params: IChatHistoryReq): Promise<IChatHistoryRes> {
@@ -204,56 +250,12 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
 
       // 调用服务层获取消息数据（纯数据库查询）
       const messages = await dBServiceMessage.getChatHistory({ conversationId, seq, limit })
-      console.log('[MessageBusiness] getChatHistory 本地DB查询结果:', conversationId, '条数:', messages.length)
+      this.logger.info({ text: '本地DB查询聊天历史完成', data: { conversationId, messageCount: messages.length } })
 
       // 判断是否还有更多数据（返回 limit+1 条，如果超过 limit 条说明有更多数据）
       const hasMore = messages.length > limit
       const actualMessages = hasMore ? messages.slice(0, limit) : messages
-
-      // 业务逻辑：获取所有发送者ID（排除空值）
-      const senderIds = [...new Set(actualMessages.map((m: any) => m.sendUserId).filter((id: string) => id && id.trim()))]
-
-      await this.ensureLocalSenders(senderIds as string[])
-
-      // 业务逻辑：获取发送者信息
-      const senderInfoMap = new Map()
-      if (senderIds.length > 0) {
-        try {
-          const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
-          senderDetails.forEach((detail) => {
-            senderInfoMap.set(detail.userId, {
-              userId: detail.userId,
-              nickName: detail.nickName,
-              avatar: detail.avatar,
-              userType: detail.userType,
-            })
-          })
-        }
-        catch (error) {
-          console.error('Failed to get sender details in chat history:', error)
-        }
-      }
-
-      // 业务逻辑：转换数据格式以匹配前端期望的API响应格式
-      const formattedMessages = actualMessages.map((message: any) => {
-        const senderDetail = senderInfoMap.get(message.sendUserId)
-        return {
-          id: message.id,
-          messageId: message.messageId,
-          conversationId: message.conversationId,
-          seq: message.seq,
-          msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg, // 解析JSON字符串
-          sender: {
-            userId: message.sendUserId || '',
-            avatar: senderDetail?.avatar || '',
-            nickName: senderDetail?.nickName || (message.sendUserId ? '用户' : '系统消息'),
-            userType: message.sendUserId ? senderDetail!.userType : 1,
-          },
-          // 按照你的要求简写：
-          created_at: message.createdAt ? new Date(Number(message.createdAt) * 1000) : new Date(),
-          sendStatus: message.sendStatus || 0, // 发送状态（前端需要）
-        }
-      })
+      const formattedMessages = await this.formatChatMessages(actualMessages)
 
       return {
         count: formattedMessages.length, // 当前页的数量
@@ -261,7 +263,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       }
     }
     catch (error) {
-      console.error('Failed to get chat history:', error)
+      this.logger.error({ text: '获取聊天历史失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
       return {
         count: 0,
         list: [],
@@ -279,40 +281,11 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         startSeq: params.startSeq,
         endSeq: params.endSeq,
       })
-
-      // 获取发送者信息
-      const senderIds = [...new Set(messages.map((m: any) => m.sendUserId).filter((id: any) => id))]
-      await this.ensureLocalSenders(senderIds as string[])
-      const senderInfoMap = new Map()
-      if (senderIds.length > 0) {
-        const senderDetails = await dBServiceUser.getUsersBasicInfo({ userIds: senderIds as string[] })
-        senderDetails.forEach(d => senderInfoMap.set(d.userId, d))
-      }
-
-      const list = messages.map((m: any) => {
-        const sender = senderInfoMap.get(m.sendUserId)
-        return {
-          id: m.id,
-          messageId: m.messageId,
-          conversationId: m.conversationId,
-          seq: m.seq,
-          msg: typeof m.msg === 'string' ? JSON.parse(m.msg) : m.msg,
-          sender: {
-            userId: m.sendUserId || '',
-            avatar: sender?.avatar || '',
-            nickName: sender?.nickName || (m.sendUserId ? '用户' : '系统消息'),
-            userType: m.sendUserId ? sender!.userType : 1,
-          },
-          created_at: m.createdAt ? new Date(Number(m.createdAt) * 1000) : new Date(),
-          status: 0,
-          sendStatus: m.sendStatus || 0,
-        }
-      })
-
+      const list = await this.formatChatMessages(messages)
       return { list } as any
     }
     catch (error) {
-      console.error('Failed to get messages by seq range:', error)
+      this.logger.error({ text: '按序列号范围获取消息失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
       return { list: [] } as any
     }
   }
@@ -326,7 +299,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       return { success: true }
     }
     catch (error) {
-      console.error('Failed to batch delete messages:', error)
+      this.logger.error({ text: '批量删除消息失败', data: { messageIds: params.messageIds, error: (error as Error)?.message } })
       return { success: false }
     }
   }
@@ -379,7 +352,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       )
     }
     catch (error) {
-      console.error('[MessageBusiness] 补拉发送者信息失败:', error)
+      this.logger.error({ text: '补拉发送者信息失败', data: { missingIds, error: (error as Error)?.message } })
     }
   }
 
@@ -404,14 +377,14 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         // 处理同步到的消息数据
         await this.handleSyncedMessages(response.result.messages)
 
-        console.log(`消息同步成功: conversationId=${conversationId}, range=[${minVersion}, ${maxVersion}], count=${response.result.messages.length}`)
+        this.logger.info({ text: '消息同步成功', data: { conversationId, minVersion, maxVersion, count: response.result.messages.length } })
       }
       else {
-        console.log(`消息已同步: conversationId=${conversationId}, range=[${minVersion}, ${maxVersion}]`)
+        this.logger.info({ text: '消息已同步', data: { conversationId, minVersion, maxVersion } })
       }
     }
     catch (error) {
-      console.error('通过版本区间同步消息失败:', error)
+      this.logger.error({ text: '通过版本区间同步消息失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
     }
   }
 
@@ -419,7 +392,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     if (messages.length === 0)
       return
 
-    console.log('同步到消息数据:', messages.length, '条')
+    this.logger.info({ text: '开始处理同步到的消息数据', data: { messageCount: messages.length } })
 
     // 格式化消息数据，转换为数据库格式
     const formattedMessages = messages.map(msg => ({
@@ -441,7 +414,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     // 批量保存到本地数据库
     await dBServiceMessage.batchCreate({ messages: formattedMessages })
 
-    console.log('消息数据保存成功:', formattedMessages.length, '条')
+    this.logger.info({ text: '消息数据保存成功', data: { messageCount: formattedMessages.length } })
   }
 
 

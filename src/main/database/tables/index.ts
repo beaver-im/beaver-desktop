@@ -29,17 +29,21 @@ export { chats } from './chat/message'
 export { chatSyncStatus } from './chat/sync-status'
 export { chatUserConversations } from './chat/user-conversation'
 
+// 圈子相关表
+export { circles } from './circle/circles'
+export { circleSyncStatus } from './circle/sync-status'
+
 export { emojiCollect } from './emoji/collect'
 // 表情相关表
 export { emoji } from './emoji/emoji'
 
 export { emojiPackage } from './emoji/package'
-export { emojiPackageCollect } from './emoji/package_collect'
-export { emojiPackageEmoji } from './emoji/package_emoji'
+export { emojiPackageCollect } from './emoji/package-collect'
+export { emojiPackageEmoji } from './emoji/package-emoji'
 // 好友相关表
 export { friends } from './friend/friend'
 
-export { friendVerifies } from './friend/friend_verify'
+export { friendVerifies } from './friend/friend-verify'
 
 // 群组相关表
 export { groups } from './group/groups'
@@ -47,7 +51,6 @@ export { groups } from './group/groups'
 export { groupJoinRequests } from './group/join-requests'
 export { groupMembers } from './group/members'
 export { groupSyncStatus } from './group/sync-status'
-export { circles } from './circle/circles'
 // 媒体表
 export { media } from './media/media'
 // 通知相关表

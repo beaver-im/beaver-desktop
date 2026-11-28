@@ -29,7 +29,7 @@
         </div>
         <BeaverButton type="text" circle class="close-btn" @click="handleClose">
           <template #icon>
-            <img src="renderModule/assets/image/common/close.svg" alt="关闭">
+            <img src="renderModule/assets/images/common/close.svg" alt="关闭">
           </template>
         </BeaverButton>
       </div>
@@ -132,12 +132,15 @@
 </template>
 
 <script lang="ts">
-import cameraIcon from 'renderModule/assets/image/leftBar/settings/camera.svg'
+import cameraIcon from 'renderModule/assets/images/leftBar/settings/camera.svg'
 import BeaverButton from 'renderModule/components/ui/button/index.vue'
 import Message from 'renderModule/components/ui/message'
 import { uploadFile } from 'renderModule/utils/upload'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { defineComponent, ref, watch } from 'vue'
+import Logger from 'renderModule/utils/logger'
+
+const logger = new Logger('ProfileComponent')
 
 export default defineComponent({
   name: 'ProfileComponent',
@@ -207,7 +210,7 @@ export default defineComponent({
         }
       }
       catch (error) {
-        console.error('头像上传失败:', error)
+        logger.error({ text: '头像上传失败', data: { error } })
         Message.error('头像上传失败，请重试')
       }
       finally {
@@ -247,7 +250,7 @@ export default defineComponent({
         }
       }
       catch (error) {
-        console.error('保存失败:', error)
+        logger.error({ text: '保存失败', data: { error } })
         Message.error('保存失败，请重试')
       }
       finally {

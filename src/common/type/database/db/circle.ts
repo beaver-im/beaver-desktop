@@ -19,18 +19,5 @@
  * beaver-desktop-header-v2
  */
 
-// 圈子表 (与服务器端 circle_models.CircleModel 对齐的本地展示字段)
-export interface IDBCircle {
-  id?: number
-  circleId: string
-  name: string
-  avatar?: string
-  description?: string
-  creatorId?: string
-  memberCount?: number
-  role?: number
-  joinType?: number
-  version?: number
-  createdAt?: number
-  updatedAt?: number
-}
+/** 圈子表行唯一定义在 @beaver-im/beaver/common（主进程 / 宿主渲染 / 圈子窗口共用） */
+export type { IDBCircle } from '@beaver-im/beaver/common'

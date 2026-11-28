@@ -20,11 +20,15 @@
  */
 
 import type { IBeaverBridgeResult } from 'commonModule/type/preload/bridge'
-import type { IBridgeSession } from 'mainModule/bridge/registry'
+import type { IBridgeSession } from '@beaver-im/beaver/main'
 import { store } from 'mainModule/store'
+import Logger from 'mainModule/utils/logger';
+const logger = new Logger('ipc-bridge-user')
+
 
 class BridgeUserHandler {
   handle(action: string, _params: Record<string, unknown>, _session: IBridgeSession): IBeaverBridgeResult {
+    logger.info({ text: 'handle 开始' })
     switch (action) {
       case 'getUserInfo': {
         const session = store.get('userInfo')

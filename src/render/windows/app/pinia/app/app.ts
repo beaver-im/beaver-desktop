@@ -24,13 +24,17 @@ import { defineStore } from 'pinia'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
-import { useCircleStore } from 'renderModule/windows/app/pinia/circle/circle'
+import { useCircleStore } from '../circle/circle'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useContactStore } from '../contact/contact'
 import { useEmojiStore } from '../emoji/emoji'
 import { useNotificationStore } from '../notification/notification'
 import { useMessageMediaStore } from '../message/message-media'
 import { useUpdateStore } from '../update/index'
+
+import Logger from 'renderModule/utils/logger'
+
+const logger = new Logger('AppStore')
 
 /**
  * @description: 全局应用状态管理
@@ -60,7 +64,7 @@ export const useAppStore = defineStore('useAppStore', {
         return initialStatus.status
       }
       catch (error) {
-        console.error('获取应用初始状态失败:', error)
+        logger.error({ text: '获取应用初始状态失败', data: { error: (error as Error)?.message } })
         // 获取失败时保持默认状态
         return this.lifecycleStatus
       }
@@ -75,10 +79,10 @@ export const useAppStore = defineStore('useAppStore', {
         await this.getInitialLifecycleStatus()
         // 然后加载各模块数据
         await this.loadAllStoreData()
-        console.log('应用初始化完成')
+        logger.info({ text: '应用初始化完成' })
       }
       catch (error) {
-        console.error('应用初始化失败:', error)
+        logger.error({ text: '应用初始化失败', data: { error: (error as Error)?.message } })
       }
     },
 
@@ -98,33 +102,39 @@ export const useAppStore = defineStore('useAppStore', {
       const notificationStore = useNotificationStore()
       const messageMediaStore = useMessageMediaStore()
 
-      try {
-        console.log('[AppStore] 开始加载/刷新各模块数据...')
-        const promises = [
-          userStore.init(),
-          contactStore.init(),
-          friendStore.init(),
-          conversationStore.init(),
-          groupStore.init(),
-          circleStore.init(),
-          updateStore.init(),
-          emojiStore.init(),
-          notificationStore.init(),
-          messageMediaStore.init(),
-        ]
-        await Promise.all(promises)
-        console.log('[AppStore] 各模块数据同步加载完成')
+      const modules = [
+        { name: 'user', init: () => userStore.init() },
+        { name: 'contact', init: () => contactStore.init() },
+        { name: 'friend', init: () => friendStore.init() },
+        { name: 'conversation', init: () => conversationStore.init() },
+        { name: 'group', init: () => groupStore.init() },
+        { name: 'circle', init: () => circleStore.init() },
+        { name: 'update', init: () => updateStore.init() },
+        { name: 'emoji', init: () => emojiStore.init() },
+        { name: 'notification', init: () => notificationStore.init() },
+        { name: 'messageMedia', init: () => messageMediaStore.init() },
+      ]
+
+      logger.info({ text: '开始加载/刷新各模块数据', data: { total: modules.length } })
+      // 各模块相互独立：单个模块失败（如未启用的可选插件）不能阻塞其余模块与整体初始化。
+      const results = await Promise.allSettled(modules.map(m => m.init()))
+      const failed = results.flatMap((r, i) =>
+        r.status === 'rejected' ? [{ name: modules[i].name, reason: r.reason }] : [],
+      )
+      for (const { name, reason } of failed) {
+        logger.error({ text: '模块数据加载失败', data: { module: name, error: (reason as Error)?.message } })
       }
-      catch (error) {
-        console.error('[AppStore] 加载各模块数据失败:', error)
-        throw error
-      }
+      logger.info({
+        text: '各模块数据加载完成',
+        data: { total: modules.length, succeeded: modules.length - failed.length, failed: failed.length },
+      })
     },
 
     /**
      * @description: 更新应用生命周期状态
      */
     updateLifecycleStatus(status: AppLifecycleStatus) {
+      logger.info({ text: '应用生命周期状态变更', data: { status, previous: this.lifecycleStatus } })
       this.lifecycleStatus = status
     },
 

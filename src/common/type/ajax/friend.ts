@@ -39,7 +39,7 @@ export interface IFriendListRes {
   list: IFriendInfo[]
 }
 
-export interface ISearchUser {
+export interface ISearchUserReq {
   keyword: string // 搜索关键词（用户ID或邮箱）
   type?: string // 搜索类型：id(用户ID)/email(邮箱)，默认email
 }
@@ -57,6 +57,7 @@ export interface IFriendInfo {
   isFriend: boolean
   conversationId: string
   email: string
+  userType?: number // 账号类型 1普通用户 2机器人 3数字伙伴（见 common/utils/user/userType）
   source?: string // 好友关系来源：email/qrcode
 }
 
@@ -85,7 +86,10 @@ export interface IAddFriendReq {
   source?: string // 添加好友来源：email(邮箱搜索)/qrcode(扫码)
 }
 
-export interface IAddFriendRes {}
+export interface IAddFriendRes {
+  /** 对方是数字伙伴时为 true，已经直接成为好友 */
+  direct?: boolean
+}
 
 export interface ISearchReq {
   phone: string
@@ -144,7 +148,7 @@ export interface ISearchValidInfoRes {
   verifyId: string // 验证记录ID
 }
 
-export interface IResSearchUserInfo {
+export interface ISearchUserInfoRes {
   userId: string
   nickName: string
   avatar: string

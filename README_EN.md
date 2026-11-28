@@ -1,12 +1,17 @@
 ﻿# 🦫 Beaver IM - Desktop Instant Messaging Client
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Electron](https://img.shields.io/badge/Electron-31.x-green.svg)](https://electronjs.org/)
+[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
+[![Electron](https://img.shields.io/badge/Electron-44.x-green.svg)](https://electronjs.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ Groups](https://img.shields.io/badge/QQ_Groups-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **Modern Desktop Instant Messaging Application** - Built with Electron + Vue3 + TypeScript, providing native desktop experience for Windows/macOS/Linux with complete social chat features.
+> 🚀 **Modern Desktop Instant Messaging Application** - Built with Electron + Vue3 + TypeScript, providing a complete, self-contained core IM desktop experience for Windows/macOS/Linux.
+>
+> **Core Closed Loop**: `beaver-desktop` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete, runnable IM closed loop. `beaver-desktop-package/` (`ai` / `online`) and `beaver-server-package/` are **independent, optional value-added capability packs / services**—core IM works normally without them.
+
+**Current Version: [3.0.4](package.json)** (see [`package.json`](package.json) and [`VERSION`](VERSION))
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -24,12 +29,12 @@
 
 ## 🛠️ Technology Stack
 
-- **Electron** 31 - Cross-platform desktop application
+- **Electron** 44 - Cross-platform desktop application
 - **Vue 3** + **Vite** + **TypeScript** - Frontend rendering and tooling
 - **Pinia** + **Vue Router** - State management and routing
 - **SQLite** + **Drizzle ORM** - Local message and conversation storage
 - **WebSocket** - Real-time message delivery
-- **LiveKit** - Audio and video calls
+- **LiveKit** - Audio and video calls (paired with optional `beaver-server-call`)
 
 ## 📱 Feature Showcase
 
@@ -94,14 +99,21 @@
 
 ## 🔗 Related Projects
 
-| Project | Repository | Description |
-|---------|------------|-------------|
-| **beaver-server** | [GitHub](https://github.com/wsrh8888/beaver-server) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-server) | Backend microservices |
-| **beaver-flutter** | [GitHub](https://github.com/wsrh8888/beaver-flutter) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-flutter) | Mobile (Flutter, recommended) |
-| **beaver-desktop** | [GitHub](https://github.com/wsrh8888/beaver-desktop) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-desktop) | Desktop (Electron) (this repo) |
-| **beaver-manager** | [GitHub](https://github.com/wsrh8888/beaver-manager) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-manager) | Admin management system |
-| **beaver-open** | [GitHub](https://github.com/wsrh8888/beaver-open) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-open) | Open platform |
-| **beaver-oauth** | [GitHub](https://github.com/wsrh8888/beaver-oauth) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-oauth) | OAuth authorization |
+All repositories live under the GitHub `beaver-im` organization. **Core clients and `beaver-server` form a complete IM closed loop**; `beaver-desktop-package/` and `beaver-server-package/` are **independent, optional value-added capability packs / services**.
+
+| Group | Project | Repository | Description |
+|-------|---------|------------|-------------|
+| **Core** | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop core (Electron, this repo) |
+| | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | Mobile (Flutter, recommended) |
+| | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | Core backend microservices (self-contained closed loop) |
+| **Portals / SDK / Docs** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | Admin management system |
+| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | Open platform web portal |
+| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth authorization portal |
+| | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw adapter |
+| | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | Official documentation site |
+| **Optional Desktop Packs** | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | External desktop AI pack (optional) |
+| (`beaver-desktop-package`) | beaver-desktop-online | [GitHub](https://github.com/beaver-im/beaver-desktop-online) | External desktop online-docs pack (optional) |
+| **Optional Server Add-ons** | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | Optional standalone services (core IM works without them) |
 ## 📚 Documentation & Help
 
 - 📖 **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/)
@@ -141,4 +153,4 @@ Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=wsrh8888/beaver-desktop&type=Date)](https://star-history.com/#wsrh8888/beaver-desktop&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-desktop&type=Date)](https://star-history.com/#beaver-im/beaver-desktop&Date)

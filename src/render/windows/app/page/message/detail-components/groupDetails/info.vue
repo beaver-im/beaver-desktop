@@ -33,7 +33,7 @@
             />
             <span v-else class="group-details-info__avatar-text">{{ groupInfo.title }}</span>
             <div class="group-details-info__avatar-edit">
-              <img src="renderModule/assets/image/group/edit.svg" alt="编辑">
+              <img src="renderModule/assets/images/group/edit.svg" alt="编辑">
             </div>
           </div>
           <input
@@ -66,7 +66,7 @@
             type="button"
             @click="handleAddMember"
           >
-            <img src="renderModule/assets/image/group/add.svg" alt="添加">
+            <img src="renderModule/assets/images/group/add.svg" alt="添加">
             添加成员
           </button>
         </div>
@@ -91,11 +91,12 @@
                 type="button"
                 @click.stop="handleRemoveMember(member.userId)"
               >
-                <img src="renderModule/assets/image/create-group/remove.svg" alt="删除">
+                <img src="renderModule/assets/images/create-group/remove.svg" alt="删除">
               </button>
             </div>
             <div class="group-details-info__member-name">
               {{ member.nickName || member.userId }}
+              <span v-if="member.userType === 3" class="group-details-info__member-tag">数字伙伴</span>
             </div>
           </div>
         </div>
@@ -107,7 +108,7 @@
         >
           {{ showAllMembers ? '收起成员列表' : '查看更多成员' }}
           <img
-            src="renderModule/assets/image/group/expand.svg"
+            src="renderModule/assets/images/group/expand.svg"
             alt="展开"
             :style="{ transform: showAllMembers ? 'rotate(180deg)' : 'rotate(0)' }"
           >
@@ -120,7 +121,7 @@
         @click="$emit('open', 'assistant')"
       >
         <span class="group-details-info__assistant-label">智能群助手</span>
-        <img class="group-details-info__assistant-arrow" src="renderModule/assets/image/group/expand.svg" alt="">
+        <img class="group-details-info__assistant-arrow" src="renderModule/assets/images/group/expand.svg" alt="">
       </div>
 
       <div class="group-details-info__settings">
@@ -131,7 +132,7 @@
           <div class="group-details-info__settings-label">
             分享群聊
           </div>
-          <img class="group-details-info__settings-arrow" src="renderModule/assets/image/group/expand.svg" alt="">
+          <img class="group-details-info__settings-arrow" src="renderModule/assets/images/group/expand.svg" alt="">
         </div>
         <div class="group-details-info__settings-item">
           <div class="group-details-info__settings-label">
@@ -219,6 +220,9 @@ import { useGroupMemberStore } from 'renderModule/windows/app/pinia/group/group-
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { computed, defineComponent, ref, watch } from 'vue'
+import Logger from 'renderModule/utils/logger'
+
+const logger = new Logger('GroupDetailsInfo')
 
 export default defineComponent({
   name: 'groupDetailsInfo',
@@ -420,7 +424,8 @@ export default defineComponent({
         shareInviteUrl.value = res.result.inviteUrl
         shareVisible.value = true
       }
-      catch {
+      catch (error) {
+        logger.error({ text: '获取群邀请链接失败', data: { groupId: groupId.value, error: (error as Error)?.message } })
         Message.error('获取邀请链接失败')
       }
     }
@@ -688,6 +693,13 @@ export default defineComponent({
     white-space: nowrap;
     padding: 0 2px;
     box-sizing: border-box;
+
+    .group-details-info__member-tag {
+      display: block;
+      font-size: 10px;
+      color: #ff7d45;
+      line-height: 14px;
+    }
   }
 
   .group-details-info__show-more {

@@ -22,6 +22,9 @@
 import type { Context } from 'koa'
 import { getQuickSign } from '../../logic/auth/quick-sign'
 import { response } from '../../utils/response'
+import Logger from 'mainModule/utils/logger';
+const logger = new Logger('quick-sign')
+
 
 /**
  * GET /auth/quick_sign - 获取快捷登录状态（如果已登录，返回 authCode）
@@ -29,16 +32,17 @@ import { response } from '../../utils/response'
  * 对标 go-zero handler，负责 HTTP 请求/响应
  */
 export default async function quickSignHandler(ctx: Context): Promise<void> {
-  const appId = ctx.query.appid as string
+    logger.info({ text: 'quickSignHandler 开始' })
+  const oauthId = ctx.query.appid as string
 
   // 参数校验
-  if (!appId) {
+  if (!oauthId) {
     response(ctx, null, '缺少 appid 参数')
     return
   }
 
   // 调用 Logic 层
-  const [result, error] = await getQuickSign(appId)
+  const [result, error] = await getQuickSign(oauthId)
 
   if (error) {
     response(ctx, null, error)

@@ -26,20 +26,29 @@
         <BeaverImage :file-name="friendInfo?.avatar" alt="用户头像" image-class="user-avatar-image" />
       </div>
       <div class="user-details">
-        <div class="user-name">
-          {{ friendInfo?.nickName }}
+        <div class="user-name-row">
+          <span class="user-name">{{ friendInfo?.nickName }}</span>
+          <!-- 会话类型徽标读会话元数据 chatType，不从 conversationId 前缀推断 -->
+          <ChatTypeBadge :chat-type="friendInfo?.chatType ?? 0" />
         </div>
       </div>
     </div>
     <div class="header-actions">
-      <div class="action-btn" @click="handleCall('audio')">
-        <img src="renderModule/assets/image/chat/phone.svg" alt="语音通话">
+      <!-- 数字伙伴：会话下可开多个话题，每个话题是独立的 AI 上下文边界 -->
+      <div v-if="isDigital" class="action-btn" title="新话题" @click="handleNewTopic">
+        <img src="renderModule/assets/images/common/add.svg" alt="新话题">
       </div>
-      <div class="action-btn" @click="handleCall('video')">
-        <img src="renderModule/assets/image/chat/video.svg" alt="视频通话">
-      </div>
+      <!-- 机器人 / 数字伙伴没有客户端可以接听通话 -->
+      <template v-if="canCall">
+        <div class="action-btn" @click="handleCall('audio')">
+          <img src="renderModule/assets/images/chat/phone.svg" alt="语音通话">
+        </div>
+        <div class="action-btn" @click="handleCall('video')">
+          <img src="renderModule/assets/images/chat/video.svg" alt="视频通话">
+        </div>
+      </template>
       <div class="action-btn" @click="handleMore">
-        <img src="renderModule/assets/image/chat/more.svg" alt="更多">
+        <img src="renderModule/assets/images/chat/more.svg" alt="更多">
       </div>
     </div>
   </div>
@@ -47,17 +56,24 @@
 
 <script lang="ts">
 import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import ChatTypeBadge from 'renderModule/components/business/chatTypeBadge/index.vue'
+import { ChatType, isP2PChatType } from 'commonModule/utils/conversation/chatType'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { startCallApi } from 'renderModule/api/call'
-import { computed, defineComponent, watch } from 'vue'
+import { newChatTopicApi } from 'renderModule/api/chat'
+import { computed, defineComponent } from 'vue'
+import Logger from 'renderModule/utils/logger'
+
+const logger = new Logger('ChatHeader')
 
 export default defineComponent({
   components: {
     BeaverImage,
+    ChatTypeBadge,
   },
   emits: ['showDetails'],
   setup(_props, { emit }) {
@@ -71,26 +87,44 @@ export default defineComponent({
       const currentId = messageViewStore.currentChatId
       return currentId ? conversationStore.getConversationInfo(currentId) || {} : {}
     })
-    watch(() => messageViewStore.currentChatId, async (newConversationId) => {
-      // 判断当前会话类型
-      if (newConversationId) {
-        console.error('会话变了', newConversationId)
-        conversationStore.initConversationById(newConversationId)
-      }
-    })
     const chatType = computed(() => {
       if (!friendInfo.value)
         return null
 
-      // 根据会话ID或其他属性判断会话类型
-      if (friendInfo.value.chatType === 1) {
-        return 'private' // 私聊
+      // 会话类型以会话数据为准：两人会话（普通私聊/数字伙伴/机器人）与群聊走不同逻辑
+      if (isP2PChatType(friendInfo.value.chatType)) {
+        return 'private' // 两人会话
       }
-      else if (friendInfo.value.chatType === 2) {
+      else if (friendInfo.value.chatType === ChatType.GROUP) {
         return 'group' // 群聊
       }
       return null
     })
+
+    // 会话类型以会话元数据为准，不从 conversationId 前缀推断
+    const conversationChatType = computed<number>(() => friendInfo.value?.chatType ?? 0)
+
+    // 语音/视频只对普通私聊与群聊有意义；数字伙伴和机器人没有客户端接听
+    const canCall = computed(() =>
+      conversationChatType.value === ChatType.PRIVATE
+      || conversationChatType.value === ChatType.GROUP,
+    )
+
+    // 数字伙伴：一个会话下可以开多个话题，每个话题是独立的 AI 上下文边界
+    const isDigital = computed(() => conversationChatType.value === ChatType.DIGITAL)
+
+    const handleNewTopic = async () => {
+      const currentId = messageViewStore.currentChatId
+      if (!currentId) return
+      try {
+        const res = await newChatTopicApi({ conversationId: currentId })
+        if (res.code !== 0)
+          throw new Error(res.msg || '开启新话题失败')
+      }
+      catch (err) {
+        logger.error({ text: '开启新话题失败', data: { error: err } })
+      }
+    }
 
     const handleCall = async (type: 'audio' | 'video') => {
       const currentId = messageViewStore.currentChatId
@@ -124,7 +158,7 @@ export default defineComponent({
       if (res.code === 0) {
         const { ...roomInfo } = res.result
 
-        console.error('targetUserId', targetUserId)
+        logger.info({ text: '发起通话目标', data: { targetUserId, chatType } })
 
         // 成功获取房间信息后，打开 Call 窗口 (名单从接口拿)
         electron?.window.openWindow('call', {
@@ -142,7 +176,7 @@ export default defineComponent({
           }
         })
       } else {
-        console.error('发起通话失败:', res.msg)
+        logger.error({ text: '发起通话失败', data: { msg: res.msg } })
       }
     }
 
@@ -156,6 +190,9 @@ export default defineComponent({
     return {
       friendInfo,
       chatType,
+      canCall,
+      isDigital,
+      handleNewTopic,
       handleCall,
       handleMore,
       // 移除 previewOnlineFile
@@ -196,6 +233,12 @@ export default defineComponent({
     .user-details {
       display: flex;
       flex-direction: column;
+
+      .user-name-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
 
       .user-name {
         font-size: 16px;

@@ -32,7 +32,7 @@
           type="button"
           @click="handleHeaderAction('left')"
         >
-          <img src="renderModule/assets/image/common/back.svg" alt="返回">
+          <img src="renderModule/assets/images/common/back.svg" alt="返回">
         </button>
 
         <h3 class="group-details__title">
@@ -45,7 +45,7 @@
           type="button"
           @click="handleHeaderAction('right')"
         >
-          <img src="renderModule/assets/image/group/close.svg" alt="关闭">
+          <img src="renderModule/assets/images/group/close.svg" alt="关闭">
         </button>
       </div>
 
@@ -73,8 +73,12 @@
 
 <script lang="ts">
 import { computed, defineComponent, ref, watch } from 'vue'
+import Logger from 'renderModule/utils/logger'
 import groupDetailsAssistant from './assistant.vue'
 import groupDetailsInfo from './info.vue'
+
+const logger = new Logger('GroupDetails')
+
 type PageKey = 'info' | 'assistant'
 
 const pageConfig: Record<PageKey, {
@@ -142,7 +146,6 @@ export default defineComponent({
     }
 
     const handleHeaderAction = (side: 'left' | 'right') => {
-      console.error('1111111111111111', side, page.value)
       if (side === 'left' && page.value === pageConfig.assistant.value)
         page.value = pageConfig.info.value
       if (side === 'right' && page.value === pageConfig.info.value)
@@ -249,12 +252,16 @@ export default defineComponent({
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 90;
     opacity: 0;
+    /* 隐藏时必须让遮罩退出窗口区域计算：它从 .app__no_drag 继承 no-drag，
+       铺满全屏会扣掉标题栏(40px)的 drag 区，导致聊天页窗口拖不动。
+       仅 opacity:0 + pointer-events:none 不够，visibility 才会退出。 */
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.3s;
   }
 
   .group-details__overlay--active {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 }

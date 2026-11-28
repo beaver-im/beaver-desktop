@@ -33,7 +33,7 @@
         <ChatMenusComponent />
       </template>
 
-      <!-- 圈子：圈子会话面板 -->
+      <!-- 圈子：圈子会话面板（宿主直接组合官方能力包） -->
       <template v-else-if="panelType === 'circle'">
         <CircleRight
           ref="circleRightRef"
@@ -42,11 +42,8 @@
           @show-post-detail="handleShowPostDetail"
         />
       </template>
-
-      <!-- 后续其他会话类型在此扩展，例如：v-else-if="panelType === 'xxx'" -->
     </div>
 
-    <!-- 各种详情组件放在外层，因为使用了 fixed 定位 -->
     <GroupDetailsComponent :visible="currentDetailType === 'group'" @close="hideDetails" />
     <PrivateDetailsComponent
       v-if="currentDetailType === 'private'"
@@ -59,6 +56,17 @@
       :circle-id="currentCircleId"
       @close="hideDetails"
       @quit="handleCircleQuit"
+    />
+    <AiPanelComponent
+      v-if="currentDetailType === 'ai'"
+      :visible="currentDetailType === 'ai'"
+      module="chat"
+      :ref-id="currentChatId || ''"
+      :subtitle="aiSubtitle"
+      title="AI 助手"
+      empty-title="和这个会话聊聊"
+      empty-desc="我可以帮你总结内容、起草回复、梳理要点"
+      @close="hideDetails"
     />
     <CirclePostDetail
       v-if="activePost"
@@ -74,20 +82,23 @@
 </template>
 
 <script lang="ts">
+import Logger from 'renderModule/utils/logger'
+const logger = new Logger('message')
+
 import type { ICirclePostItem } from 'commonModule/type/ajax/circle'
 import { computed, defineComponent, ref, watch } from 'vue'
-import CircleDetailsComponent from 'renderModule/windows/circle/page/circle/detail-components/details/index.vue'
-import CirclePostDetail from 'renderModule/windows/circle/page/circle/detail-components/postDetail/index.vue'
-import CircleRight from 'renderModule/windows/circle/page/circle/right-component/index.vue'
-import { parseCircleId } from 'renderModule/windows/circle/store/circle/circle'
+import { ChatType } from 'commonModule/utils/conversation/chatType'
+import { parseCircleId } from 'commonModule/utils/conversation/circle'
+import { CircleDetails as CircleDetailsComponent, CirclePostDetail, CircleRight } from '@beaver-im/app-circle/renderer'
 import { useConversationStore } from '../../pinia/conversation/conversation'
 import { useMessageViewStore } from '../../pinia/view/message'
+import AiPanelComponent from 'renderModule/components/business/aiPanel/index.vue'
 import GroupAssistantOverlay from './detail-components/groupAssistant/index.vue'
 import GroupDetailsComponent from './detail-components/groupDetails/index.vue'
-import MergedForwardViewer from './detail-components/MergedForwardViewer.vue'
-import PrivateDetailsComponent from './detail-components/PrivateDetails.vue'
-import MessageLeftComponent from './left-components/MessageLeft.vue'
-import ChatMenusComponent from './right-component/bottom/ChatMenus.vue'
+import MergedForwardViewer from './detail-components/mergedForwardViewer.vue'
+import PrivateDetailsComponent from './detail-components/privateDetails.vue'
+import MessageLeftComponent from './left-components/messageLeft.vue'
+import ChatMenusComponent from './right-component/bottom/chatMenus.vue'
 import ChatContentComponent from './right-component/content/content.vue'
 import ChatHeaderComponent from './right-component/header/header.vue'
 
@@ -104,12 +115,14 @@ export default defineComponent({
     GroupDetailsComponent,
     PrivateDetailsComponent,
     CircleDetailsComponent,
+    AiPanelComponent,
     CirclePostDetail,
     CircleRight,
     MergedForwardViewer,
     GroupAssistantOverlay,
   },
   setup() {
+    logger.info({ text: 'setup 开始' })
     const currentDetailType = ref<DetailType | null>(null)
     const activePost = ref<ICirclePostItem | null>(null)
     const circleRightRef = ref<{
@@ -127,36 +140,63 @@ export default defineComponent({
       return parseCircleId(id)
     })
 
-    /** 按会话类型决定右侧面板，后续可继续扩展 */
     const panelType = computed<PanelType | null>(() => {
       const id = currentChatId.value
       if (!id)
         return null
 
-      if (id.startsWith('circle_'))
-        return 'circle'
-
+      // 会话类型以会话数据为准，不从会话ID前缀推断
       const info = conversationStore.getConversationInfo(id)
-      if (info?.chatType === 3)
+      if (info?.chatType === ChatType.CIRCLE)
         return 'circle'
 
-      // chatType 1 私聊 / 2 群聊，统一走聊天面板
       return 'chat'
     })
 
+    /** AI 面板副标题：告诉用户「在就谁提问」，面板本身不认识会话概念 */
+    const aiSubtitle = computed(() => {
+      const id = currentChatId.value
+      if (!id)
+        return ''
+      const info = conversationStore.getConversationInfo(id)
+      return info?.nickName ? `就「${info.nickName}」提问` : ''
+    })
+
     const handleShowDetails = (type: DetailType) => {
+      logger.info({ text: 'handleShowDetails 开始' })
+      if (type === 'ai')
+        messageViewStore.setAiAssistantShow(true)
+      else
+        messageViewStore.setAiAssistantShow(false)
       currentDetailType.value = type
     }
 
     const hideDetails = () => {
+      logger.info({ text: 'hideDetails 开始' })
+      messageViewStore.setAiAssistantShow(false)
       currentDetailType.value = null
     }
 
+    watch(
+      () => messageViewStore.showAiAssistant,
+      (show) => {
+        if (show) {
+          if (currentDetailType.value !== 'ai')
+            currentDetailType.value = 'ai'
+          return
+        }
+        if (currentDetailType.value === 'ai')
+          currentDetailType.value = null
+      },
+    )
+
     const handleShowPostDetail = (post: ICirclePostItem) => {
+      logger.info({ text: 'handleShowPostDetail 开始' })
       activePost.value = post
     }
 
     const handlePostChanged = async () => {
+      logger.info({ text: 'handlePostChanged 开始' })
       await circleRightRef.value?.loadPosts()
       if (activePost.value) {
         const latest = circleRightRef.value?.postList?.find(
@@ -168,10 +208,11 @@ export default defineComponent({
     }
 
     const handleCircleQuit = () => {
+      logger.info({ text: 'handleCircleQuit 开始' })
       hideDetails()
       activePost.value = null
       if (messageViewStore.currentChatId)
-        messageViewStore.setCurrentChat('')
+        messageViewStore.setCurrentChat(null)
     }
 
     watch(currentChatId, () => {
@@ -186,6 +227,7 @@ export default defineComponent({
       currentDetailType,
       activePost,
       circleRightRef,
+      aiSubtitle,
       handleShowDetails,
       hideDetails,
       handleShowPostDetail,

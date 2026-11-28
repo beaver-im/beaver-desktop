@@ -45,7 +45,30 @@ if (process.defaultApp) {
   app.setAsDefaultProtocolClient('beaver')
 }
 
-import logger from 'mainModule/utils/log'
+import Logger from 'mainModule/utils/logger'
+import { bindBeaverMain } from './plugin/bind'
+import { activatePlugins } from './plugin/activate-plugins'
+
+// 插件官方 API：必须在加载任何 app 包之前绑定宿主实现
+bindBeaverMain()
+
+const logger = new Logger('Main')
+
+// 全局未捕获异常处理，确保主进程任何意外异常都能落盘便于排查
+process.on('uncaughtException', (error: Error) => {
+  logger.error({
+    text: '主进程未捕获异常',
+    data: { message: error?.message, stack: error?.stack },
+  })
+})
+
+// 全局未处理的 Promise 拒绝，避免异步异常被静默吞掉
+process.on('unhandledRejection', (reason: unknown) => {
+  logger.error({
+    text: '主进程未处理的 Promise 拒绝',
+    data: { reason: reason instanceof Error ? reason.message : String(reason) },
+  })
+})
 import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 import trayHandler from './application/tray'
 import cacheManager from './cache'
@@ -54,7 +77,6 @@ import ipcManager from './ipc'
 import authHandler from './ipc/render-to-main/auth'
 import messageManager from './message-manager'
 import { store } from './store'
-import { mcpManager } from './mcp-manager/index.js'
 import localServer from './server'
 // 屏蔽安全警告
 process.env.ELECTRON_DISABLE_SECURITY_WARNINGS = 'true'
@@ -63,6 +85,7 @@ class Main {
   constructor() {
     // 单例检查 - 如果已经有实例运行，直接返回
     if (!this.checkSingleInstance()) {
+      logger.info({ text: '已有实例运行，当前实例退出' })
       return
     }
 
@@ -70,46 +93,47 @@ class Main {
     initCustom()
     this.initUa()
     loadConfigs()
-    this.initMainProcess()
+    void this.initMainProcess()
   }
 
-  initMainProcess() {
+  async initMainProcess() {
     logger.info({ text: '开始初始化' })
     this.setupEventListeners()
+    logger.info({ text: '主进程事件监听器已注册' })
     cacheManager.init()
-    this.beforeAppReady()
+    logger.info({ text: '缓存模块初始化完成' })
+    await this.beforeAppReady()
     this.onAppReady()
     logger.info({ text: '初始化完成' })
   }
 
   async onAppReady() {
     await app.whenReady()
+    logger.info({ text: '应用已就绪' })
 
     // 启动本地 HTTP 服务（用于第三方网页检测登录状态）
-   
     if (store.get('userInfo')?.token) {
-      // 初始化登录状态
+      logger.info({ text: '检测到登录态，初始化登录状态' })
       authHandler.handleLogin()
     }
     else {
+      logger.info({ text: '未检测到登录态，初始化登出状态' })
       authHandler.handleLogout()
     }
     // IPC已在beforeAppReady中初始化，这里不需要重复初始化
     // ipcBase.init()
 
-     try {
+    try {
       await localServer.start()
+      logger.info({ text: '本地服务启动成功' })
     } catch (error: any) {
-      logger.error({ text: `本地服务启动失败: ${error.message}` })
+      logger.error({ text: '本地服务启动失败', data: { message: error?.message } })
     }
-
-    
-    mcpManager.init()
   }
 
   setupEventListeners() {
-
     app.on('window-all-closed', () => {
+      logger.info({ text: '所有窗口已关闭', data: { platform: process.platform } })
       if (process.platform !== 'darwin') {
         app.quit()
       }
@@ -118,11 +142,13 @@ class Main {
       window.on('closed', () => {
         // 如果关闭的是app窗口，则销毁托盘
         if ((window as any).__appName === 'app') {
+          logger.info({ text: 'app 窗口关闭，销毁托盘' })
           trayHandler.destroy()
         }
       })
     })
     app.on('will-quit', () => {
+      logger.info({ text: '应用即将退出，注销全局快捷键' })
       globalShortcut.unregisterAll()
     })
   }
@@ -130,6 +156,7 @@ class Main {
   checkSingleInstance() {
     // 如果设置了 APP_PROFILE，认为是测试多开模式，跳过单例检查
     if (process.env.APP_PROFILE) {
+      logger.info({ text: '检测到 APP_PROFILE，跳过单例检查（多开测试模式）' })
       return true
     }
 
@@ -138,6 +165,7 @@ class Main {
 
     if (!gotTheLock) {
       // 如果已经有实例在运行，直接退出
+      logger.info({ text: '未获取到单例锁，当前实例退出' })
       app.quit()
       return false
     }
@@ -148,14 +176,21 @@ class Main {
   initUa() {
     const customIdentifier = generateUserAgentIdentifier()
     app.userAgentFallback = `${app.userAgentFallback || ''} ${customIdentifier}`.trim()
+    logger.info({ text: '用户代理标识已设置', data: { identifier: customIdentifier } })
   }
 
 
-  beforeAppReady() {
+  async beforeAppReady() {
+    await activatePlugins()
+    logger.info({ text: '插件激活完成' })
+    // 启动 McpManager（builtin in-process server）。不依赖 ws/登录态。
+    const { getMcpManager } = await import('./mcp')
+    await getMcpManager()
+    logger.info({ text: 'MCP 模块初始化完成' })
     messageManager.init()
+    logger.info({ text: '消息管理器初始化完成' })
     ipcManager.init()
-
-    logger.info({ text: 'beforeReady' })
+    logger.info({ text: 'IPC 管理器初始化完成' })
   }
 
   static init() {

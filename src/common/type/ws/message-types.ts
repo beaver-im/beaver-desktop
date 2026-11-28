@@ -23,6 +23,22 @@ export interface ITextMsg {
   content: string
 }
 
+/**
+ * 流式增量。不落库、不占 seq。终稿仍走正式消息。
+ */
+export interface IChatMessageStreamBody {
+  streamId: string
+  senderId?: string
+  conversationId?: string
+  delta: string
+  seq: number
+  done: boolean
+  /** Agent 事件名：delta/lg/client_tool/done/error；普通聊天流式可空 */
+  event?: string
+  /** Agent 事件载荷 JSON 字符串 */
+  dataJson?: string
+}
+
 export interface IImageMsg {
   fileUrl: string
   width?: number
@@ -88,6 +104,8 @@ export interface ICardMsg {
 export interface IMessageMsg {
   type: number
   targetMsgId?: string
+  /** 群消息里 @ 到的用户 ID。服务端据此决定要不要叫醒数字伙伴 */
+  atUserIds?: string[]
   textMsg?: ITextMsg | null
   imageMsg?: IImageMsg | null
   videoMsg?: IVideoMsg | null

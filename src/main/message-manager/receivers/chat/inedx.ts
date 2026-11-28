@@ -19,10 +19,14 @@
  * beaver-desktop-header-v2
  */
 
-import logger from 'mainModule/utils/log'
+import { WsType } from 'commonModule/type/ws/command'
+import Logger from 'mainModule/utils/logger'
+
+const logger = new Logger('ChatMessageRouter')
 import conversationReceiver from './conversation-receiver'
 import messageMediaReceiver from './message-media-receiver'
 import messageReceiver from './message-receiver'
+import streamReceiver from './stream-receiver'
 import userConversationReceiver from './user-conversation-receiver'
 
 /**
@@ -43,7 +47,7 @@ class ChatMessageRouter {
     const { data } = wsMessage
 
     if (!data?.type) {
-      logger.warn({ text: '聊天消息缺少 type 字段', data: { wsMessage } }, 'ChatMessageRouter')
+      logger.warn({ text: '聊天消息缺少 type 字段', data: { wsMessage } })
       return
     }
 
@@ -67,8 +71,13 @@ class ChatMessageRouter {
         await this.messageMediaReceiver.handleTableUpdates(wsMessage.data.body)
         break
 
+      // 流式增量。不落库，转给窗口按 streamId 拼接。
+      case WsType.CHAT_MESSAGE_STREAM_RECEIVE:
+        streamReceiver.handle(data)
+        break
+
       default:
-        logger.warn({ text: '未知的聊天消息类型', data: { type: data.type } }, 'ChatMessageRouter')
+        logger.warn({ text: '未知的聊天消息类型', data: { type: data.type } })
     }
   }
 }

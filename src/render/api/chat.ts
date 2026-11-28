@@ -49,6 +49,8 @@ import type {
   IGetForwardDetailsRes,
   IMarkMessageMediaReq,
   IMarkMessageMediaRes,
+  INewChatTopicReq,
+  INewChatTopicRes,
 } from 'commonModule/type/ajax/chat'
 import { baseUrl } from 'commonModule/config'
 import ajax from 'renderModule/utils/request/ajax'
@@ -58,18 +60,18 @@ import ajax from 'renderModule/utils/request/ajax'
 export const getRecentChatListApi = (params: IRecentChatListReq) => {
   return ajax<IRecentChatRes>({
     method: 'GET',
-    url: `${baseUrl}/api/chat/v1/getRecentChatList`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/get_recent_chat_list`,
     params, // GET请求使用params传递查询参数
   })
 }
 /**
  * @description: 创建会话
  */
-export const getcreateConversationApi = (data: ICreateConversationReq) => {
+export const createConversationApi = (data: ICreateConversationReq) => {
   return ajax<IRecentChatRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/createConversation`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/createConversation`,
   })
 }
 
@@ -80,7 +82,7 @@ export const getRecentChatInfoApi = (data: IConversationInfoReq) => {
   return ajax<IConversationInfoRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/getConversationInfo`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/get_conversation_info`,
   })
 }
 /**
@@ -90,7 +92,7 @@ export const getChatHistoryApi = (data: IChatHistoryReq) => {
   return ajax<IChatHistoryRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/getChatHistory`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/get_chat_history`,
   })
 }
 
@@ -101,7 +103,7 @@ export const sendMsgApi = (data: ISendMsgReq) => {
   return ajax<ISendMsgRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/sendMsg`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/send_msg`,
   })
 }
 
@@ -112,7 +114,7 @@ export const deleteRecentApi = (data: IDeleteRecentReq) => {
   return ajax<IDeleteRecentRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/deleteRecentChat`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/delete_recent_chat`,
   })
 }
 
@@ -123,7 +125,7 @@ export const pinnedChatApi = (data: IPinnedChatReq) => {
   return ajax<IPinnedChatRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/pinnedChat`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/pinned_chat`,
   })
 }
 
@@ -134,7 +136,7 @@ export const recallMessageApi = (data: IRecallMessageReq) => {
   return ajax<IRecallMessageRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/recall`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/recall`,
   })
 }
 
@@ -145,7 +147,7 @@ export const forwardMessageApi = (data: IForwardMessageReq) => {
   return ajax<IForwardMessageRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/forward`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/forward`,
   })
 }
 
@@ -155,7 +157,7 @@ export const forwardMessageApi = (data: IForwardMessageReq) => {
 export const getForwardDetailsApi = (params: IGetForwardDetailsReq) => {
   return ajax<IGetForwardDetailsRes>({
     method: 'GET',
-    url: `${baseUrl}/api/chat/v1/getForwardDetails`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/get_forward_details`,
     params,
   })
 }
@@ -167,7 +169,7 @@ export const deleteMessagesApi = (data: IDeleteMessagesReq) => {
   return ajax<IDeleteMessagesRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/deleteMessages`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/delete_messages`,
   })
 }
 
@@ -186,7 +188,7 @@ export const updateReadSeqApi = (data: IUpdateReadSeqReq) => {
   return ajax<IUpdateReadSeqRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/updateReadSeq`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/update_read_seq`,
   })
 }
 
@@ -197,7 +199,7 @@ export const muteChatApi = (data: IMuteChatReq) => {
   return ajax<IMuteChatRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/muteChat`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/mute_chat`,
   })
 }
 
@@ -208,7 +210,7 @@ export const hideChatApi = (data: IHideChatReq) => {
   return ajax<IHideChatRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/hideChat`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/hide_chat`,
   })
 }
 
@@ -219,6 +221,17 @@ export const markMessageMediaApi = (data: IMarkMessageMediaReq) => {
   return ajax<IMarkMessageMediaRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/chat/v1/markMessageMedia`,
+    url: `${baseUrl}/beaver/api/message/chat/v1/mark_message_media`,
+  })
+}
+
+/**
+ * @description: 在当前会话开启新话题（话题 = AI 上下文边界，下一条消息起生效）
+ */
+export const newChatTopicApi = (data: INewChatTopicReq) => {
+  return ajax<INewChatTopicRes>({
+    method: 'POST',
+    data,
+    url: `${baseUrl}/beaver/api/message/chat/v1/new_topic`,
   })
 }

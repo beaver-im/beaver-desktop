@@ -20,13 +20,23 @@
  */
 
 import type { ICircleSyncReq, ICircleSyncRes } from 'commonModule/type/ajax/circle'
+import type { IGetSyncCircleInfoReq, IGetSyncCircleInfoRes } from 'commonModule/type/ajax/datasync'
 import { getBaseUrl } from 'commonModule/config'
 import ajax from 'mainModule/utils/request/request'
-
-export const circleSyncApi = (data: ICircleSyncReq) => {
-  return ajax<ICircleSyncRes>({
+import type { IAjaxResponse } from 'commonModule/type/ajax/common'
+export const circleSyncApi = (data: ICircleSyncReq): Promise<IAjaxResponse<ICircleSyncRes>> => {
+  return ajax<IAjaxResponse<ICircleSyncRes>>({
     method: 'POST',
     data,
-    url: `${getBaseUrl()}/api/circle/v1/circle/sync`,
+    url: `${getBaseUrl()}/beaver-social/api/social/circle/v1/sync`,
+  })
+}
+
+/** datasync：拉取圈子版本摘要 */
+export const datasyncGetSyncCircleInfoApi = (data: IGetSyncCircleInfoReq) => {
+  return ajax<IGetSyncCircleInfoRes>({
+    method: 'POST',
+    data,
+    url: `${getBaseUrl()}/beaver/api/datasync/sync/v1/get_sync_circle_info`,
   })
 }

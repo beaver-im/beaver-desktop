@@ -21,7 +21,10 @@
 
 import type { IGroupInfo } from 'commonModule/type/ajax/group'
 import { defineStore } from 'pinia'
+import Logger from 'renderModule/utils/logger'
 import { getGroupInfoApi } from 'renderModule/api/group'
+
+const logger = new Logger('GroupStore')
 
 /**
  * @description: 群组信息管理
@@ -70,11 +73,17 @@ export const useGroupStore = defineStore('groupStore', {
      * @description: 初始化群组列表
      */
     async init() {
-      const result = await electron.database.group.getGroupList({
-        page: 1,
-        limit: 100,
-      })
-      this._groupList = result?.list || []
+      try {
+        const result = await electron.database.group.getGroupList({
+          page: 1,
+          limit: 100,
+        })
+        this._groupList = result?.list || []
+        logger.info({ text: '群组列表加载完成', data: { count: this._groupList.length } })
+      }
+      catch (error) {
+        logger.error({ text: '加载群组列表失败', data: { error: (error as Error)?.message } })
+      }
     },
 
     /**
@@ -92,7 +101,7 @@ export const useGroupStore = defineStore('groupStore', {
         }
         return res
       }).catch((error) => {
-        console.error('Failed to update group info:', error)
+        logger.error({ text: '更新群组信息失败', data: { error: (error as Error)?.message } })
         throw error
       })
     },
@@ -146,7 +155,7 @@ export const useGroupStore = defineStore('groupStore', {
         return result.list
       }
       catch (error) {
-        console.error('批量更新群组信息失败:', error)
+        logger.error({ text: '批量更新群组信息失败', data: { error: (error as Error)?.message } })
         throw error
       }
     },

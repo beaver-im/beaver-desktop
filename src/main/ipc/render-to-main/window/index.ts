@@ -25,23 +25,12 @@ import { NotificationModule, NotificationMediaViewerCommand, NotificationCallCom
 import { getScreenshots } from 'mainModule/utils/capture'
 import { BrowserWindow } from 'electron'
 import appApplication from 'mainModule/application/app'
-import audioApplication from 'mainModule/application/audio'
-import imageApplication from 'mainModule/application/image'
 import loginApplication from 'mainModule/application/login'
-import momentApplication from 'mainModule/application/moment'
-import searchApplication from 'mainModule/application/search'
-import updateApplication from 'mainModule/application/updater'
-import verifyApplication from 'mainModule/application/verify'
-import videoApplication from 'mainModule/application/video'
-import callApplication from 'mainModule/application/call'
-import CallIncomingApplication from 'mainModule/application/call-incoming'
-import aiApplication from 'mainModule/application/ai'
-import circleApplication from 'mainModule/application/circle'
-import workbenchApplication from 'mainModule/application/workbench'
-import settingsApplication from 'mainModule/application/settings'
-import aboutApplication from 'mainModule/application/about'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
-import logger from 'mainModule/utils/log'
+import { getPluginApplication } from 'mainModule/plugin/activate-plugins'
+import Logger from 'mainModule/utils/logger'
+
+const logger = new Logger('WindowHandler')
 
 class WindowHandler {
   /**
@@ -53,7 +42,7 @@ class WindowHandler {
         command,
         data,
       }
-    }, 'WindowHandler')
+    })
 
     const name = data?.name || ''
     const options = data?.options || {}
@@ -73,7 +62,7 @@ class WindowHandler {
       case WinHook.CAPTURE_SCREEN:
         return this.handleCaptureScreen()
       default:
-        console.error(`窗口处理未知命令: ${command}`)
+        logger.error({ text: '窗口处理未知命令', data: { command } })
     }
   }
 
@@ -88,12 +77,12 @@ class WindowHandler {
         window.hide()
       }
       else {
-        console.log('关闭窗口', window)
+        logger.info({ text: '关闭窗口', data: { windowId: window.id } })
         window.close()
       }
     }
     else {
-      logger.error({ text: `[render][${event.sender.id}] 无法获取窗口实例` })
+      logger.error({ text: '无法获取窗口实例', data: { action: 'close', senderId: event.sender.id } })
     }
   }
 
@@ -101,13 +90,13 @@ class WindowHandler {
    * 最小化窗口
    */
   private handleMinimize(event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent, _name: string, _options: IWindowOpenOptions) {
-    logger.info({ text: `[render][${event.sender.id}] 最小化窗口` })
+    logger.info({ text: '最小化窗口', data: { senderId: event.sender.id } })
     const window = BrowserWindow.fromWebContents(event.sender)
     if (window) {
       window.minimize()
     }
     else {
-      logger.error({ text: `[render][${event.sender.id}] 无法获取窗口实例` })
+      logger.error({ text: '无法获取窗口实例', data: { action: 'minimize', senderId: event.sender.id } })
     }
   }
 
@@ -118,16 +107,16 @@ class WindowHandler {
     const window = BrowserWindow.fromWebContents(event.sender)
     if (window) {
       if (window.isMaximized()) {
-        logger.info({ text: `[render][${event.sender.id}] 恢复窗口` })
+        logger.info({ text: '恢复窗口', data: { senderId: event.sender.id } })
         window.restore()
       }
       else {
-        logger.info({ text: `[render][${event.sender.id}] 最大化窗口` })
+        logger.info({ text: '最大化窗口', data: { senderId: event.sender.id } })
         window.maximize()
       }
     }
     else {
-      logger.error({ text: `[render][${event.sender.id}] 无法获取窗口实例` })
+      logger.error({ text: '无法获取窗口实例', data: { action: 'toggleMaximize', senderId: event.sender.id } })
     }
   }
 
@@ -151,69 +140,26 @@ class WindowHandler {
       return Promise.resolve()
     }
     else {
-      console.log('打开新窗口', name, window, options)
+      logger.info({ text: '打开新窗口', data: { name, unique, hasWindow: !!window, params } })
       let newWindow!: BrowserWindow
 
-      switch (name) {
-        case 'app':
-          newWindow = appApplication.createBrowserWindow()
-          break
-        case 'login':
-          newWindow = loginApplication.createBrowserWindow()
-          break
-        case 'search':
-          searchApplication.createBrowserWindow()
-          newWindow = (searchApplication as any).win
-          break
-        case 'verify':
-          verifyApplication.createBrowserWindow()
-          newWindow = (verifyApplication as any).win
-          break
-        case 'image':
-          imageApplication.createBrowserWindow()
-          newWindow = (imageApplication as any).win
-          break
-        case 'video':
-          videoApplication.createBrowserWindow()
-          newWindow = (videoApplication as any).win
-          break
-        case 'audio':
-          audioApplication.createBrowserWindow()
-          newWindow = (audioApplication as any).win
-          break
-        case 'moment':
-          momentApplication.createBrowserWindow()
-          newWindow = (momentApplication as any).win
-          break
-        case 'updater':
-          updateApplication.createBrowserWindow()
-          newWindow = (updateApplication as any).win
-          break
-        case 'call':
-          newWindow = callApplication.createBrowserWindow()
-          break
-        case 'call-incoming':
-          newWindow = CallIncomingApplication.createBrowserWindow()
-          break
-        case 'ai':
-          newWindow = aiApplication.createBrowserWindow()
-          break
-        case 'circle':
-          circleApplication.createBrowserWindow()
-          newWindow = (circleApplication as any).win
-          break
-        case 'workbench':
-          workbenchApplication.createBrowserWindow()
-          newWindow = (workbenchApplication as any).win
-          break
-        case 'settings':
-          settingsApplication.createBrowserWindow()
-          newWindow = (settingsApplication as any).win
-          break
-        case 'about':
-          aboutApplication.createBrowserWindow()
-          newWindow = (aboutApplication as any).win
-          break
+      // 能力包窗口：不点名业务，按 activate 缓存的 application 查表
+      const pluginApplication = getPluginApplication(name)
+      if (pluginApplication) {
+        newWindow = pluginApplication.createBrowserWindow()
+      }
+      else {
+        switch (name) {
+          case 'app':
+            newWindow = appApplication.createBrowserWindow()
+            break
+          case 'login':
+            newWindow = loginApplication.createBrowserWindow()
+            break
+          default:
+            logger.warn({ text: '未知窗口或能力包未激活', data: { name } })
+            return
+        }
       }
 
       // 如果创建了新窗口，等待它准备好，然后发送参数

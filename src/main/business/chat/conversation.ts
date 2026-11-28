@@ -28,6 +28,8 @@ import type { ICommonHeader } from 'commonModule/type/ajax/common'
 import type { IConversationItem } from 'commonModule/type/pinia/conversation'
 import type { QueueItem } from '../base/base'
 import { NotificationChatCommand, NotificationModule } from 'commonModule/type/preload/notification'
+import { ChatType, isP2PChatType } from 'commonModule/utils/conversation/chatType'
+import { parseCircleId } from 'commonModule/utils/conversation/circle'
 import { getConversationsListByIdsApi } from 'mainModule/api/chat'
 import dBServiceChatConversation from 'mainModule/database/services/chat/conversation'
 import dbServiceChatUserConversation from 'mainModule/database/services/chat/user-conversation'
@@ -124,13 +126,12 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
       const offset = (page - 1) * limit
       const paginatedConversations = mergedConversations.slice(offset, offset + limit)
 
-      // 6. 获取好友信息（私聊需要）和群组信息（群聊需要）
+      // 6. 获取好友信息（私聊需要）和群组信息（群聊需要）；其它类型走插件展示贡献
       const privateChatFriendIds: string[] = []
       const groupIds: string[] = []
-      const circleIds: string[] = []
 
       paginatedConversations.forEach((conv: any) => {
-        if (conv.type === 1) { // 私聊
+        if (isP2PChatType(conv.type)) { // 两人会话
           const parts = conv.conversationId.split('_')
           if (parts.length >= 3) {
             const userId1 = parts[1]
@@ -143,17 +144,11 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
             }
           }
         }
-        else if (conv.type === 2) { // 群聊
+        else if (conv.type === ChatType.GROUP) { // 群聊
           // conversationId格式: group_${groupId}
           const parts = conv.conversationId.split('_')
           if (parts.length >= 2 && parts[0] === 'group') {
             groupIds.push(parts.slice(1).join('_')) // 支持groupId中包含下划线的情况
-          }
-        }
-        else if (conv.type === 3 || conv.conversationId?.startsWith('circle_')) {
-          const parts = conv.conversationId.split('_')
-          if (parts.length >= 2 && parts[0] === 'circle') {
-            circleIds.push(parts.slice(1).join('_'))
           }
         }
       })
@@ -221,11 +216,12 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         groupDetailsMap.set(group.groupId, group)
       })
 
+      const circleIds = paginatedConversations
+        .filter((conv: any) => conv.type === ChatType.CIRCLE)
+        .map((conv: any) => parseCircleId(conv.conversationId))
+        .filter((id: string | null): id is string => !!id)
       const circleDetails = await dbServiceCircle.getCirclesByIds(circleIds)
-      const circleDetailsMap = new Map()
-      circleDetails.forEach((circle: any) => {
-        circleDetailsMap.set(circle.circleId, circle)
-      })
+      const circleDetailsMap = new Map(circleDetails.map(circle => [circle.circleId, circle]))
 
       // 7. 业务逻辑处理：数据聚合、未读消息计算等
       const list = paginatedConversations.map((conv: any): IConversationInfoRes => {
@@ -237,7 +233,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         let nickName = ''
         let notice = ''
 
-        if (conv.type === 1) { // 私聊：从好友信息获取显示数据
+        if (isP2PChatType(conv.type)) { // 两人会话：从好友信息获取显示数据
           const parts = conv.conversationId.split('_')
           if (parts.length >= 3) {
             const userId1 = parts[1]
@@ -252,7 +248,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
             }
           }
         }
-        else if (conv.type === 2) { // 群聊：从群组信息获取显示数据
+        else if (conv.type === ChatType.GROUP) { // 群聊：从群组信息获取显示数据
           const parts = conv.conversationId.split('_')
           if (parts.length >= 2 && parts[0] === 'group') {
             const groupId = parts.slice(1).join('_') // 支持groupId中包含下划线的情况
@@ -264,18 +260,12 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
             }
           }
         }
-        else if (conv.type === 3 || conv.conversationId?.startsWith('circle_')) {
-          const parts = conv.conversationId.split('_')
-          if (parts.length >= 2 && parts[0] === 'circle') {
-            const circleId = parts.slice(1).join('_')
-            const circleDetail = circleDetailsMap.get(circleId)
-            if (circleDetail) {
-              avatar = circleDetail.avatar || ''
-              nickName = circleDetail.name || '圈子'
-            }
-            else {
-              nickName = '圈子'
-            }
+        else if (conv.type === ChatType.CIRCLE) { // 圈子：从圈子资料获取显示数据
+          const circleId = parseCircleId(conv.conversationId)
+          const circle = circleId ? circleDetailsMap.get(circleId) : undefined
+          if (circle) {
+            avatar = circle.avatar || ''
+            nickName = circle.name || '圈子'
           }
         }
 
@@ -300,7 +290,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
       }
     }
     catch (error) {
-      console.error('获取聚合后的最近聊天列表失败:', error)
+      this.logger.error({ text: '获取聚合后的最近聊天列表失败', data: { error: (error as Error)?.message } })
       throw error
     }
   }
@@ -345,7 +335,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
     let nickName = ''
     let notice = ''
 
-    if (meta.type === 1) { // 私聊：从好友信息获取显示数据
+    if (isP2PChatType(meta.type)) { // 两人会话：从好友信息获取显示数据
       const parts = conversationId.split('_')
       if (parts.length >= 3) {
         const userId1 = parts[1]
@@ -414,7 +404,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         }
       }
     }
-    else if (meta.type === 2) { // 群聊：从群组信息获取显示数据
+    else if (meta.type === ChatType.GROUP) { // 群聊：从群组信息获取显示数据
       const parts = conversationId.split('_')
       if (parts.length >= 2 && parts[0] === 'group') {
         const groupId = parts.slice(1).join('_') // 支持groupId中包含下划线的情况
@@ -427,18 +417,12 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         }
       }
     }
-    else if (meta.type === 3 || conversationId.startsWith('circle_')) {
-      const parts = conversationId.split('_')
-      if (parts.length >= 2 && parts[0] === 'circle') {
-        const circleId = parts.slice(1).join('_')
-        const circleDetails = await dbServiceCircle.getCirclesByIds([circleId])
-        if (circleDetails.length > 0) {
-          avatar = circleDetails[0].avatar || ''
-          nickName = circleDetails[0].name || '圈子'
-        }
-        else {
-          nickName = '圈子'
-        }
+    else if (meta.type === ChatType.CIRCLE) {
+      const circleId = parseCircleId(conversationId)
+      const circle = circleId ? (await dbServiceCircle.getCirclesByIds([circleId]))[0] : undefined
+      if (circle) {
+        avatar = circle.avatar || ''
+        nickName = circle.name || '圈子'
       }
     }
 
@@ -462,7 +446,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
     return mergedConversation
     }
     catch (error) {
-      console.error('获取单个会话信息失败:', error)
+      this.logger.error({ text: '获取单个会话信息失败', data: { error: (error as Error)?.message } })
       throw error
     }
   }
@@ -525,14 +509,14 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         // 更新本地数据库
         await dBServiceChatConversation.upsert(conversationData)
 
-        console.log(`会话同步成功: conversationId=${conversationId}, versionRange=[${minVersion}, ${maxVersion}]`)
+        this.logger.info({ text: '会话同步成功', data: { conversationId, minVersion, maxVersion } })
       }
       else {
-        console.log(`会话未找到: conversationId=${conversationId}`)
+        this.logger.warn({ text: '会话未找到', data: { conversationId, minVersion, maxVersion } })
       }
     }
     catch (error) {
-      console.error('通过版本区间同步会话失败:', error)
+      this.logger.error({ text: '通过版本区间同步会话失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
     }
   }
 

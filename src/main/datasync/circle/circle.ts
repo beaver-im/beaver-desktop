@@ -21,20 +21,19 @@
 
 import type { ICircleInfoVersionItem } from 'commonModule/type/ajax/datasync'
 import { NotificationCircleCommand, NotificationModule } from 'commonModule/type/preload/notification'
-import { circleSyncApi } from 'mainModule/api/circle'
-import { datasyncGetSyncCircleInfoApi } from 'mainModule/api/datasync'
+import { circleSyncApi, datasyncGetSyncCircleInfoApi } from 'mainModule/api/circle'
 import dbServiceCircle from 'mainModule/database/services/circle/circle'
-import dbServiceDataSync from 'mainModule/database/services/datasync/datasync'
+import circleSyncStatus from 'mainModule/database/services/circle/sync-status'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
-import logger from 'mainModule/utils/log'
+import Logger from 'mainModule/utils/logger'
+
+const logger = new Logger('CircleSync')
 
 class CircleSync {
   async checkAndSync() {
     logger.info({ text: '开始同步圈子资料' })
     try {
-      const lastVersion = await dbServiceDataSync.get({ module: 'circles' })
-        .then(cursor => cursor?.version || 0)
-        .catch(() => 0)
+      const lastVersion = await circleSyncStatus.getVersion()
 
       // 第一阶段：datasync 拿版本摘要
       const serverResponse = await datasyncGetSyncCircleInfoApi({ since: lastVersion })
@@ -52,13 +51,22 @@ class CircleSync {
         ? Math.max(...circleVersions.map(item => item.version || 0), lastVersion)
         : lastVersion
 
-      await dbServiceDataSync.upsert({
-        module: 'circles',
-        version: maxVersion,
-        updatedAt: serverResponse.result?.serverTimestamp
+      await circleSyncStatus.upsert(
+        maxVersion,
+        serverResponse.result?.serverTimestamp
           ? Math.floor(serverResponse.result.serverTimestamp / 1000)
           : Math.floor(Date.now() / 1000),
-      }).catch(() => {})
+      )
+
+      logger.info({
+        text: '圈子资料同步完成',
+        data: {
+          cursorVersion: lastVersion,
+          changedCount: circleVersions.length,
+          needUpdateCount: needUpdateCircles.length,
+          maxVersion,
+        },
+      })
     }
     catch (error) {
       logger.error({ text: '圈子资料同步失败', data: { error: (error as any)?.message } })

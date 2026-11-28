@@ -19,9 +19,10 @@
  * beaver-desktop-header-v2
  */
 
+import { aiPanelNotificationRouter } from 'renderModule/components/business/aiPanel/notification-manager'
 import Logger from 'renderModule/utils/logger'
-import { useMessageStore } from '../../pinia/message/message'
 import { useConversationStore } from '../../pinia/conversation/conversation'
+import { useMessageStore } from '../../pinia/message/message'
 import { useMessageViewStore } from '../../pinia/view/message'
 
 const logger = new Logger('DatabaseChatMessageEventManager')
@@ -48,15 +49,40 @@ class DatabaseChatMessageEventManager {
    * 处理消息表更新通知
    */
   async processMessageUpdate(data: any) {
-    const { conversationId, seq, message, messageId, sendStatus } = data
+    const { conversationId, seq, message, messageId, sendStatus, syncedConversations } = data
 
     logger.info({
       text: '收到消息表更新通知',
-      data: { conversationId, seq, messageId, sendStatus },
+      data: { conversationId, seq, messageId, sendStatus, syncedCount: syncedConversations?.length },
     })
 
     try {
       const messageStore = useMessageStore()
+      const messageViewStore = useMessageViewStore()
+
+      // 情况0：后台数据同步批量落库通知，补齐已加载或当前激活会话的增量消息
+      if (Array.isArray(syncedConversations) && syncedConversations.length > 0) {
+        for (const item of syncedConversations) {
+          const cid = item?.conversationId
+          const syncedSeq = Number(item?.syncedSeq) || 0
+          if (!cid || syncedSeq <= 0)
+            continue
+
+          const hasCached = messageStore.chatHistory.has(cid)
+          const isCurrent = messageViewStore.currentChatId === cid
+          if (!hasCached && !isCurrent)
+            continue
+
+          const pagination = messageStore.getMessagePagination(cid)
+          if (syncedSeq > pagination.currentMaxSeq) {
+            await messageStore.fetchMessagesBySeqRange(cid, pagination.currentMaxSeq + 1, syncedSeq)
+          }
+          if (isCurrent) {
+            await this.handleUnreadAndReadStatus(cid)
+          }
+        }
+        return
+      }
 
       // 情况1：主进程直接推过来完整的消息对象 (新消息发送或实时接收)
       if (message) {
@@ -82,6 +108,58 @@ class DatabaseChatMessageEventManager {
         data: { conversationId, error: (error as Error).message },
       })
     }
+  }
+
+  /**
+   * 流式增量只改内存草稿，不拉库、不加未读。
+   */
+  processMessageStream(data: {
+    conversationId?: string
+    streamId?: string
+    senderId?: string
+    delta?: string
+    seq?: number
+    done?: boolean
+    event?: string
+    dataJson?: string
+  }) {
+    const conversationId = data?.conversationId || ''
+    const streamId = data?.streamId || ''
+    if (!conversationId || !streamId)
+      return
+
+    logger.info({
+      text: '收到流式增量',
+      data: { conversationId, streamId, seq: data.seq, done: data.done, event: data.event },
+    })
+
+    // 会话 AI 侧栏 pending 优先（conversationId 已与 IM 会话 ID 对齐）
+    const aiHandled = aiPanelNotificationRouter.handleStream({
+      conversationId,
+      streamId,
+      delta: data.delta || '',
+      done: Boolean(data.done),
+      event: data.event || '',
+      dataJson: data.dataJson || '',
+    })
+    if (aiHandled)
+      return
+
+    // 工具调用等成帧不进气泡。delta / done / error 要留在当前会话里，
+    // 数字伙伴没有侧栏任务时，回复只能从这里显示。
+    const event = data.event || ''
+    if (event && event !== 'delta' && event !== 'done' && event !== 'error')
+      return
+
+    const messageStore = useMessageStore()
+    messageStore.applyStream({
+      conversationId,
+      streamId,
+      senderId: data.senderId || '',
+      delta: event === 'done' ? '' : (data.delta || ''),
+      seq: Number(data.seq) || 0,
+      done: Boolean(data.done) || event === 'done',
+    })
   }
 }
 

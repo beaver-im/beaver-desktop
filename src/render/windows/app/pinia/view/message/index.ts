@@ -21,14 +21,22 @@
 
 import type { IChatHistory } from 'commonModule/type/ajax/chat'
 import { CacheType } from 'commonModule/type/cache/cache'
+import { ChatType } from 'commonModule/utils/conversation/chatType'
 import { defineStore } from 'pinia'
-import { calculateImageSize } from 'renderModule/utils/image/index'
-import { useConversationStore } from '../../conversation/conversation'
 import { AudioPlayer } from 'renderModule/core/media/audio'
+import { calculateImageSize } from 'renderModule/utils/image/index'
+import Logger from 'renderModule/utils/logger'
+import { useConversationStore } from '../../conversation/conversation'
+import { useGroupStore } from '../../group/group'
+import { useGroupMemberStore } from '../../group/group-member'
+import { useMessageStore } from '../../message/message'
+
+const logger = new Logger('pinia-view-message')
+
 
 /**
  * @description: 消息视图状态管理
- * 只负责当前会话ID的管理，已读逻辑委托给conversation store
+ * 负责当前会话切换及对应会话数据（元数据、历史消息、群成员、已读状态）的统一编排
  */
 export const useMessageViewStore = defineStore('useMessageViewStore', {
   state: () => ({
@@ -53,6 +61,10 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      */
     showEmoji: false,
     /**
+     * @description: 是否显示当前会话 AI 助手侧栏
+     */
+    showAiAssistant: false,
+    /**
      * @description: 聊天输入框高度
      */
     inputHeight: 151,
@@ -70,6 +82,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 获取指定会话的草稿
      */
     getDraft(conversationId: string) {
+    logger.info({ text: 'getDraft 开始' })
       return this.drafts.get(conversationId) || { html: '', replyingTo: null }
     },
 
@@ -77,6 +90,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 更新当前会话的草稿 (由编辑器静默调用)
      */
     updateDraft(conversationId: string, content: { html?: string, replyingTo?: IChatHistory | null }) {
+    logger.info({ text: 'updateDraft 开始' })
       const current = this.getDraft(conversationId)
       this.drafts.set(conversationId, {
         html: content.html !== undefined ? content.html : current.html,
@@ -94,6 +108,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 向当前草稿追加媒体内容 (供外部组件直接调用)
      */
     async appendMediaToDraft(data: { type: string, fileUrl: string, info: any }) {
+    logger.info({ text: 'appendMediaToDraft 开始' })
       if (!this.currentChatId) return
 
       const src = await window.electron.cache.get(CacheType.USER_IMAGE, data.fileUrl) || ''
@@ -113,6 +128,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 向当前草稿追加文本 (供外部组件调用)
      */
     appendTextToDraft(text: string) {
+    logger.info({ text: 'appendTextToDraft 开始' })
       if (!this.currentChatId) return
       this.updateDraft(this.currentChatId, {
         html: this.getDraft(this.currentChatId).html + text
@@ -123,6 +139,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 清除当前会话的草稿
      */
     clearDraft(conversationId: string) {
+    logger.info({ text: 'clearDraft 开始' })
       this.drafts.delete(conversationId)
       if (conversationId === this.currentChatId) {
         this.replyingTo = null
@@ -133,13 +150,29 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 设置表情面板显示状态
      */
     setEmojiShow(show: boolean) {
+    logger.info({ text: 'setEmojiShow 开始' })
       this.showEmoji = show
+    },
+
+    /**
+     * @description: 打开/关闭当前会话 AI 助手侧栏
+     */
+    setAiAssistantShow(show: boolean) {
+      logger.info({ text: 'setAiAssistantShow 开始', data: { show } })
+      this.showAiAssistant = show
+      if (show)
+        this.showEmoji = false
+    },
+
+    toggleAiAssistant() {
+      this.setAiAssistantShow(!this.showAiAssistant)
     },
 
     /**
      * @description: 设置输入框高度
      */
     setInputHeight(height: number) {
+    logger.info({ text: 'setInputHeight 开始' })
       this.inputHeight = height
     },
 
@@ -147,6 +180,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 设置引用消息（同步更新草稿）
      */
     setReplyingTo(message: IChatHistory | null) {
+    logger.info({ text: 'setReplyingTo 开始' })
       this.replyingTo = message
       if (this.currentChatId) {
         this.updateDraft(this.currentChatId, { replyingTo: message })
@@ -157,6 +191,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 进入多选模式，可选择预先选中一条消息
      */
     enterMultiSelect(firstMessageId?: string) {
+    logger.info({ text: 'enterMultiSelect 开始' })
       this.isMultiSelectMode = true
       this.selectedMessageIds = firstMessageId ? [firstMessageId] : []
     },
@@ -165,6 +200,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 退出多选模式，清空选中状态
      */
     exitMultiSelect() {
+    logger.info({ text: 'exitMultiSelect 开始' })
       this.isMultiSelectMode = false
       this.selectedMessageIds = []
     },
@@ -173,6 +209,7 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      * @description: 切换某条消息的选中状态，超出 99 条上限时忽略
      */
     toggleMessageSelect(messageId: string) {
+    logger.info({ text: 'toggleMessageSelect 开始' })
       const idx = this.selectedMessageIds.indexOf(messageId)
       if (idx >= 0) {
         this.selectedMessageIds.splice(idx, 1)
@@ -185,26 +222,66 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
     },
 
     /**
-     * @description: 设置当前会话，自动同步草稿状态
+     * @description: 设置当前会话，统一完成视图复位、草稿恢复与会话数据加载
      */
-    async setCurrentChat(conversationId: string) {
-      if (this.currentChatId === conversationId) return
+    async setCurrentChat(conversationId: string | null) {
+      const targetId = conversationId || null
+      logger.info({ text: 'setCurrentChat 开始', data: { conversationId: targetId } })
+      if (this.currentChatId === targetId)
+        return
 
       AudioPlayer.stop()
-
-      // 退出多选模式
       this.exitMultiSelect()
+      this.setAiAssistantShow(false)
 
-      // 更新当前会话前，可以先根据新会话恢复 UI 状态 (由组件处理)
-      const draft = this.getDraft(conversationId)
+      if (!targetId) {
+        this.currentChatId = null
+        this.replyingTo = null
+        return
+      }
 
-      this.currentChatId = conversationId
+      const draft = this.getDraft(targetId)
+      this.currentChatId = targetId
       this.replyingTo = draft.replyingTo
 
-      // 如果切换到了不同的会话，才标记已读
-      // 委托给conversation store处理已读逻辑
       const conversationStore = useConversationStore()
-      await conversationStore.markConversationAsRead(conversationId)
+      const messageStore = useMessageStore()
+      const groupStore = useGroupStore()
+      const groupMemberStore = useGroupMemberStore()
+
+      let conversation = conversationStore.getConversationInfo(targetId) || null
+      if (!conversation) {
+        try {
+          conversation = await conversationStore.initConversationById(targetId)
+        }
+        catch (error) {
+          logger.error({ text: '初始化会话信息失败', data: { conversationId: targetId, error: (error as Error)?.message } })
+        }
+      }
+
+      if (this.currentChatId !== targetId)
+        return
+
+      await conversationStore.markConversationAsRead(targetId)
+
+      // 圈子会话由 CircleRight 自行拉取动态，不加载 IM 聊天消息
+      if (conversation?.chatType === ChatType.CIRCLE)
+        return
+
+      try {
+        await messageStore.init(targetId)
+        if (this.currentChatId !== targetId)
+          return
+
+        if (conversation?.chatType === ChatType.GROUP) {
+          const groupId = groupStore.getGroupIdByConversationId(targetId)
+            || (targetId.startsWith('group_') ? targetId.slice('group_'.length) : targetId)
+          await groupMemberStore.init(groupId)
+        }
+      }
+      catch (error) {
+        logger.error({ text: '加载会话消息失败', data: { conversationId: targetId, error: (error as Error)?.message } })
+      }
     },
-  }
+  },
 })

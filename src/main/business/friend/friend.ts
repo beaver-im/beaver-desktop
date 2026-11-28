@@ -23,7 +23,7 @@ import type { ICommonHeader } from 'commonModule/type/ajax/common'
 import type { IFriendInfo, IFriendListReq, IFriendListRes } from 'commonModule/type/ajax/friend'
 import type { QueueItem } from '../base/base'
 import { NotificationFriendCommand, NotificationModule } from 'commonModule/type/preload/notification'
-import { getFriendsListByIdsApi } from 'mainModule/api/friened'
+import { getFriendsListByIdsApi } from 'mainModule/api/friend'
 import dBServiceFriend  from 'mainModule/database/services/friend/friend'
 import dBServiceUser  from 'mainModule/database/services/user/user'
 
@@ -122,6 +122,7 @@ class FriendBusiness extends BaseBusiness<FriendSyncItem> {
         isFriend: true,
         conversationId: generateConversationId(userId, friendUserId),
         email: friendUser?.email || '',
+        userType: friendUser?.userType ?? 1,
         source: relation.source || '',
       }
     })
@@ -175,7 +176,7 @@ class FriendBusiness extends BaseBusiness<FriendSyncItem> {
           await dBServiceFriend.upsert(friendData)
         }
 
-        console.log(`好友数据精确同步成功: ids=${friendIds.join(',')}, count=${response.result.friends.length}`)
+        this.logger.info({ text: '好友数据精确同步成功', data: { friendIds, count: response.result.friends.length } })
 
         // 发送通知到render进程，告知好友数据已更新
         sendMainNotification('*', NotificationModule.DATABASE_FRIEND, NotificationFriendCommand.FRIEND_UPDATE, {
@@ -189,7 +190,7 @@ class FriendBusiness extends BaseBusiness<FriendSyncItem> {
       }
     }
     catch (error) {
-      console.error('精确同步好友数据失败:', error)
+      this.logger.error({ text: '精确同步好友数据失败', data: { error: (error as Error)?.message } })
     }
   }
 
@@ -328,7 +329,7 @@ class FriendBusiness extends BaseBusiness<FriendSyncItem> {
       return { list: friendList }
     }
     catch (error) {
-      console.error('根据版本范围获取好友列表失败:', error)
+      this.logger.error({ text: '根据版本范围获取好友列表失败', data: { error: (error as Error)?.message } })
       return { list: [] }
     }
   }

@@ -23,8 +23,10 @@ import type { IChatConversationVerRangeReq, IChatConversationVerRangeRes, IChatH
 import type { IGetEmojiPackageEmojisReq, IGetEmojiPackageEmojisRes, IGetEmojiPackagesByIdsReq, IGetEmojiPackagesByIdsRes, IGetEmojiPackagesReq, IGetEmojiPackagesRes, IGetEmojisListReq, IGetEmojisListRes } from '../ajax/emoji'
 import type { IFriendListReq, IFriendListRes, IFriendVerRangeReq, IValidListReq, IValidListRes, IValidVerRangeReq } from '../ajax/friend'
 import type { IGetGroupListReq, IGetGroupMembersBatchReq, IGetGroupMembersReq, IGetGroupsBatchReq, IGroupJoinRequestListReq, IGroupJoinRequestListRes, IGroupListRes, IGroupMemberListRes } from '../ajax/group'
-import type { IGetNotificationEventsByIdsReq, IGetNotificationEventsByIdsRes, IGetNotificationInboxByIdsReq, IGetNotificationInboxByIdsRes, INotificationInboxItem, IGetNotificationReadCursorsReq, IGetNotificationReadCursorsRes } from '../ajax/notification'
+import type { IGetNotificationEventsByIdsReq, IGetNotificationEventsByIdsRes, IGetNotificationInboxByIdsReq, IGetNotificationInboxByIdsRes, IGetNotificationInboxByCategoriesReq, INotificationInboxItem, IGetNotificationReadCursorsReq, IGetNotificationReadCursorsRes } from '../ajax/notification'
 import type { IGetAllUsersRes, IUserInfoRes, IUserSyncByIdsReq, IUserSyncByIdsRes } from '../ajax/user'
+import type { IDBAiArtifact, IDBAiChat, IDBAiMessage } from '../database/db/ai'
+import type { IDBCircle } from '../database/db/circle'
 
 /**
  * @description: 数据库模块接口 - 按业务分类
@@ -114,9 +116,6 @@ export interface IDatabaseModule {
     getGroupJoinRequestList(params: IGroupJoinRequestListReq): Promise<IGroupJoinRequestListRes>
     getAllGroupJoinRequests(params: IGroupJoinRequestListReq): Promise<IGroupJoinRequestListRes>
   }
-  circle: {
-    getCircleList(): Promise<{ list: Array<{ circleId: string, name: string, avatar?: string }> }>
-  }
   /**
    * @description: 表情相关
    */
@@ -138,6 +137,26 @@ export interface IDatabaseModule {
      */
     getEmojiPackageEmojis(params: IGetEmojiPackageEmojisReq): Promise<IGetEmojiPackageEmojisRes>
   }
+  /**
+   * @description: 圈子相关
+   */
+  circle: {
+    /**
+     * @description: 读取本地已同步的圈子列表
+     */
+    getCircleList(): Promise<{ list: IDBCircle[] }>
+  }
+  /** AI 本地库（数据层归位宿主主进程） */
+  ai: {
+    listChats(): Promise<{ list: IDBAiChat[] }>
+    getChat(params: { chatId: string }): Promise<{ chat: IDBAiChat | null, messages: IDBAiMessage[], artifacts: IDBAiArtifact[] }>
+    upsertChat(params: IDBAiChat): Promise<{ ok: boolean }>
+    deleteChat(params: { chatId: string }): Promise<{ ok: boolean }>
+    listMessages(params: { chatId: string }): Promise<{ list: IDBAiMessage[] }>
+    upsertMessage(params: IDBAiMessage): Promise<{ ok: boolean }>
+    upsertArtifact(params: IDBAiArtifact): Promise<{ ok: boolean }>
+    deleteArtifact(params: { artifactId: string }): Promise<{ ok: boolean }>
+  }
   notification: {
     /**
      * @description: 按ID获取通知事件
@@ -148,9 +167,9 @@ export interface IDatabaseModule {
      */
     getInboxByIds(params: IGetNotificationInboxByIdsReq): Promise<IGetNotificationInboxByIdsRes>
     /**
-     * @description: 按分类获取通知收件箱
+     * @description: 按分类集合获取通知收件箱（收件时间倒序，支持滚动分页）
      */
-    getInboxByCategory(params: { category: string, limit?: number }): Promise<{ inboxes: INotificationInboxItem[] }>
+    getInboxByCategories(params: IGetNotificationInboxByCategoriesReq): Promise<{ inboxes: INotificationInboxItem[] }>
     /**
      * @description: 获取已读游标（可按分类）
      */

@@ -20,16 +20,16 @@
  */
 
 import type { ILogger } from 'commonModule/type/logger'
-import { getLogId } from 'commonModule/config'
 import path from 'node:path'
 import { CacheType } from 'commonModule/type/cache/cache'
 import log4js from 'log4js'
-import { logEventsApi } from 'mainModule/api/track'
+import { reportLogsApi } from 'mainModule/api/log'
 import { cacheTypeToFilePath } from 'mainModule/cache/config'
 import { getCachePath } from 'mainModule/config'
 import { store } from 'mainModule/store'
 import moment from 'moment'
 import LogConsumer from './buffer-log/log-consumer'
+
 
 class Log {
   private consumer: LogConsumer | null = null
@@ -39,18 +39,10 @@ class Log {
       this.consumer = new LogConsumer()
       this.consumer.registerWriter('cloud', {
         write: async (items) => {
-          const bucketId = getLogId()
-          if (!bucketId || !items.length) {
+          if (!items.length) {
             return
           }
-          const res = await logEventsApi({
-            logs: items.map(item => ({
-              level: item.level,
-              bucketId,
-              data: JSON.stringify(item),
-              timestamp: item.timestamp,
-            })),
-          })
+          const res = await reportLogsApi({ logs: items })
           if (res.code !== 0) {
             throw new Error(res.msg || '日志上报失败')
           }
@@ -89,9 +81,10 @@ class Log {
       message: `${JSON.stringify(msg)}`,
       module: moduleName,
       source,
-      userId: userInfo?.userId || '',
-      deviceId: process.custom.DEVICE_ID,
+      user_id: userInfo?.userId || '',
+      device_id: process.custom.DEVICE_ID,
       platform: process.custom.PLATFORM,
+      project_name: "beaver-desktop",
       version: process.custom.VERSION,
       timestamp: Date.now(),
     }
@@ -127,6 +120,7 @@ class Log {
   }
 
   async stop(timeout = 3000) {
+
     if (this.consumer) {
       await this.consumer.stop(timeout)
     }

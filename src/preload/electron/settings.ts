@@ -4,40 +4,28 @@
  * Project: beaver-desktop
  * https://github.com/wsrh8888/beaver-desktop
  *
- * 中文：
- * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
- * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
- *
- * English:
- * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
- * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
- *
  * beaver-desktop-header-v2
  */
 
-import type { IUserSettings } from 'commonModule/type/settings'
-import type { ISettingsModule } from 'commonModule/type/preload'
-import { SettingsCommand } from 'commonModule/type/ipc/command'
+import type { IUserSettingsRes } from 'commonModule/type/ajax/user'
+import type { ISettingsModule } from 'commonModule/type/preload/settings'
+import { SettingsCommand } from '@beaver-im/beaver/common'
 import { IEvent } from 'commonModule/type/ipc/event'
 import ipcRenderManager from 'preloadModule/utils/ipcRender'
 
+/**
+ * 设置窗口的 preload 面。设置是宿主自有窗口，能力由宿主直供，
+ * 不挂插件命名空间——否则 catalog 关掉某项就会连带关掉平台设置。
+ */
 export const settingsModule: ISettingsModule = {
-  get: () => {
-    return ipcRenderManager.invoke<IUserSettings>(
-      IEvent.RenderToMainSyncMsg,
-      SettingsCommand.SETTINGS_GET,
-      {},
-    )
-  },
-  update: (settings: IUserSettings) => {
-    return ipcRenderManager.invoke<IUserSettings>(
-      IEvent.RenderToMainSyncMsg,
-      SettingsCommand.SETTINGS_UPDATE,
-      { settings },
-    )
-  },
+  get: () => ipcRenderManager.invoke<IUserSettingsRes>(
+    IEvent.RenderToMainSyncMsg,
+    SettingsCommand.SETTINGS_GET,
+    {},
+  ),
+  update: (settings: IUserSettingsRes) => ipcRenderManager.invoke<IUserSettingsRes>(
+    IEvent.RenderToMainSyncMsg,
+    SettingsCommand.SETTINGS_UPDATE,
+    { settings },
+  ),
 }

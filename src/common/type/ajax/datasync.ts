@@ -97,23 +97,6 @@ export interface IGroupInfoVersionItem {
   version: number // 群资料版本
 }
 
-// 获取圈子信息同步请求
-export interface IGetSyncCircleInfoReq {
-  since?: number // 从这个版本号之后开始同步，不传则同步所有
-}
-
-// 获取圈子信息同步响应
-export interface IGetSyncCircleInfoRes {
-  circleVersions: ICircleInfoVersionItem[]
-  serverTimestamp: number // 服务端处理时间戳
-}
-
-// 圈子信息版本信息
-export interface ICircleInfoVersionItem {
-  circleId: string // 圈子ID
-  version: number // 圈子资料版本
-}
-
 // 获取群成员同步请求
 export interface IGetSyncGroupMembersReq {
   since?: number // 从这个版本号之后开始同步，不传则同步所有
@@ -364,4 +347,49 @@ export interface IGetSyncNotificationReadCursorsRes {
 export interface INotificationReadCursorVersionItem {
   category: string // 分类
   version: number // 已读游标版本
+}
+
+// 获取 Agent 会话同步请求
+export interface IGetSyncAgentConversationsReq {
+  since?: number // 会话 version 游标，只返回 version > since；不传或 0 则全量
+  module?: string // 入口模块：workspace/chat/circle/moment
+  limit?: number // 分页大小
+}
+
+// 获取 Agent 会话同步响应
+export interface IGetSyncAgentConversationsRes {
+  conversationVersions: IAgentConversationVersionItem[] // 变更的 Agent 会话摘要
+  serverVersion: number // 本次最大会话 version，作客户端游标
+  serverTimestamp: number // 服务端处理时间戳
+}
+
+// Agent 会话版本信息
+export interface IAgentConversationVersionItem {
+  conversationId: string // 会话ID
+  version: number // 会话版本号（消息同步游标）
+  latestTopicId: string // 最新话题ID
+  title: string // 会话标题
+  updatedAt: number // 更新时间毫秒
+  preview: string // 最新消息预览
+  module: string // 入口模块
+  workspaceId: string // 本机空间 id；空=云端轻会话，有值=本机空间（可远程控盘）
+}
+
+// ── 圈子资料同步（对应服务端 circle_models 版本摘要） ──
+
+// 圈子资料版本摘要请求
+export interface IGetSyncCircleInfoReq {
+  since?: number // 圈子 version 游标，只返回 version > since
+}
+
+// 圈子版本信息
+export interface ICircleInfoVersionItem {
+  circleId: string // 圈子ID
+  version: number // 圈子版本号
+}
+
+// 圈子资料版本摘要响应
+export interface IGetSyncCircleInfoRes {
+  circleVersions: ICircleInfoVersionItem[] // 变更的圈子摘要
+  serverTimestamp: number // 服务端处理时间戳
 }

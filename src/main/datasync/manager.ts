@@ -21,7 +21,8 @@
 
 import { NotificationAppLifecycleCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
-import logger from 'mainModule/utils/log'
+import Logger from 'mainModule/utils/logger'
+import { aiDatasync } from './ai'
 import { chatDatasync } from './chat'
 import { circleDatasync } from './circle'
 import { emojiDatasync } from './emoji'
@@ -30,13 +31,11 @@ import { groupDatasync } from './group'
 import { notificationDatasync } from './notification'
 import { userDatasync } from './user'
 
+const logger = new Logger('DataSyncManager')
+
 // 数据同步管理器
 class DataSyncManager {
   private isSyncing = false
-
-  constructor() {
-    // 不需要初始化，直接使用导出的实例
-  }
 
   // 获取当前同步状态
   getStatus() {
@@ -45,7 +44,7 @@ class DataSyncManager {
 
   // 自动同步
   async autoSync() {
-    logger.info({ text: '开始自动同步' }, 'DataSyncManager')
+    logger.info({ text: '开始自动同步' })
 
     try {
       this.isSyncing = true
@@ -57,9 +56,10 @@ class DataSyncManager {
       await chatDatasync.checkAndSync()
       await friendDatasync.checkAndSync()
       await groupDatasync.checkAndSync()
-      await circleDatasync.checkAndSync()
       await emojiDatasync.checkAndSync()
       await notificationDatasync.checkAndSync()
+      await circleDatasync.checkAndSync()
+      await aiDatasync.checkAndSync()
 
       this.isSyncing = false
       // 通知前端：同步完成，系统就绪
@@ -67,10 +67,11 @@ class DataSyncManager {
         status: 'ready',
       })
 
-      logger.info({ text: '数据同步完成' }, 'DataSyncManager')
+      logger.info({ text: '数据同步完成' })
     }
-    catch {
+    catch (error) {
       this.isSyncing = false
+      logger.error({ text: '数据同步失败', data: { error: (error as Error)?.message } })
       sendMainNotification('*', NotificationModule.APP_LIFECYCLE, NotificationAppLifecycleCommand.STATUS_CHANGE, {
         status: 'sync_error',
       })

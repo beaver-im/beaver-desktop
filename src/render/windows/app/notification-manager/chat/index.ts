@@ -57,8 +57,11 @@ class ChatNotificationRouter {
       case NotificationChatCommand.MESSAGE_MEDIA_UPDATE:
         await messageMediaNotificationManager.processMessageMediaUpdate(params.data)
         break
+      case NotificationChatCommand.MESSAGE_STREAM:
+        await messageNotificationManager.processMessageStream(params.data)
+        break
       default:
-        console.warn('未知的聊天通知命令:', params.command)
+        logger.warn({ text: '未知的聊天通知命令', data: { command: params.command } })
     }
   }
 }

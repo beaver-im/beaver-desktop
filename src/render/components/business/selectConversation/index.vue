@@ -57,7 +57,7 @@
               <div class="conversation-checkbox">
                 <img
                   v-if="selectedId === item.conversationId"
-                  src="renderModule/assets/image/create-group/check.svg"
+                  src="renderModule/assets/images/create-group/check.svg"
                   alt="选中"
                 >
               </div>
@@ -75,7 +75,7 @@
               <div v-if="selectedItem" class="selected-conversation">
                 <span>{{ selectedItem.nickName }}</span>
                 <button class="remove-conversation" @click="clearSelection">
-                  <img src="renderModule/assets/image/create-group/remove.svg" alt="删除">
+                  <img src="renderModule/assets/images/create-group/remove.svg" alt="删除">
                 </button>
               </div>
               <div v-else class="empty-tip">
@@ -104,14 +104,17 @@
 </template>
 
 <script lang="ts">
+import Logger from 'renderModule/utils/logger';
+const logger = new Logger('selectConversation')
+
 import type { IConversationInfoRes } from 'commonModule/type/ajax/chat'
 import type { IMessageMsg } from 'commonModule/type/ws/message-types'
 import { CacheType } from 'commonModule/type/cache/cache'
-import searchIcon from 'renderModule/assets/image/create-group/search.svg'
+import searchIcon from 'renderModule/assets/images/create-group/search.svg'
 import BeaverButton from 'renderModule/components/ui/button/index.vue'
 import BeaverDialog from 'renderModule/components/ui/dialog/dialog.vue'
 import BeaverImage from 'renderModule/components/ui/image/index.vue'
-import BeaverInput from 'renderModule/components/ui/input/Input.vue'
+import BeaverInput from 'renderModule/components/ui/input/input.vue'
 import Message from 'renderModule/components/ui/message'
 import { ChatCore } from 'renderModule/core/message/index'
 import { computed, defineComponent, onMounted, type PropType, ref } from 'vue'
@@ -140,6 +143,7 @@ export default defineComponent({
   },
   emits: ['update:modelValue', 'close', 'sent'],
   setup(props, { emit }) {
+    logger.info({ text: 'setup 开始' })
     const searchKeyword = ref('')
     const selectedId = ref('')
     const sending = ref(false)
@@ -165,14 +169,17 @@ export default defineComponent({
     })
 
     const pickConversation = (item: IConversationInfoRes) => {
+    logger.info({ text: 'pickConversation 开始' })
       selectedId.value = item.conversationId
     }
 
     const clearSelection = () => {
+    logger.info({ text: 'clearSelection 开始' })
       selectedId.value = ''
     }
 
     const loadConversations = async () => {
+    logger.info({ text: 'loadConversations 开始' })
       try {
         const res = await electron.database.chat.getRecentChatList({
           page: 1,
@@ -181,6 +188,7 @@ export default defineComponent({
         conversations.value = res.list || []
       }
       catch {
+      logger.error({ text: 'defineComponent 失败' })
         conversations.value = []
       }
     }
@@ -190,11 +198,13 @@ export default defineComponent({
     })
 
     const handleClose = () => {
+    logger.info({ text: 'handleClose 开始' })
       emit('update:modelValue', false)
       emit('close')
     }
 
     const handleConfirm = async () => {
+    logger.info({ text: 'handleConfirm 开始' })
       if (!selectedId.value || !props.msg || sending.value)
         return
       const target = conversations.value.find(c => c.conversationId === selectedId.value)
@@ -207,6 +217,7 @@ export default defineComponent({
         handleClose()
       }
       catch {
+      logger.error({ text: 'defineComponent 失败' })
         Message.error('发送失败')
       }
       finally {

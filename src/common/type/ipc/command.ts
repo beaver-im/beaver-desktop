@@ -200,24 +200,6 @@ export enum KeyboardCommand {
 }
 
 /**
- * @description: 用户设置（主进程 store 读写）
- */
-export enum SettingsCommand {
-  /**
-   * @description: 初始化用户设置（登录后拉取云端）
-   */
-  SETTINGS_INIT = 'settings:init',
-  /**
-   * @description: 获取用户设置
-   */
-  SETTINGS_GET = 'settings:get',
-  /**
-   * @description: 保存用户设置
-   */
-  SETTINGS_UPDATE = 'settings:update',
-}
-
-/**
  * @description: 认证相关的 Command
  */
 export enum AuthCommand {
@@ -263,9 +245,10 @@ export enum DatabaseCommand {
   FRIEND = 'database:friend',
   CHAT = 'database:chat',
   GROUP = 'database:group',
-  CIRCLE = 'database:circle',
   EMOJI = 'database:emoji',
   NOTIFICATION = 'database:notification',
+  CIRCLE = 'database:circle',
+  AI = 'database:ai',
 }
 
 /**
@@ -321,20 +304,34 @@ export enum NotificationCommand {
 }
 
 /**
- * @description: 工作台内嵌 WebContentsView 相关 Command
- */
-export enum WorkbenchCommand {
-  EMBED_OPEN = 'workbench:embedOpen',
-  EMBED_HIDE_ALL = 'workbench:embedHideAll',
-  EMBED_SET_BOUNDS = 'workbench:embedSetBounds',
-  EMBED_RELOAD = 'workbench:embedReload',
-  EMBED_CLOSE = 'workbench:embedClose',
-  OPEN_EXTERNAL = 'workbench:openExternal',
-}
-
-/**
  * @description: 内嵌页 JSBridge 相关 Command（与具体宿主解耦）
  */
 export enum BridgeCommand {
   INVOKE = 'bridge:invoke',
+}
+
+/**
+ * @description: 通用文件系统 Command（与业务解耦）
+ */
+export enum FsCommand {
+  /** 创建目录（recursive） */
+  MKDIR = 'fs:mkdir',
+  /** 路径是否存在 */
+  EXISTS = 'fs:exists',
+  /** 获取系统路径（documents / desktop / home / userData 等） */
+  GET_PATH = 'fs:getPath',
+  /** path.join */
+  JOIN = 'fs:join',
+  /** path.basename */
+  BASENAME = 'fs:basename',
+  /** 系统目录选择器 */
+  SHOW_OPEN_DIRECTORY = 'fs:showOpenDirectory',
+  /** 列出目录下一层 */
+  READ_DIR = 'fs:readDir',
+  /** 读取 UTF-8 文本文件 */
+  READ_TEXT_FILE = 'fs:readTextFile',
+  /** 写入 UTF-8 文本文件 */
+  WRITE_TEXT_FILE = 'fs:writeTextFile',
+  /** 读取二进制文件为 data URL（图片预览等） */
+  READ_FILE_DATA_URL = 'fs:readFileDataUrl',
 }

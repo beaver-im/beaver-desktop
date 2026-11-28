@@ -22,18 +22,19 @@
 import { NotificationAppLifecycleCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { dataSyncManager } from 'mainModule/datasync/manager.ts'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
-import logger from 'mainModule/utils/log'
+import Logger from 'mainModule/utils/logger'
+
+const logger = new Logger('MessageManager')
 import WsManager from 'mainModule/ws-manager/index'
 import messageBusiness from 'mainModule/business/chat/message'
 import chatMessageRouter from './receivers/chat/inedx'
-import circleMessageRouter from './receivers/circle/index'
 import emojiMessageRouter from './receivers/emoji/index'
 import friendMessageRouter from './receivers/friend/index'
 import groupMessageRouter from './receivers/group/index'
 import notificationMessageRouter from './receivers/notification/index'
 import userMessageRouter from './receivers/user/index'
-import mcpMessageRouter from './receivers/mcp/index'
 import callMessageRouter from './receivers/call/index'
+import circleMessageRouter from './receivers/circle/index'
 
 /**
  * @description: 消息管理器 - 主进程版本，负责消息的发送、接收和状态管理
@@ -68,14 +69,14 @@ class MessageManager {
       timestamp: Date.now(),
     })
 
-    logger.info({ text: 'WebSocket 开始连接' }, 'MessageManager')
+    logger.info({ text: 'WebSocket 开始连接' })
   }
 
   /**
    * @description: WebSocket 连接成功回调
    */
   private async onWsConnect() {
-    logger.info({ text: 'WebSocket 连接成功，开始数据同步' }, 'MessageManager')
+    logger.info({ text: 'WebSocket 连接成功，开始数据同步' })
 
     try {
       this.isDataSyncing = true
@@ -86,17 +87,22 @@ class MessageManager {
       await dataSyncManager.autoSync()
       this.isDataSyncing = false
 
+      // ws 连通且数据同步完成后，上报本机 MCP 能力清单（builtin + 用户配的 server）。
+      // 失败只告警不阻断，服务端收不到 manifest 时 LLM 不会下发本机工具。
+      const { getMcpManager } = await import('mainModule/mcp')
+      void getMcpManager().then(m => m.reportCapabilities())
+
       // 处理队列中的所有消息
       this.processMessageQueue()
 
-      logger.info({ text: 'WebSocket 连接成功，消息管理器已准备就绪' }, 'MessageManager')
+      logger.info({ text: 'WebSocket 连接成功，消息管理器已准备就绪' })
     }
     catch (error) {
       this.isDataSyncing = false
 
       // 通知前端：同步失败
 
-      logger.error({ text: '数据同步失败', data: { error: (error as any)?.message } }, 'MessageManager')
+      logger.error({ text: '数据同步失败', data: { error: (error as any)?.message } })
     }
   }
 
@@ -110,7 +116,7 @@ class MessageManager {
       timestamp: Date.now(),
     })
 
-    logger.info({ text: 'WebSocket 重连失败' }, 'MessageManager')
+    logger.info({ text: 'WebSocket 重连失败' })
   }
 
   /**
@@ -123,7 +129,7 @@ class MessageManager {
       timestamp: Date.now(),
     })
 
-    logger.info({ text: 'WebSocket 断开连接，开始重连' }, 'MessageManager')
+    logger.info({ text: 'WebSocket 断开连接，开始重连' })
   }
 
   /**
@@ -141,7 +147,7 @@ class MessageManager {
       data: error instanceof Error
         ? { message: error.message, name: error.name, code: (error as NodeJS.ErrnoException).code }
         : { message: String(error) },
-    }, 'MessageManager')
+    })
   }
 
   /**
@@ -149,6 +155,12 @@ class MessageManager {
    * @param wsMessage WebSocket 消息
    */
   private handleWsMessage(wsMessage: any) {
+    // 流式帧不进同步队列。排队会把正在往外吐的字卡住，而这帧本身不落库。
+    if (this.isStreamFrame(wsMessage)) {
+      this.processMessage(wsMessage, 'ws')
+      return
+    }
+
     // 如果正在数据同步，加入消息队列
     if (this.isDataSyncing) {
       this.messageQueue.push(wsMessage)
@@ -159,17 +171,22 @@ class MessageManager {
     this.processMessage(wsMessage, 'ws')
   }
 
+  private isStreamFrame(wsMessage: any) {
+    return wsMessage?.command === 'CHAT_MESSAGE'
+      && wsMessage?.content?.data?.type === 'chat_message_stream_receive'
+  }
+
   /**
    * @description: 处理消息队列中的所有消息
    */
   private processMessageQueue() {
-    logger.info({ text: `开始处理队列中的 ${this.messageQueue.length} 条消息` }, 'MessageManager')
+    logger.info({ text: `开始处理队列中的 ${this.messageQueue.length} 条消息` })
 
     while (this.messageQueue.length > 0) {
       const message = this.messageQueue.shift()
       try {
         this.processMessage(message, 'queue')
-        logger.info({ text: '队列消息处理完成', data: { command: message.command } }, 'MessageManager')
+        logger.info({ text: '队列消息处理完成', data: { command: message.command } })
       }
       catch (error) {
         logger.error({
@@ -178,11 +195,11 @@ class MessageManager {
             command: message.command,
             error: (error as any)?.message,
           },
-        }, 'MessageManager')
+        })
       }
     }
 
-    logger.info({ text: '队列消息处理完成' }, 'MessageManager')
+    logger.info({ text: '队列消息处理完成' })
   }
 
   /**
@@ -191,6 +208,9 @@ class MessageManager {
    */
   private processMessage(wsMessage: any, source: 'ws' | 'queue') {
     switch (wsMessage.command) {
+      case 'CIRCLE_OPERATION':
+        circleMessageRouter.processCircleMessage(wsMessage.content)
+        break
       case 'CHAT_MESSAGE':
         chatMessageRouter.processChatMessage(wsMessage.content)
         break
@@ -199,9 +219,6 @@ class MessageManager {
         break
       case 'GROUP_OPERATION':
         groupMessageRouter.processGroupMessage(wsMessage.content)
-        break
-      case 'CIRCLE_OPERATION':
-        circleMessageRouter.processCircleMessage(wsMessage.content)
         break
       case 'NOTIFICATION':
         notificationMessageRouter.processNotificationMessage(wsMessage.content)
@@ -212,9 +229,6 @@ class MessageManager {
       case 'USER_PROFILE':
         userMessageRouter.processUserMessage(wsMessage.content)
         break
-      case 'MCP_OPERATION':
-        mcpMessageRouter.processMCPMessage(wsMessage.content)
-        break
       case 'CALL':
         callMessageRouter.processCallMessage(wsMessage.content)
         break
@@ -224,7 +238,7 @@ class MessageManager {
         }
         break
       default:
-        logger.warn({ text: '未处理的消息类型', data: { command: wsMessage.command } }, 'MessageManager')
+        logger.warn({ text: '未处理的消息类型', data: { command: wsMessage.command, source } })
     }
   }
 }

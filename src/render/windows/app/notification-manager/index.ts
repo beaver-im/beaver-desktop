@@ -21,7 +21,6 @@
 
 import { NotificationModule } from 'commonModule/type/preload/notification'
 
-// 导入各个子模块的通知路由器
 import { appNotificationRouter } from './app/index'
 import { callNotificationRouter } from './call/index'
 import { chatNotificationRouter } from './chat/index'
@@ -29,15 +28,19 @@ import { circleNotificationRouter } from './circle/index'
 import { emojiNotificationRouter } from './emoji/index'
 import { friendNotificationRouter } from './friend/index'
 import { groupNotificationRouter } from './group/index'
+import { mcpNotificationRouter } from './mcp/index'
 import { notificationNotificationRouter } from './notification/index'
 import { userNotificationRouter } from './user/index'
+import Logger from 'renderModule/utils/logger'
+
+const logger = new Logger('notification-manager')
 
 /**
  * @description: 通知管理中心 - 统一入口，委托给子模块处理
  */
 class NotificationManager {
   init() {
-    // 设置全局通知监听器，委托给各个子模块的路由器处理
+    logger.info({ text: 'init 开始' })
     electron.notification.on(NotificationModule.APP_LIFECYCLE, params => appNotificationRouter.handleNotification(params))
     electron.notification.on(NotificationModule.DATABASE_CHAT, params => chatNotificationRouter.handleNotification(params))
     electron.notification.on(NotificationModule.EMOJI, params => emojiNotificationRouter.handleNotification(params))
@@ -47,10 +50,11 @@ class NotificationManager {
     electron.notification.on(NotificationModule.DATABASE_NOTIFICATION, params => notificationNotificationRouter.handleNotification(params))
     electron.notification.on(NotificationModule.DATABASE_USER, params => userNotificationRouter.handleNotification(params))
     electron.notification.on(NotificationModule.CALL, params => callNotificationRouter.handleNotification(params))
+    electron.notification.on(NotificationModule.MCP_CONFIRM, (params: any) => mcpNotificationRouter.handleNotification(params))
   }
 
   off() {
-    // 移除全局通知监听器
+    logger.info({ text: 'off 开始' })
     electron.notification.off(NotificationModule.APP_LIFECYCLE, params => appNotificationRouter.handleNotification(params))
     electron.notification.off(NotificationModule.DATABASE_CHAT, params => chatNotificationRouter.handleNotification(params))
     electron.notification.off(NotificationModule.EMOJI, params => emojiNotificationRouter.handleNotification(params))
@@ -60,6 +64,7 @@ class NotificationManager {
     electron.notification.off(NotificationModule.DATABASE_NOTIFICATION, params => notificationNotificationRouter.handleNotification(params))
     electron.notification.off(NotificationModule.DATABASE_USER, params => userNotificationRouter.handleNotification(params))
     electron.notification.off(NotificationModule.CALL, params => callNotificationRouter.handleNotification(params))
+    electron.notification.off(NotificationModule.MCP_CONFIRM, (params: any) => mcpNotificationRouter.handleNotification(params))
   }
 }
 

@@ -15,7 +15,7 @@ dist-ssr
 release/*
 dist/*
 cache/*
-
+.turbo
 # Editor directories and files
 !.vscode/extensions.json
 .idea
@@ -34,3 +34,5 @@ config.json
 config.json
 package-lock.json
 BEAVER_CACHE/*
+.pnpm-store*
+.tmp-render

@@ -19,6 +19,7 @@
  * beaver-desktop-header-v2
  */
 
+
 class BatchQueue {
   private _q: any[]
 

@@ -22,6 +22,8 @@
 import type {
   IDeleteNotificationReq,
   IDeleteNotificationRes,
+  IGetInboxListReq,
+  IGetInboxListRes,
   IGetUnreadSummaryReq,
   IGetUnreadSummaryRes,
   IMarkReadByCategoryReq,
@@ -35,13 +37,24 @@ import { baseUrl } from 'commonModule/config'
 import ajax from 'renderModule/utils/request/ajax'
 
 /**
+ * @description: 拉取最近通知列表（服务端权威，点开通知入口时调用）
+ */
+export const getInboxListApi = (data: IGetInboxListReq) => {
+  return ajax<IGetInboxListRes>({
+    data,
+    method: 'POST',
+    url: `${baseUrl}/beaver/api/notification/inbox/v1/get_inbox_list`,
+  })
+}
+
+/**
  * @description: 按事件ID标记单个通知已读
  */
 export const markReadByEventApi = (data: IMarkReadByEventReq) => {
   return ajax<IMarkReadByEventRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/notification/v1/markReadByEvent`,
+    url: `${baseUrl}/beaver/api/notification/read/v1/mark_read_by_event`,
   })
 }
 
@@ -52,7 +65,7 @@ export const deleteNotificationApi = (data: IDeleteNotificationReq) => {
   return ajax<IDeleteNotificationRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/notification/v1/deleteNotification`,
+    url: `${baseUrl}/beaver/api/notification/inbox/v1/delete_notification`,
   })
 }
 
@@ -63,7 +76,7 @@ export const markReadByCategoryApi = (data: IMarkReadByCategoryReq) => {
   return ajax<IMarkReadByCategoryRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/notification/v1/markReadByCategory`,
+    url: `${baseUrl}/beaver/api/notification/read/v1/mark_read_by_category`,
   })
 }
 
@@ -74,7 +87,7 @@ export const markReadByCursorApi = (data: IMarkReadByCursorReq) => {
   return ajax<IMarkReadByCursorRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/notification/v1/markReadByCursor`,
+    url: `${baseUrl}/beaver/api/notification/read/v1/mark_read_by_cursor`,
   })
 }
 
@@ -85,6 +98,6 @@ export const getUnreadSummaryApi = (data: IGetUnreadSummaryReq) => {
   return ajax<IGetUnreadSummaryRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/notification/v1/getUnreadSummary`,
+    url: `${baseUrl}/beaver/api/notification/read/v1/get_unread_summary`,
   })
 }

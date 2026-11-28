@@ -30,8 +30,8 @@ import type {
   IFriendListRes,
   INoticeUpdateReq,
   INoticeUpdateRes,
-  IResSearchUserInfo,
-  ISearchUser,
+  ISearchUserInfoRes,
+  ISearchUserReq,
   ISearchValidInfoReq,
   ISearchValidInfoRes,
   IValidListReq,
@@ -49,7 +49,7 @@ export const getFriendListApi = (data: IFriendListReq) => {
   return ajax<IFriendListRes>({
     method: 'GET',
     data,
-    url: `${baseUrl}/api/friend/v1/friend_list`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/friend_list`,
   })
 }
 
@@ -57,23 +57,21 @@ export const getFriendListApi = (data: IFriendListReq) => {
  * @description: 获取好友信息
  */
 export const getFriendInfoApi = (data: IFriendInfoReq) => {
-  console.log(data, '==-=')
-
   return ajax<IFriendInfo>({
     params: data,
     method: 'GET',
-    url: `${baseUrl}/api/friend/v1/friend_info`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/friend_info`,
   })
 }
 
 /**
  * @description: 搜索好友（通过用户ID或邮箱）
  */
-export const getSearchFriendApi = (data: ISearchUser) => {
-  return ajax<IResSearchUserInfo>({
+export const getSearchFriendApi = (data: ISearchUserReq) => {
+  return ajax<ISearchUserInfoRes>({
     method: 'GET',
     params: data, // 使用 params 而不是 data，因为是 GET 请求
-    url: `${baseUrl}/api/friend/v1/search`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/search`,
   })
 }
 
@@ -84,29 +82,29 @@ export const applyAddFriendApi = (data: IAddFriendReq) => {
   return ajax<IAddFriendRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/friend/v1/add_friend`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/add_friend`,
   })
 }
 
 /**
  * @description: 校验好友通过
  */
-export const valiFrienddAPi = (data: IValidStatusReq) => {
+export const validateFriendApi = (data: IValidStatusReq) => {
   return ajax<IValidStatusRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/friend/v1/valid`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/valid`,
   })
 }
 
 /**
  * @description: 删除好友
  */
-export const deleteFriendAPi = (data: IDeleteFriendReq) => {
+export const deleteFriendApi = (data: IDeleteFriendReq) => {
   return ajax<IDeleteFriendRes>({
     data,
     method: 'DELETE',
-    url: `${baseUrl}/api/friend/v1/friend`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/friend`,
   })
 }
 
@@ -117,7 +115,7 @@ export const updateRemarkNameApi = (data: INoticeUpdateReq) => {
   return ajax<INoticeUpdateRes>({
     data,
     method: 'POST',
-    url: `${baseUrl}/api/friend/v1/update_notice`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/update_notice`,
   })
 }
 
@@ -128,7 +126,7 @@ export const getValidListApi = (data: IValidListReq) => {
   return ajax<IValidListRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/friend/v1/valid_list`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/valid_list`,
   })
 }
 
@@ -139,6 +137,6 @@ export const searchValidInfoApi = (data: ISearchValidInfoReq) => {
   return ajax<ISearchValidInfoRes>({
     method: 'POST',
     data,
-    url: `${baseUrl}/api/friend/v1/searchValidInfo`,
+    url: `${baseUrl}/beaver/api/relation/friend/v1/search_valid_info`,
   })
 }

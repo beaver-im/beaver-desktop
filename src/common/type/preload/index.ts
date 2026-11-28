@@ -33,6 +33,7 @@ import type { IWebSocketModule } from './websocket'
 import type { IWindowModule } from './window'
 import type { ICallModule } from './call'
 import type { IKeyboardModule } from './keyboard'
+import type { IFsModule } from './fs'
 import type { ISettingsModule } from './settings'
 import type { IWorkbenchModule } from './workbench'
 
@@ -111,12 +112,24 @@ export interface ElectronAPP {
   keyboard: IKeyboardModule
 
   /**
-   * @description: 用户设置（主进程 store）
+   * @description: 通用文件系统（与业务解耦）
+   */
+  fs: IFsModule
+
+  /**
+   * @description: 设置窗口（宿主自有窗口，命令见 beaver/common 的 SettingsCommand）
    */
   settings: ISettingsModule
 
   /**
-   * @description: 工作台内嵌 WebContentsView
+   * @description: 工作台内嵌视图（宿主自有窗口）
    */
   workbench: IWorkbenchModule
+
+  /**
+   * 插件注入的命名空间。启用哪些插件、叫什么名字由 build/plugin/catalog.ts 在构建期决定，
+   * 宿主类型不声明任何具体插件。渲染层用 renderModule/utils/pluginApi 按命名空间取；
+   * 插件未启用时取到 undefined，由调用方决定降级行为。
+   */
+  [namespace: string]: unknown
 }

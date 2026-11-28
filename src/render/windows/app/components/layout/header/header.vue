@@ -25,13 +25,13 @@
 
     <div class="window-controls">
       <div class="window-control-button minimize" @click="handleMinimize">
-        <img src="renderModule/assets/image/header/minimize.svg" alt="minimize">
+        <img src="renderModule/assets/images/header/minimize.svg" alt="minimize">
       </div>
       <div class="window-control-button maximize" @click="handleMaximize">
-        <img src="renderModule/assets/image/header/maximize.svg" alt="maximize">
+        <img src="renderModule/assets/images/header/maximize.svg" alt="maximize">
       </div>
       <div class="window-control-button close" @click="handleClose">
-        <img src="renderModule/assets/image/header/close.svg" alt="close">
+        <img src="renderModule/assets/images/header/close.svg" alt="close">
       </div>
     </div>
   </header>
@@ -87,6 +87,8 @@ export default defineComponent({
 
   .window-controls {
     display: flex;
+    /* -webkit-app-region 会继承：父级 .title-bar 是 drag，
+       这里不显式取消，三个窗口按钮就会变成拖动区，点击被吞掉。 */
     -webkit-app-region: no-drag;
   }
 
