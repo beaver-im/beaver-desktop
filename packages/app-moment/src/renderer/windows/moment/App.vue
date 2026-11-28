@@ -727,7 +727,6 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  -webkit-app-region: drag;
 }
 
 /* 标题栏 */
@@ -952,6 +951,7 @@ export default defineComponent({
   justify-content: center;
   box-shadow: 0 4px 12px rgba(255, 125, 69, 0.3);
   z-index: 100;
+  -webkit-app-region: no-drag;
 
   &:hover {
     box-shadow: 0 6px 20px rgba(255, 125, 69, 0.4);
