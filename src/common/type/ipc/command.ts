@@ -248,6 +248,7 @@ export enum DatabaseCommand {
   EMOJI = 'database:emoji',
   NOTIFICATION = 'database:notification',
   CIRCLE = 'database:circle',
+  AI = 'database:ai',
 }
 
 /**

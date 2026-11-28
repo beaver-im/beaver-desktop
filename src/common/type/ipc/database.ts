@@ -19,6 +19,9 @@
  * beaver-desktop-header-v2
  */
 
+/** AI 库子命令唯一定义在 @beaver-im/beaver/common（宿主主进程 / AI 窗口共用） */
+export { AI_DATABASE_IPC, DataAiCommand } from '@beaver-im/beaver/common'
+
 export enum DataUserCommand {
 
   GET_USER_INFO = 'user:getUserInfo',

@@ -38,7 +38,7 @@ import {
   WinHook,
 } from 'commonModule/type/ipc/command'
 import { IEvent } from 'commonModule/type/ipc/event'
-import { getDatabaseIpcHandler, getIpcHandler } from '@beaver-im/beaver/main'
+import { getIpcHandler } from '@beaver-im/beaver/main'
 import ipcMainManager from 'mainModule/utils/ipc/ipc-main-manager'
 import Logger from 'mainModule/utils/logger'
 
@@ -137,10 +137,6 @@ class IpcManager {
     data: any,
   ) {
     try {
-      // 能力包自注册的数据库通道（不要求写入宿主 DatabaseCommand 枚举）
-      if (getDatabaseIpcHandler(command))
-        return databaseHandler.handle(event as Electron.IpcMainInvokeEvent, command as any, data)
-
       // 能力包自注册的通用 IPC 命令集合（不要求写入宿主 commandGroups）
       const ipcHandler = getIpcHandler(command)
       if (ipcHandler)

@@ -34,6 +34,10 @@ export enum NotificationModule {
    */
   DATABASE_CHAT = 'database:chat',
   /**
+   * AI 本地库 / 同步更新通知（数据层归位宿主主进程）
+   */
+  DATABASE_AI = 'database:ai',
+  /**
    * 应用生命周期状态通知
    * 简化的状态流：连接 -> 同步 -> 就绪
    */
@@ -240,6 +244,14 @@ export enum NotificationAppLifecycleCommand {
   STATUS_CHANGE = 'statusChange',
 }
 
+export enum NotificationAiCommand {
+  /** AI 本地库 / 同步更新 */
+  AI_UPDATE = 'ai:update',
+}
+
+/** AI 通知通道（等价于 NotificationModule.DATABASE_AI，供只订阅一个通道的窗口直接使用） */
+export const AI_NOTIFICATION_MODULE = NotificationModule.DATABASE_AI
+
 export enum NotificationMediaViewerCommand {
   /**
    * 更新图片查看器
@@ -287,6 +299,7 @@ export interface NotificationCommandMap {
   [NotificationModule.DATABASE_GROUP]: NotificationGroupCommand
   [NotificationModule.DATABASE_CIRCLE]: NotificationCircleCommand
   [NotificationModule.DATABASE_CHAT]: NotificationChatCommand
+  [NotificationModule.DATABASE_AI]: NotificationAiCommand
   [NotificationModule.EMOJI]: NotificationEmojiCommand
   [NotificationModule.APP_LIFECYCLE]: NotificationAppLifecycleCommand
   [NotificationModule.SEARCH_TO_VERIFY]: NotificationSearchToVerifyCommand

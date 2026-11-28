@@ -10,6 +10,7 @@
 import { DatabaseCommand } from 'commonModule/type/ipc/command'
 import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger'
+import aiHandler from './ai'
 import chatHandler from './chat'
 import circleHandler from './circle'
 import emojiHandler from './emoji'
@@ -47,6 +48,8 @@ class DatabaseHandler {
           return await notificationHandler.handle(_event, data?.command, data?.data, header)
         case DatabaseCommand.CIRCLE:
           return await circleHandler.handle(_event, data?.command, data?.data, header)
+        case DatabaseCommand.AI:
+          return await aiHandler.handle(_event, data?.command, data?.data, header)
         default:
           logger.error({ text: '收到未处理的数据库命令', data: { command } })
           return null

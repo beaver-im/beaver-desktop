@@ -23,6 +23,8 @@ export type * from './type/ajax'
 export type * from './type/ajax/common'
 export type * from './type/ajax/circle'
 export type * from './type/database'
+// database.ts 里既有纯类型也有少量值常量（AI_MODULE_WORKSPACE），值需显式导出
+export { AI_MODULE_WORKSPACE } from './type/database'
 export type * from './type/config'
 export type * from './type/logger'
 

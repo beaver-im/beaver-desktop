@@ -25,6 +25,7 @@ import type { IFriendListReq, IFriendListRes, IFriendVerRangeReq, IValidListReq,
 import type { IGetGroupListReq, IGetGroupMembersBatchReq, IGetGroupMembersReq, IGetGroupsBatchReq, IGroupJoinRequestListReq, IGroupJoinRequestListRes, IGroupListRes, IGroupMemberListRes } from '../ajax/group'
 import type { IGetNotificationEventsByIdsReq, IGetNotificationEventsByIdsRes, IGetNotificationInboxByIdsReq, IGetNotificationInboxByIdsRes, IGetNotificationInboxByCategoriesReq, INotificationInboxItem, IGetNotificationReadCursorsReq, IGetNotificationReadCursorsRes } from '../ajax/notification'
 import type { IGetAllUsersRes, IUserInfoRes, IUserSyncByIdsReq, IUserSyncByIdsRes } from '../ajax/user'
+import type { IDBAiArtifact, IDBAiChat, IDBAiMessage } from '../database/db/ai'
 import type { IDBCircle } from '../database/db/circle'
 
 /**
@@ -144,6 +145,17 @@ export interface IDatabaseModule {
      * @description: 读取本地已同步的圈子列表
      */
     getCircleList(): Promise<{ list: IDBCircle[] }>
+  }
+  /** AI 本地库（数据层归位宿主主进程） */
+  ai: {
+    listChats(): Promise<{ list: IDBAiChat[] }>
+    getChat(params: { chatId: string }): Promise<{ chat: IDBAiChat | null, messages: IDBAiMessage[], artifacts: IDBAiArtifact[] }>
+    upsertChat(params: IDBAiChat): Promise<{ ok: boolean }>
+    deleteChat(params: { chatId: string }): Promise<{ ok: boolean }>
+    listMessages(params: { chatId: string }): Promise<{ list: IDBAiMessage[] }>
+    upsertMessage(params: IDBAiMessage): Promise<{ ok: boolean }>
+    upsertArtifact(params: IDBAiArtifact): Promise<{ ok: boolean }>
+    deleteArtifact(params: { artifactId: string }): Promise<{ ok: boolean }>
   }
   notification: {
     /**

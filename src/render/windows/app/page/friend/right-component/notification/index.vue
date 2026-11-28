@@ -22,9 +22,9 @@
 <!--
   通知页。
 
-  数据只来自通知收件箱（notification_inboxes + notification_events），
-  不再分别读好友验证表 / 群申请表，因此也不再按来源分段：
-  好友申请、入群申请都是同一个通知流里的一行，由事件类型决定文案与是否可执行「同意 / 拒绝」。
+  点开通知入口时直接请求服务端「最近通知列表」，以服务端为权威数据源，
+  不再只读本地库那份依赖 WS 增量填充的副本（推送丢一次就会永久缺失）。
+  好友申请、入群申请、退群都是同一个通知流里的一行，由事件类型决定文案与是否可执行「同意 / 拒绝」。
   朋友圈互动属于左侧「朋友圈」入口，不拉 moment 分类。
 -->
 <template>
@@ -56,11 +56,12 @@
 </template>
 
 <script lang="ts">
-import type { INotificationEventItem, INotificationInboxItem } from 'commonModule/type/ajax/notification'
+import type { IInboxListItem } from 'commonModule/type/ajax/notification'
 import type { INotificationItem } from 'commonModule/type/view/notification'
 import { Message } from '@beaver-im/beaver-ui'
 import { validateFriendApi } from 'renderModule/api/friend'
 import { handleGroupJoinRequestApi } from 'renderModule/api/group'
+import { getInboxListApi } from 'renderModule/api/notification'
 import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router/index'
 import { useContactStore } from 'renderModule/windows/app/pinia/contact/contact'
@@ -97,30 +98,25 @@ export default defineComponent({
     const offset = ref(0)
 
     /**
-     * 收件箱一行 + 事件详情 → 列表一行。
-     * 事件尚未同步到本地时返回 null，该行本轮跳过；下次进页面会随事件补上。
+     * 服务端返回的一行（收件箱状态 + 事件明细已合并）→ 列表一行。
      */
-    const toItem = (inbox: INotificationInboxItem, event?: INotificationEventItem): INotificationItem | null => {
-      if (!event) {
-        return null
-      }
-
-      const payload = parsePayload(event.payload)
-      const presentation = presentEvent(event, payload)
-      const contact = event.fromUserId ? contactStore.getContact(event.fromUserId) : null
+    const toItem = (row: IInboxListItem): INotificationItem => {
+      const payload = parsePayload(row.payload)
+      const presentation = presentEvent(row, payload)
+      const contact = row.fromUserId ? contactStore.getContact(row.fromUserId) : null
 
       return {
-        id: inbox.eventId,
-        eventType: inbox.eventType,
-        category: inbox.category,
+        id: row.eventId,
+        eventType: row.eventType,
+        category: row.category,
         name: contact?.nickName || '',
         avatar: contact?.avatar || '',
         title: presentation.title,
         desc: payload.message || '',
-        time: formatEventTime((inbox.createdAt || 0) * 1000),
+        time: formatEventTime(row.createdAt || 0),
         action: presentation.action,
         actionRef: presentation.actionRef,
-        groupId: event.targetType === 'group' ? (event.targetId || '') : (payload.groupId || ''),
+        groupId: row.targetType === 'group' ? (row.targetId || '') : (payload.groupId || ''),
       }
     }
 
@@ -131,43 +127,36 @@ export default defineComponent({
       fetching = true
 
       try {
-        const res = await electron.database.notification.getInboxByCategories({
+        const res = await getInboxListApi({
           categories: NOTIFICATION_CATEGORIES,
           limit: NOTIFICATION_PAGE_SIZE,
           offset: offset.value,
         })
-        const inboxes = res?.inboxes || []
-
-        // 游标按原始条数推进：被过滤掉的撤回/过期通知同样占位，避免重复拉取
-        offset.value += inboxes.length
-        hasMore.value = inboxes.length >= NOTIFICATION_PAGE_SIZE
-
-        const visible = inboxes.filter(inbox => inbox.status === 1 && !inbox.isDeleted)
-        if (!visible.length) {
+        if (res?.code !== 0) {
+          logger.error({ text: '拉取最近通知失败', data: { code: res?.code, msg: res?.msg } })
           return
         }
 
-        const eventRes = await electron.database.notification.getEventsByIds({
-          eventIds: visible.map(inbox => inbox.eventId),
-        })
-        const eventMap = new Map((eventRes?.events || []).map(event => [event.eventId, event]))
+        const rows = res.result?.items || []
+        offset.value += rows.length
+        hasMore.value = res.result?.hasMore === true
+
+        if (!rows.length) {
+          return
+        }
 
         // 申请人往往还不是好友，联系人缓存里没有他；先按 userId 批量补齐再组装，
         // 否则列表会出现一行只有文案、没有昵称头像的空壳。
         const unknownUserIds = [...new Set(
-          (eventRes?.events || [])
-            .map(event => event.fromUserId)
+          rows
+            .map(row => row.fromUserId)
             .filter((userId): userId is string => !!userId && !contactStore.getContact(userId).userId),
         )]
         if (unknownUserIds.length) {
           await contactStore.updateContactsByIds(unknownUserIds)
         }
 
-        const items = visible
-          .map(inbox => toItem(inbox, eventMap.get(inbox.eventId)))
-          .filter((item): item is INotificationItem => item !== null)
-
-        notifications.value.push(...items)
+        notifications.value.push(...rows.map(toItem))
       }
       catch (error) {
         logger.error({ text: '加载通知列表失败', data: { error: (error as Error)?.message } })

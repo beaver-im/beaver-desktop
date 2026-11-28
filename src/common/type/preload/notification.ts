@@ -38,7 +38,9 @@ export type {
 } from '@beaver-im/beaver/common'
 
 export {
+  AI_NOTIFICATION_MODULE,
   DATABASE_CIRCLE_CHANNEL,
+  NotificationAiCommand,
   NotificationAppLifecycleCommand,
   NotificationCallCommand,
   NotificationChatCommand,

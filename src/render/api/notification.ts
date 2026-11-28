@@ -22,6 +22,8 @@
 import type {
   IDeleteNotificationReq,
   IDeleteNotificationRes,
+  IGetInboxListReq,
+  IGetInboxListRes,
   IGetUnreadSummaryReq,
   IGetUnreadSummaryRes,
   IMarkReadByCategoryReq,
@@ -33,6 +35,17 @@ import type {
 } from 'commonModule/type/ajax/notification'
 import { baseUrl } from 'commonModule/config'
 import ajax from 'renderModule/utils/request/ajax'
+
+/**
+ * @description: 拉取最近通知列表（服务端权威，点开通知入口时调用）
+ */
+export const getInboxListApi = (data: IGetInboxListReq) => {
+  return ajax<IGetInboxListRes>({
+    data,
+    method: 'POST',
+    url: `${baseUrl}/beaver/api/notification/inbox/v1/get_inbox_list`,
+  })
+}
 
 /**
  * @description: 按事件ID标记单个通知已读

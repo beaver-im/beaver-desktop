@@ -25,10 +25,11 @@ import type { IFriendListReq, IFriendListRes, IFriendVerRangeReq, IValidListReq,
 import type { IGetGroupListReq, IGetGroupMembersBatchReq, IGetGroupMembersReq, IGetGroupsBatchReq, IGroupJoinRequestListReq, IGroupJoinRequestListRes, IGroupListRes, IGroupMemberListRes } from 'commonModule/type/ajax/group'
 import type { IGetNotificationEventsByIdsReq, IGetNotificationEventsByIdsRes, IGetNotificationInboxByCategoriesReq, IGetNotificationInboxByIdsReq, IGetNotificationInboxByIdsRes, IGetNotificationReadCursorsReq, IGetNotificationReadCursorsRes, INotificationInboxItem } from 'commonModule/type/ajax/notification'
 import type { IGetAllUsersRes, IUserInfoRes, IUserSyncByIdsReq, IUserSyncByIdsRes } from 'commonModule/type/ajax/user'
+import type { IDBAiArtifact, IDBAiChat, IDBAiMessage } from 'commonModule/type/database/db/ai'
 import type { IDBCircle } from 'commonModule/type/database/db/circle'
 import type { IDatabaseModule } from 'commonModule/type/preload/database'
 import { DatabaseCommand } from 'commonModule/type/ipc/command'
-import { DataChatCommand, DataCircleCommand, DataEmojiCommand, DataFriendCommand, DataGroupCommand, DataNotificationCommand, DataUserCommand } from 'commonModule/type/ipc/database'
+import { DataAiCommand, DataChatCommand, DataCircleCommand, DataEmojiCommand, DataFriendCommand, DataGroupCommand, DataNotificationCommand, DataUserCommand } from 'commonModule/type/ipc/database'
 import { IEvent } from 'commonModule/type/ipc/event'
 import ipcRenderManager from 'preloadModule/utils/ipcRender'
 
@@ -208,6 +209,55 @@ export const databaseModule: IDatabaseModule = {
     getCircleList: async (): Promise<{ list: IDBCircle[] }> => {
       return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.CIRCLE, {
         command: DataCircleCommand.GET_CIRCLE_LIST,
+      })
+    },
+  },
+  ai: {
+    listChats: async (): Promise<{ list: IDBAiChat[] }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.LIST_CHATS,
+      })
+    },
+    getChat: async (params: { chatId: string }): Promise<{ chat: IDBAiChat | null, messages: IDBAiMessage[], artifacts: IDBAiArtifact[] }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.GET_CHAT,
+        data: params,
+      })
+    },
+    upsertChat: async (params: IDBAiChat): Promise<{ ok: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.UPSERT_CHAT,
+        data: params,
+      })
+    },
+    deleteChat: async (params: { chatId: string }): Promise<{ ok: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.DELETE_CHAT,
+        data: params,
+      })
+    },
+    listMessages: async (params: { chatId: string }): Promise<{ list: IDBAiMessage[] }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.LIST_MESSAGES,
+        data: params,
+      })
+    },
+    upsertMessage: async (params: IDBAiMessage): Promise<{ ok: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.UPSERT_MESSAGE,
+        data: params,
+      })
+    },
+    upsertArtifact: async (params: IDBAiArtifact): Promise<{ ok: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.UPSERT_ARTIFACT,
+        data: params,
+      })
+    },
+    deleteArtifact: async (params: { artifactId: string }): Promise<{ ok: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.AI, {
+        command: DataAiCommand.DELETE_ARTIFACT,
+        data: params,
       })
     },
   },

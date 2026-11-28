@@ -33,3 +33,23 @@ export enum WorkbenchCommand {
   EMBED_CLOSE = 'workbench:embedClose',
   OPEN_EXTERNAL = 'workbench:openExternal',
 }
+
+/**
+ * AI 本地库 IPC 通道与子命令。
+ *
+ * 数据层归位宿主后：宿主主进程 handler 受理、AI 窗口 preload 发起，两侧共用同一份枚举。
+ */
+export const AI_DATABASE_IPC = 'database:ai'
+
+export enum DataAiCommand {
+  LIST_CHATS = 'ai:listChats',
+  GET_CHAT = 'ai:getChat',
+  UPSERT_CHAT = 'ai:upsertChat',
+  DELETE_CHAT = 'ai:deleteChat',
+  LIST_MESSAGES = 'ai:listMessages',
+  UPSERT_MESSAGE = 'ai:upsertMessage',
+  DELETE_MESSAGES_BY_CHAT = 'ai:deleteMessagesByChat',
+  UPSERT_ARTIFACT = 'ai:upsertArtifact',
+  DELETE_ARTIFACT = 'ai:deleteArtifact',
+  LIST_ARTIFACTS = 'ai:listArtifacts',
+}

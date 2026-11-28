@@ -81,10 +81,15 @@ export function parsePayload(raw?: string): INotificationPayload {
 }
 
 /**
+ * presentEvent 只需要事件类型与目标对象，允许服务端合并行与本地事件行共同传入。
+ */
+type EventSource = Pick<INotificationEventItem, 'eventType' | 'targetId'>
+
+/**
  * 事件类型 → 文案与动作。
  * 未登记的类型统一给中性文案，保证列表永远能渲染，不会因为新事件白屏。
  */
-export function presentEvent(event: INotificationEventItem, payload: INotificationPayload): IEventPresentation {
+export function presentEvent(event: EventSource, payload: INotificationPayload): IEventPresentation {
   switch (event.eventType) {
     case 'friend_request':
       return {

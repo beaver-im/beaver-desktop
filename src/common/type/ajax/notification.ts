@@ -79,6 +79,36 @@ export interface IGetNotificationInboxByCategoriesReq {
   offset?: number
 }
 
+// 最近通知列表：服务端为权威数据源，收件箱 + 事件明细合并返回
+export interface IGetInboxListReq {
+  categories?: string[]
+  limit?: number
+  offset?: number
+}
+
+export interface IInboxListItem {
+  eventId: string
+  eventType: string
+  category: string
+  version: number
+  isRead: boolean
+  readAt: number
+  status: number
+  isDeleted: boolean
+  silent: boolean
+  payload: string
+  fromUserId?: string
+  targetId?: string
+  targetType: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface IGetInboxListRes {
+  items: IInboxListItem[]
+  hasMore: boolean
+}
+
 
 // 按分类游标标记已读
 export interface IMarkReadByCursorReq {

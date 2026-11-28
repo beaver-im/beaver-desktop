@@ -7,7 +7,7 @@
  * beaver-desktop-header-v2
  */
 
-import { getRegisteredTableInits } from '@beaver-im/beaver/main'
+import { initAiTables } from './ai/index'
 import { initChatTables } from './chat/index'
 import { initCircleTables } from './circle/index'
 import { initDatasyncTables } from './datasync/index'
@@ -32,8 +32,6 @@ export const initTables = (db: any) => {
   initDatasyncTables(db)
   initNotificationTables(db)
   initMediaTables(db)
-  // 能力包自注册建表（商业包 ai / online 等），宿主不点名业务包
-  for (const init of getRegisteredTableInits())
-    init(db)
+  initAiTables(db)
   logger.info({ text: '数据表初始化完成' })
 }
