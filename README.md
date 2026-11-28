@@ -1,4 +1,4 @@
-﻿# 🦫 Beaver IM - 海狸即时通讯桌面端
+# Beaver IM Desktop
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
@@ -7,9 +7,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **现代化桌面即时通讯应用** - 基于 Electron + Vue3 + TypeScript 构建，支持 Windows/macOS/Linux，提供完整的核心社交聊天闭环体验。
->
-> **核心闭环独立可用**：`beaver-desktop` 与 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即构成完整的即时通讯闭环；外置的 `beaver-desktop-package/`（AI 助手、在线文档）与 `beaver-server-package/` 均为**独立可选的增值能力包**，不安装/不部署也不影响核心 IM 正常使用。
+海狸 IM 桌面端客户端，基于 Electron + Vue 3 + TypeScript 构建，支持 Windows / macOS / Linux。
+
+核心闭环独立可用：`beaver-desktop` 与 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即可构成完整的即时通讯闭环；外置的 `beaver-desktop-package/`（AI 助手、在线文档）与 `beaver-server-package/` 均为独立可选的增值能力包，不安装或部署也不影响核心 IM 正常使用。
 
 **当前版本：[3.0.4](package.json)**（见 [`package.json`](package.json) 与 [`VERSION`](VERSION)）
 
@@ -17,34 +17,34 @@
 
 ---
 
-## ✨ 核心特性
+## 核心特性
 
-- 🔐 **账号登录** - 密码登录、扫码登录
-- 💬 **即时通讯** - 私聊/群聊，支持文本、语音、Markdown、图片、视频、表情及转发回复
-- 👥 **群组能力** - 创建群聊、群助手（Webhook 机器人）
-- 🤝 **好友社交** - 好友申请与资料管理、朋友圈发布与互动
-- 📞 **音视频通话** - 私聊/群聊语音视频通话
-- 🖥️ **桌面体验** - 系统托盘、快捷键、区域截图、账号与存储设置
-- 🔄 **实时同步** - WebSocket 长连接，与移动端消息数据保持一致
+- **账号登录**：密码登录、扫码登录
+- **即时通讯**：私聊/群聊，支持文本、语音、Markdown、图片、视频、表情及转发回复
+- **群组能力**：创建群聊、群助手（Webhook 机器人）
+- **好友社交**：好友申请与资料管理、朋友圈发布与互动
+- **音视频通话**：私聊/群聊语音视频通话
+- **桌面体验**：系统托盘、快捷键、区域截图、账号与存储设置
+- **实时同步**：WebSocket 长连接，与移动端消息数据保持一致
 
-## 🛠️ 技术栈
+## 技术栈
 
-- **Electron** 44 - 跨平台桌面应用
-- **Vue 3** + **Vite** + **TypeScript** - 前端渲染与工程化
-- **Pinia** + **Vue Router** - 状态管理与路由
-- **SQLite** + **Drizzle ORM** - 本地消息与会话存储
-- **WebSocket** - 实时消息推送
-- **LiveKit** - 音视频通话（需搭配可选增值服务 `beaver-server-call`）
+- **Electron** 44：跨平台桌面应用
+- **Vue 3** + **Vite** + **TypeScript**：前端渲染与工程化
+- **Pinia** + **Vue Router**：状态管理与路由
+- **SQLite** + **Drizzle ORM**：本地消息与会话存储
+- **WebSocket**：实时消息推送
+- **LiveKit**：音视频通话（需搭配可选增值服务 `beaver-server-call`）
 
-## 📱 功能展示
+## 功能展示
 
-### 🔐 用户认证
+### 用户认证
 <div align="center">
   <img src="./static/desktop/登录-密码登录.png" width="300" alt="密码登录"/>
   <img src="./static/desktop/登录-扫码登录.png" width="300" alt="扫码登录"/>
 </div>
 
-### 💬 聊天功能
+### 聊天功能
 <div align="center">
   <img src="./static/desktop/message.png" width="300" alt="消息主界面"/>
   <img src="./static/desktop/聊天-语音.png" width="300" alt="语音消息"/>
@@ -61,21 +61,21 @@
   <img src="./static/desktop/call.png" width="300" alt="音视频通话"/>
 </div>
 
-### 👥 群聊功能
+### 群聊功能
 <div align="center">
   <img src="./static/desktop/create-group.png" width="300" alt="创建群聊"/>
   <img src="./static/desktop/群助手-列表.png" width="300" alt="群助手列表"/>
   <img src="./static/desktop/群助手-添加群助手.png" width="300" alt="添加群助手"/>
 </div>
 
-### 👥 好友管理
+### 好友管理
 <div align="center">
   <img src="./static/desktop/friend-list.png" width="300" alt="好友列表"/>
   <img src="./static/desktop/friend-detail.png" width="300" alt="好友详情"/>
   <img src="./static/desktop/friend-verify.png" width="300" alt="好友申请"/>
 </div>
 
-### 📸 朋友圈
+### 朋友圈
 <div align="center">
   <img src="./static/desktop/朋友圈-主页.png" width="300" alt="朋友圈主页"/>
   <img src="./static/desktop/朋友圈-发布朋友圈.png" width="300" alt="发布朋友圈"/>
@@ -84,12 +84,12 @@
   <img src="./static/desktop/朋友圈-评论.png" width="300" alt="评论"/>
 </div>
 
-### 👤 个人中心
+### 个人中心
 <div align="center">
   <img src="./static/desktop/profile-edit.jpg" width="300" alt="编辑个人资料"/>
 </div>
 
-### ⚙️ 系统功能
+### 系统功能
 <div align="center">
   <img src="./static/desktop/about.png" width="300" alt="关于页面"/>
   <img src="./static/desktop/设置-检查更新.png" width="300" alt="检查更新"/>
@@ -97,60 +97,61 @@
   <img src="./static/desktop/设置-账号与存储.png" width="300" alt="账号与存储"/>
 </div>
 
-## 🔗 相关项目
+## 相关项目
 
-以下仓库均位于 GitHub `beaver-im` 组织。**核心客户端与核心后端自身即完整闭环**；`beaver-desktop-package/` 与 `beaver-server-package/` 均为**独立可选的增值服务/能力包**。
+以下仓库均位于 GitHub `beaver-im` 组织。核心客户端与核心后端自身即完整闭环；`beaver-desktop-package/` 与 `beaver-server-package/` 均为独立可选的增值服务/能力包。
 
 | 类别 | 项目 | 仓库地址 | 说明 |
 |------|------|----------|------|
-| **核心端** | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | 桌面端核心（Electron，本仓库） |
+| 核心端 | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | 桌面端核心（Electron，本仓库） |
 | | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | 移动端（Flutter，推荐） |
 | | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | 后端微服务核心仓（自身即完整闭环） |
-| **周边门户 / SDK / 文档** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | 后台管理系统 |
-| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | 开放平台门户 |
-| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth 授权登录 |
+| 周边门户 / SDK / 文档 | beaver-web-manager | [GitHub](https://github.com/beaver-im/beaver-web-manager) | 后台管理系统 |
+| | beaver-web-open | [GitHub](https://github.com/beaver-im/beaver-web-open) | 开放平台门户 |
+| | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth 授权登录 |
 | | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw 插件 |
 | | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | 官方文档站点 |
-| **可选桌面增值包** | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | 桌面端 AI 能力包（可选） |
+| 可选桌面增值包 | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | 桌面端 AI 能力包（可选） |
 | (`beaver-desktop-package`) | beaver-desktop-online | [GitHub](https://github.com/beaver-im/beaver-desktop-online) | 桌面端在线文档能力包（可选） |
-| **可选服务端增值包** | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | 独立可选增值服务（不部署不影响核心 IM） |
-## 📚 文档与帮助
+| 可选服务端增值包 | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | 独立可选增值服务（不部署不影响核心 IM） |
 
-- 📖 **详细文档**: [Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/)
-- 📝 **更新记录**: [CHANGELOG.md](CHANGELOG.md)
-- 🎥 **视频教程**: [B站教程](https://www.bilibili.com/video/BV1HrrKYeEB4/)
-- 💬 **QQ群**:
+## 文档与帮助
+
+- **详细文档**：[Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/)
+- **更新记录**：[CHANGELOG.md](CHANGELOG.md)
+- **视频教程**：[B站教程](https://www.bilibili.com/video/BV1HrrKYeEB4/)
+- **QQ群**：
   - [1013328597](https://qm.qq.com/q/82rbf7QBzO) - 群一
   - [1044762885](https://qm.qq.com/q/82rbf7QBzO) - 群二
   - [1003121259](https://qm.qq.com/q/82rbf7QBzO) - 群三
 
-## ⭐ 支持项目
+## 支持项目
 
-如果这个项目对你有帮助，请给我们一个 ⭐ Star！
+如果这个项目对你有帮助，欢迎给我们点一个 Star。
 
-## ☕ 请作者喝杯茶
+## 赞助支持
 
-如果这个项目对你有帮助，欢迎请作者喝杯茶 ☕
+如果这个项目对你有帮助，欢迎请作者喝杯咖啡：
 
 <div align="center">
   <img src="./static/sponsor/wechat.jpg" width="200" alt="微信赞助码"/>
   <img src="./static/sponsor/zhifubao.jpg" width="200" alt="支付宝赞助码"/>
 </div>
 
-## 📄 开源协议与免责声明
+## 开源协议与免责声明
 
 本项目基于 [MIT](LICENSE) 协议开源，详见 [LICENSE](LICENSE)。
 
-**使用要点（摘要）：**
+使用要点（摘要）：
 
 - 闭源自用商用、二次开源均可免费，但须保留根目录 `LICENSE`，上线前端须有「关于」署名（基于海狸 IM + 仓库地址）
 - 闭源交付第三方、去掉署名、对外 SaaS 收费等，请采购商业授权（书面合同）
-- 无论是否付费，**不得删除或篡改 `LICENSE`**
+- 无论是否付费，不得删除或篡改 `LICENSE`
 
-完整免责与署名要求：[LEGAL.md](LEGAL.md)  
-商业授权产品线与报价：[版权与商业授权](https://wsrh8888.github.io/beaver-docs/community/license.html)  
+完整免责与署名要求：[LEGAL.md](LEGAL.md)<br>
+商业授权产品线与报价：[版权与商业授权](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
 联系：[751135385@qq.com](mailto:751135385@qq.com)
 
-## ⭐ Star历史
+## Star 历史
 
 [![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-desktop&type=Date)](https://star-history.com/#beaver-im/beaver-desktop&Date)

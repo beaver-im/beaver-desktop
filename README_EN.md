@@ -1,4 +1,4 @@
-﻿# 🦫 Beaver IM - Desktop Instant Messaging Client
+# Beaver IM Desktop
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
@@ -7,9 +7,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ Groups](https://img.shields.io/badge/QQ_Groups-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> 🚀 **Modern Desktop Instant Messaging Application** - Built with Electron + Vue3 + TypeScript, providing a complete, self-contained core IM desktop experience for Windows/macOS/Linux.
->
-> **Core Closed Loop**: `beaver-desktop` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete, runnable IM closed loop. `beaver-desktop-package/` (`ai` / `online`) and `beaver-server-package/` are **independent, optional value-added capability packs / services**—core IM works normally without them.
+Desktop instant messaging client for Beaver IM built with Electron, Vue 3, and TypeScript for Windows, macOS, and Linux.
+
+Core Closed Loop: `beaver-desktop` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete, runnable IM closed loop. `beaver-desktop-package/` (`ai` / `online`) and `beaver-server-package/` are independent, optional value-added capability packs and services—core IM works normally without them.
 
 **Current Version: [3.0.4](package.json)** (see [`package.json`](package.json) and [`VERSION`](VERSION))
 
@@ -17,17 +17,17 @@
 
 ---
 
-## ✨ Core Features
+## Core Features
 
-- 🔐 **Account Login** - Password login and QR code login
-- 💬 **Instant Messaging** - Private/group chat with text, voice, Markdown, images, video, emojis, forward and reply
-- 👥 **Group Features** - Create groups and manage group assistants (Webhook bots)
-- 🤝 **Friends & Social** - Friend requests, profile management, and Moments feed
-- 📞 **Audio/Video Calls** - Voice and video calls in private and group chats
-- 🖥️ **Desktop Experience** - System tray, keyboard shortcuts, screenshot tool, account and storage settings
-- 🔄 **Real-time Sync** - WebSocket keeps messages consistent across desktop and mobile
+- **Account Login**: Password login and QR code login
+- **Instant Messaging**: Private/group chat with text, voice, Markdown, images, video, emojis, forward and reply
+- **Group Features**: Create groups and manage group assistants (Webhook bots)
+- **Friends & Social**: Friend requests, profile management, and Moments feed
+- **Audio/Video Calls**: Voice and video calls in private and group chats
+- **Desktop Experience**: System tray, keyboard shortcuts, screenshot tool, account and storage settings
+- **Real-time Sync**: WebSocket keeps messages consistent across desktop and mobile
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 - **Electron** 44 - Cross-platform desktop application
 - **Vue 3** + **Vite** + **TypeScript** - Frontend rendering and tooling
@@ -36,15 +36,15 @@
 - **WebSocket** - Real-time message delivery
 - **LiveKit** - Audio and video calls (paired with optional `beaver-server-call`)
 
-## 📱 Feature Showcase
+## Feature Showcase
 
-### 🔐 User Authentication
+### User Authentication
 <div align="center">
   <img src="./static/desktop/登录-密码登录.png" width="300" alt="Password Login"/>
   <img src="./static/desktop/登录-扫码登录.png" width="300" alt="QR Code Login"/>
 </div>
 
-### 💬 Chat Features
+### Chat Features
 <div align="center">
   <img src="./static/desktop/message.png" width="300" alt="Message Interface"/>
   <img src="./static/desktop/聊天-语音.png" width="300" alt="Voice Message"/>
@@ -61,21 +61,21 @@
   <img src="./static/desktop/call.png" width="300" alt="Audio/Video Call"/>
 </div>
 
-### 👥 Group Features
+### Group Features
 <div align="center">
   <img src="./static/desktop/create-group.png" width="300" alt="Create Group"/>
   <img src="./static/desktop/群助手-列表.png" width="300" alt="Group Assistant List"/>
   <img src="./static/desktop/群助手-添加群助手.png" width="300" alt="Add Group Assistant"/>
 </div>
 
-### 👥 Friend Management
+### Friend Management
 <div align="center">
   <img src="./static/desktop/friend-list.png" width="300" alt="Friend List"/>
   <img src="./static/desktop/friend-detail.png" width="300" alt="Friend Details"/>
   <img src="./static/desktop/friend-verify.png" width="300" alt="Friend Request"/>
 </div>
 
-### 📸 Moments
+### Moments
 <div align="center">
   <img src="./static/desktop/朋友圈-主页.png" width="300" alt="Moments Feed"/>
   <img src="./static/desktop/朋友圈-发布朋友圈.png" width="300" alt="Post Moment"/>
@@ -84,12 +84,12 @@
   <img src="./static/desktop/朋友圈-评论.png" width="300" alt="Comment"/>
 </div>
 
-### 👤 Profile
+### Profile
 <div align="center">
   <img src="./static/desktop/profile-edit.jpg" width="300" alt="Edit Profile"/>
 </div>
 
-### ⚙️ System Features
+### System Features
 <div align="center">
   <img src="./static/desktop/about.png" width="300" alt="About Page"/>
   <img src="./static/desktop/设置-检查更新.png" width="300" alt="Check for Updates"/>
@@ -97,60 +97,61 @@
   <img src="./static/desktop/设置-账号与存储.png" width="300" alt="Account & Storage"/>
 </div>
 
-## 🔗 Related Projects
+## Related Projects
 
-All repositories live under the GitHub `beaver-im` organization. **Core clients and `beaver-server` form a complete IM closed loop**; `beaver-desktop-package/` and `beaver-server-package/` are **independent, optional value-added capability packs / services**.
+All repositories live under the GitHub `beaver-im` organization. Core clients and `beaver-server` form a complete IM closed loop; `beaver-desktop-package/` and `beaver-server-package/` are independent, optional value-added capability packs and services.
 
 | Group | Project | Repository | Description |
 |-------|---------|------------|-------------|
-| **Core** | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop core (Electron, this repo) |
+| Core | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop core (Electron, this repo) |
 | | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | Mobile (Flutter, recommended) |
 | | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | Core backend microservices (self-contained closed loop) |
-| **Portals / SDK / Docs** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | Admin management system |
-| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | Open platform web portal |
-| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth authorization portal |
+| Portals / SDK / Docs | beaver-web-manager | [GitHub](https://github.com/beaver-im/beaver-web-manager) | Admin management system |
+| | beaver-web-open | [GitHub](https://github.com/beaver-im/beaver-web-open) | Open platform web portal |
+| | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth authorization portal |
 | | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw adapter |
 | | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | Official documentation site |
-| **Optional Desktop Packs** | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | External desktop AI pack (optional) |
+| Optional Desktop Packs | beaver-desktop-ai | [GitHub](https://github.com/beaver-im/beaver-desktop-ai) | External desktop AI pack (optional) |
 | (`beaver-desktop-package`) | beaver-desktop-online | [GitHub](https://github.com/beaver-im/beaver-desktop-online) | External desktop online-docs pack (optional) |
-| **Optional Server Add-ons** | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | Optional standalone services (core IM works without them) |
-## 📚 Documentation & Help
+| Optional Server Add-ons | beaver-server-package | [beaver-server-ai](https://github.com/beaver-im/beaver-server-ai) · [backend](https://github.com/beaver-im/beaver-server-backend) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | Optional standalone services (core IM works without them) |
 
-- 📖 **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/)
-- 📝 **Changelog**: [CHANGELOG.md](CHANGELOG.md)
-- 🎥 **Video Tutorial**: [Bilibili Tutorial](https://www.bilibili.com/video/BV1HrrKYeEB4/)
-- 💬 **QQ Groups**:
+## Documentation & Help
+
+- **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/)
+- **Changelog**: [CHANGELOG.md](CHANGELOG.md)
+- **Video Tutorial**: [Bilibili Tutorial](https://www.bilibili.com/video/BV1HrrKYeEB4/)
+- **QQ Groups**:
   - [1013328597](https://qm.qq.com/q/82rbf7QBzO) - Group 1
   - [1044762885](https://qm.qq.com/q/82rbf7QBzO) - Group 2
   - [1003121259](https://qm.qq.com/q/82rbf7QBzO) - Group 3
 
-## ⭐ Support Project
+## Support Project
 
-If this project helps you, please give us a ⭐ Star!
+If this project helps you, feel free to leave a Star.
 
-## ☕ Buy Me a Coffee
+## Sponsor
 
-If this project helps you, welcome to buy me a coffee ☕
+If this project helps you, consider buying the author a coffee:
 
 <div align="center">
   <img src="./static/sponsor/wechat.jpg" width="200" alt="WeChat Sponsor Code"/>
   <img src="./static/sponsor/zhifubao.jpg" width="200" alt="Alipay Sponsor Code"/>
 </div>
 
-## 📄 License & Legal Disclaimer
+## License & Legal Disclaimer
 
 This project is licensed under the [MIT License](LICENSE) — see [LICENSE](LICENSE).
 
-**Summary:**
+Summary:
 
 - Closed-source self-use and re-open-sourcing derivatives are free if you keep the root `LICENSE` and show About attribution when deployed (Based on Beaver IM + repo link)
 - Closed-source delivery to third parties, removing About, or running a paid IM SaaS requires a commercial license (written contract)
-- **Do not delete or alter `LICENSE`**, whether paid or free
+- Do not delete or alter `LICENSE`, whether paid or free
 
-Full disclaimer & attribution: [LEGAL.md](LEGAL.md)  
-Commercial product lines & pricing: [Copyright & Commercial Licensing](https://wsrh8888.github.io/beaver-docs/community/license.html)  
+Full disclaimer & attribution: [LEGAL.md](LEGAL.md)<br>
+Commercial product lines & pricing: [Copyright & Commercial Licensing](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
 Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
-## ⭐ Star History
+## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-desktop&type=Date)](https://star-history.com/#beaver-im/beaver-desktop&Date)
