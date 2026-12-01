@@ -92,7 +92,7 @@ cd beaver-desktop
 
 2. **Add upstream remote**
 ```bash
-git remote add upstream https://github.com/wsrh8888/beaver-desktop.git
+git remote add upstream https://github.com/beaver-im/beaver-desktop.git
 ```
 
 3. **Install dependencies**
@@ -325,7 +325,7 @@ We follow [Semantic Versioning](https://semver.org/):
 
 ## 🆘 Getting Help
 
-- **Issues**: [GitHub Issues](https://github.com/wsrh8888/beaver-desktop/issues)
+- **Issues**: [GitHub Issues](https://github.com/beaver-im/beaver-desktop/issues)
 - **Email**: [751135385@qq.com](mailto:751135385@qq.com)
 - **QQ Group**: [1013328597](https://qm.qq.com/q/82rbf7QBzO)
 

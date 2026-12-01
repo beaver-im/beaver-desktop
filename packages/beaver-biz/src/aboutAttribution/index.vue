@@ -2,19 +2,19 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-desktop
-  https://github.com/wsrh8888/beaver-desktop
+  https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
   版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
-  使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+  使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
-  Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
+  Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
   beaver-desktop-header-v2
 -->
@@ -108,9 +108,9 @@
 import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
 import { computed, defineComponent } from 'vue'
 
-const SERVER_REPO_URL = 'https://github.com/wsrh8888/beaver-server'
-const LICENSE_DOC_URL = 'https://wsrh8888.github.io/beaver-docs/community/license.html'
-const LEGAL_DOC_URL = 'https://wsrh8888.github.io/beaver-docs/community/'
+const SERVER_REPO_URL = 'https://github.com/beaver-im/beaver-server'
+const LICENSE_DOC_URL = 'https://beaver-im.github.io/beaver-docs/community/license.html'
+const LEGAL_DOC_URL = 'https://beaver-im.github.io/beaver-docs/community/'
 const MAIL_URL = 'mailto:751135385@qq.com'
 
 export default defineComponent({
@@ -122,13 +122,13 @@ export default defineComponent({
     const currentVersion = computed(() => electron.app.version)
 
     const projectList = [
-      { name: 'beaver-server', desc: '服务端微服务', github: 'https://github.com/wsrh8888/beaver-server' },
-      { name: 'beaver-desktop', desc: '桌面端 Electron', github: 'https://github.com/wsrh8888/beaver-desktop' },
-      { name: 'beaver-flutter', desc: '移动端 Flutter', github: 'https://github.com/wsrh8888/beaver-flutter' },
-      { name: 'beaver-manager', desc: '后台管理系统', github: 'https://github.com/wsrh8888/beaver-manager' },
-      { name: 'beaver-open', desc: '开放平台', github: 'https://github.com/wsrh8888/beaver-open' },
-      { name: 'beaver-oauth', desc: 'OAuth 授权登录', github: 'https://github.com/wsrh8888/beaver-oauth' },
-      { name: 'beaver-docs', desc: '官方文档站', github: 'https://github.com/wsrh8888/beaver-docs' },
+      { name: 'beaver-server', desc: '服务端微服务', github: 'https://github.com/beaver-im/beaver-server' },
+      { name: 'beaver-desktop', desc: '桌面端 Electron', github: 'https://github.com/beaver-im/beaver-desktop' },
+      { name: 'beaver-flutter', desc: '移动端 Flutter', github: 'https://github.com/beaver-im/beaver-flutter' },
+      { name: 'beaver-manager', desc: '后台管理系统', github: 'https://github.com/beaver-im/beaver-web-manager' },
+      { name: 'beaver-open', desc: '开放平台', github: 'https://github.com/beaver-im/beaver-web-open' },
+      { name: 'beaver-oauth', desc: 'OAuth 授权登录', github: 'https://github.com/beaver-im/beaver-web-oauth' },
+      { name: 'beaver-docs', desc: '官方文档站', github: 'https://github.com/beaver-im/beaver-docs' },
     ]
 
     const openUrl = (url: string) => {

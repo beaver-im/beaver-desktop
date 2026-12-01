@@ -117,7 +117,7 @@ All repositories live under the GitHub `beaver-im` organization. Core clients an
 
 ## Documentation & Help
 
-- **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/)
+- **Detailed Documentation**: [Beaver IM Docs](https://beaver-im.github.io/beaver-docs/)
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
 - **Video Tutorial**: [Bilibili Tutorial](https://www.bilibili.com/video/BV1HrrKYeEB4/)
 - **QQ Groups**:
@@ -149,7 +149,7 @@ Summary:
 - Do not delete or alter `LICENSE`, whether paid or free
 
 Full disclaimer & attribution: [LEGAL.md](LEGAL.md)<br>
-Commercial product lines & pricing: [Copyright & Commercial Licensing](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
+Commercial product lines & pricing: [Copyright & Commercial Licensing](https://beaver-im.github.io/beaver-docs/community/license.html)<br>
 Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
 ## Star History

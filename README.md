@@ -117,7 +117,7 @@
 
 ## 文档与帮助
 
-- **详细文档**：[Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/)
+- **详细文档**：[Beaver IM 文档](https://beaver-im.github.io/beaver-docs/)
 - **更新记录**：[CHANGELOG.md](CHANGELOG.md)
 - **视频教程**：[B站教程](https://www.bilibili.com/video/BV1HrrKYeEB4/)
 - **QQ群**：
@@ -149,7 +149,7 @@
 - 无论是否付费，不得删除或篡改 `LICENSE`
 
 完整免责与署名要求：[LEGAL.md](LEGAL.md)<br>
-商业授权产品线与报价：[版权与商业授权](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
+商业授权产品线与报价：[版权与商业授权](https://beaver-im.github.io/beaver-docs/community/license.html)<br>
 联系：[751135385@qq.com](mailto:751135385@qq.com)
 
 ## Star 历史
