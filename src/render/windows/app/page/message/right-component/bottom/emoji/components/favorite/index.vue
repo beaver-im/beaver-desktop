@@ -45,7 +45,7 @@
 <script lang="ts">
 import type { IFavoriteEmoji } from 'renderModule/windows/app/pinia/emoji/emoji'
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useEmojiStore } from 'renderModule/windows/app/pinia/emoji/emoji'
 import { computed, defineComponent } from 'vue'
 

@@ -19,7 +19,7 @@
  * beaver-desktop-header-v2
  */
 
-import type { ContextMenuItem } from 'renderModule/components/ui/context-menu/index.vue'
+import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vue'
 import Logger from 'renderModule/utils/logger'
 import { AudioPlayer } from 'renderModule/core/media/audio'
 import { BaseMessageHandler } from './base'

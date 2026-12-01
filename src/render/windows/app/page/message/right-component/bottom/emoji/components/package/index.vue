@@ -42,7 +42,7 @@ const logger = new Logger('emoji-package')
 
 import type { IEmojiBase } from 'renderModule/windows/app/pinia/emoji/emoji'
 import { useEmojiStore } from 'renderModule/windows/app/pinia/emoji/emoji'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { computed, defineComponent, ref, watchEffect } from 'vue'
 
 export default defineComponent({

@@ -31,11 +31,11 @@ export const useFriendViewStore = defineStore('useFriendViewStore', {
      */
     selectedId: null as string | null,
     /**
-     * @description: 当前选中的类型（friend 或 group）
+     * @description: 当前选中的类型（friend / group / bot / notification）
      */
-    selectedType: null as 'friend' | 'group' | 'notification' | null,
+    selectedType: null as 'friend' | 'group' | 'bot' | 'notification' | null,
     /**
-     * @description: 当前选中的标签页（friends / groups / ai）
+     * @description: 当前选中的标签页（friends / groups / bots）
      */
     currentTab: 'friends' as string,
     /**
@@ -48,7 +48,7 @@ export const useFriendViewStore = defineStore('useFriendViewStore', {
     /**
      * @description: 设置当前选中的项目（包含类型）
      */
-    setSelectedConversationWithType(id: string, type: 'friend' | 'group' | 'notification') {
+    setSelectedConversationWithType(id: string, type: 'friend' | 'group' | 'bot' | 'notification') {
       this.selectedId = id
       this.selectedType = type
     },

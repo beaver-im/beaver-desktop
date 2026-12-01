@@ -55,7 +55,7 @@
 </template>
 
 <script lang="ts">
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import ChatTypeBadge from 'renderModule/components/business/chatTypeBadge/index.vue'
 import { ChatType, isP2PChatType } from 'commonModule/utils/conversation/chatType'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'

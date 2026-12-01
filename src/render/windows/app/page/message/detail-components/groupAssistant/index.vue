@@ -62,7 +62,7 @@
 
 <script lang="ts">
 import type { GroupBotType } from './config'
-import BeaverDialog from 'renderModule/components/ui/dialog/dialog.vue'
+import BeaverDialog from '@beaver-im/beaver-ui/dialog/dialog.vue'
 import { useGroupAssistantViewStore } from 'renderModule/windows/app/pinia/view/message/groupAssistant'
 import botCustom from './bot/custom/index.vue'
 import groupAssistantPicker from './create/picker.vue'

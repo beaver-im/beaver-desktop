@@ -71,8 +71,8 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, ref } from 'vue'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useEmojiStore } from 'renderModule/windows/app/pinia/emoji/emoji'
 import { getEmojiPackageDetailApi, updateFavoriteEmojiPackageApi } from 'renderModule/api/emoji'
 import Logger from 'renderModule/utils/logger'

@@ -19,27 +19,23 @@
  * beaver-desktop-header-v2
  */
 
-export interface ISearchResult {
-  /**
-   * 用户/群组 ID
-   */
-  id: string
-  /**
-   * 会话ID
-   */
-  conversationId: string
-  /**
-   * 标题
-   */
-  title: string
-  /**
-   * 头像
-   */
-  avatar: string
-  /**
-   * 类型
-   */
-  type: 'friend' | 'group'
+/** 搜索结果的四类业务域 */
+export type SearchResultKind = 'conversation' | 'friend' | 'group' | 'bot'
 
-  source: string
+/** 单个搜索结果项，四类结果共用同一展示结构 */
+export interface ISearchResultItem {
+  /** 唯一标识，同时用于键盘高亮比对 */
+  key: string
+  /** 所属业务域 */
+  kind: SearchResultKind
+  /** 展示名称 */
+  name: string
+  /** 头像 */
+  avatar: string
+  /** 副文本（消息预览 / 备注），可为空 */
+  subText: string
+  /** 会话类型，仅会话与机器人携带，用于渲染类型标签 */
+  chatType?: number
+  /** 点击后用于打开的目标 ID（会话 ID / 用户 ID） */
+  targetId: string
 }

@@ -69,8 +69,8 @@
 
 <script lang="ts">
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
-import MessageBox from 'renderModule/components/ui/messagebox'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
+import MessageBox from '@beaver-im/beaver-ui/messagebox'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useGlobalStore } from 'renderModule/windows/app/pinia/view/global'
 import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'

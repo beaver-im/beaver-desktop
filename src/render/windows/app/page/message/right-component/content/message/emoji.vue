@@ -29,7 +29,7 @@
 
 <script lang="ts">
 import { IMessageMsg } from 'commonModule/type/ws/message-types'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { computed, defineComponent, PropType } from 'vue'
 
 export default defineComponent({

@@ -31,7 +31,7 @@
 <script lang="ts">
 import { IMessageMsg } from 'commonModule/type/ws/message-types'
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { calculateImageSize } from 'renderModule/utils/image/index'
 import { computed, defineComponent, PropType } from 'vue'
 import Logger from 'renderModule/utils/logger'

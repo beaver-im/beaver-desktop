@@ -10,7 +10,7 @@
 - [app/notification-manager](../../src/render/windows/app/notification-manager)：main 通知消费。
 - [render/api](../../src/render/api)：HTTP 业务 API；[render/utils/request](../../src/render/utils/request)：请求封装。
 - [render/core/message](../../src/render/core/message)、[render/core/media](../../src/render/core/media)：消息/媒体渲染相关能力。
-- [render/components/business](../../src/render/components/business)、[render/components/ui](../../src/render/components/ui)：宿主业务组件和 UI。
+- [render/components/business](../../src/render/components/business)：宿主独有业务组件（aiPanel、chatTypeBadge）；基础 UI 与可复用业务组件统一走 `@beaver-im/beaver-ui`、`@beaver-im/beaver-biz`。
 - [login/main.ts](../../src/render/windows/login/main.ts)：登录渲染入口。
 
 ## 依赖与接口

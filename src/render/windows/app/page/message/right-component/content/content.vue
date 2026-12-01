@@ -97,13 +97,13 @@
 </template>
 
 <script lang="ts">
-import type { ContextMenuItem } from 'renderModule/components/ui/context-menu/index.vue'
+import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { CacheType } from 'commonModule/type/cache/cache'
 import { MessageStatus } from 'commonModule/type/ajax/chat'
 import { ChatType } from 'commonModule/utils/conversation/chatType'
-import ContextMenu from 'renderModule/components/ui/context-menu/index.vue'
+import ContextMenu from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { ChatCore } from 'renderModule/core/message/index'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'

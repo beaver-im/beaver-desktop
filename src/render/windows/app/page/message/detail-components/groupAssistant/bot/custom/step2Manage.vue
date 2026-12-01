@@ -130,9 +130,9 @@ import {
   resetBotSecretApi,
   updateBotApi,
 } from 'renderModule/api/group'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import Message from 'renderModule/components/ui/message'
-import MessageBox from 'renderModule/components/ui/messagebox'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
+import MessageBox from '@beaver-im/beaver-ui/messagebox'
 import { uploadFile } from 'renderModule/utils/upload'
 import { copyToClipboard } from '../../../../right-component/content/utils/copy'
 import { botTemplateOptions } from '../../config'

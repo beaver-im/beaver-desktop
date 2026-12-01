@@ -76,7 +76,7 @@ const logger = new Logger('assistant')
 
 import type { IBotItem } from 'commonModule/type/ajax/group'
 import { listBotsApi } from 'renderModule/api/group'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
 import { useGroupAssistantViewStore } from 'renderModule/windows/app/pinia/view/message/groupAssistant'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'

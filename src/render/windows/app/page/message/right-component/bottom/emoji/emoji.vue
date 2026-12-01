@@ -73,7 +73,7 @@ import { computed, defineComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import EmojiDefaultList from './components/default/index.vue'
 import EmojiFavoriteList from './components/favorite/index.vue'
 import EmojiPackageList from './components/package/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 
 export default defineComponent({
   name: 'EmojiComponent',

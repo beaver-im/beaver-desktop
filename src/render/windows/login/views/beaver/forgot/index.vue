@@ -198,9 +198,9 @@
 <script lang="ts">
 import md5 from 'js-md5'
 import { getEmailCodeApi, resetPasswordApi } from 'renderModule/api/auth'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverInput from 'renderModule/components/ui/input/input.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverInput from '@beaver-im/beaver-ui/input/input.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router'
 import { validateField } from 'renderModule/windows/login/utils/validation'

@@ -19,7 +19,7 @@
  * beaver-desktop-header-v2
  */
 
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'

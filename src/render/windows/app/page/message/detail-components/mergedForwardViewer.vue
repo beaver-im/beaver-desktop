@@ -70,7 +70,7 @@
 
 <script lang="ts">
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useForwardViewStore } from 'renderModule/windows/app/pinia/view/message/forward'
 import { computed, defineComponent } from 'vue'

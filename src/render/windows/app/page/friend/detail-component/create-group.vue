@@ -113,8 +113,8 @@
 <script lang="ts">
 import type { IFriendInfo } from 'commonModule/type/ajax/friend'
 import { createGroupApi } from 'renderModule/api/group'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { computed, onMounted, ref } from 'vue'
 import Logger from 'renderModule/utils/logger'

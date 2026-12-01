@@ -108,7 +108,7 @@
 <script lang="ts">
 import type { ISidebarNavItem } from './data'
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useNotificationStore } from 'renderModule/windows/app/pinia/notification/notification'
 import { useUpdateStore } from 'renderModule/windows/app/pinia/update/index'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'

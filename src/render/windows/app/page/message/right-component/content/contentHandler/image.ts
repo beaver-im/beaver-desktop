@@ -19,10 +19,10 @@
  * beaver-desktop-header-v2
  */
 
-import type { ContextMenuItem } from 'renderModule/components/ui/context-menu/index.vue'
+import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { addEmojiApi, updateFavoriteEmojiApi } from 'renderModule/api/emoji'
 import Logger from 'renderModule/utils/logger'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import { BaseMessageHandler } from './base'
 
 const logger = new Logger('ImageMessageHandler')

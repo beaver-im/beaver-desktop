@@ -128,7 +128,7 @@
 
 <script lang="ts">
 import { hideChatApi, muteChatApi, pinnedChatApi } from 'renderModule/api/chat'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'

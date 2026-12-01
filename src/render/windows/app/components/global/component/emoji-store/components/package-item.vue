@@ -60,8 +60,8 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 
 export default defineComponent({
   name: 'EmojiPackageItem',

@@ -64,8 +64,8 @@ import Logger from 'renderModule/utils/logger';
 const logger = new Logger('step1Add')
 
 import { createBotApi } from 'renderModule/api/group'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import { uploadFile } from 'renderModule/utils/upload'
 import { botTemplateOptions } from '../../config'
 import { useGroupAssistantViewStore } from 'renderModule/windows/app/pinia/view/message/groupAssistant'

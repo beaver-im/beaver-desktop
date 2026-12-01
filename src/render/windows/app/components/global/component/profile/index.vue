@@ -133,8 +133,8 @@
 
 <script lang="ts">
 import cameraIcon from 'renderModule/assets/images/leftBar/settings/camera.svg'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import { uploadFile } from 'renderModule/utils/upload'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { defineComponent, ref, watch } from 'vue'

@@ -22,10 +22,10 @@
 /**
  * 基础消息处理器类
  */
-import type { ContextMenuItem } from 'renderModule/components/ui/context-menu/index.vue'
+import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { deleteMessageApi, recallMessageApi } from 'renderModule/api/chat'
 import Logger from 'renderModule/utils/logger'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { copyToClipboard as copyTextToClipboard } from 'renderModule/windows/app/page/message/right-component/content/utils/copy'

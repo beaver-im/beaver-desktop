@@ -66,7 +66,7 @@
 
 <script lang="ts">
 // import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useRouterHelper } from 'renderModule/utils/router/index'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'

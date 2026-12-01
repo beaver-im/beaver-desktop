@@ -36,7 +36,7 @@
 import { ChatType } from 'commonModule/utils/conversation/chatType'
 import { computed, defineComponent } from 'vue'
 
-interface IChatTypeBadgeConfig {
+export interface IChatTypeBadgeConfig {
   text: string
   color: string
   background: string

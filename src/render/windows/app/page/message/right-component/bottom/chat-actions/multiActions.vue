@@ -49,7 +49,7 @@ import { defineComponent, ref } from 'vue'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { deleteMessagesApi } from 'renderModule/api/chat'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import BatchForwardDialog from '../batchForwardDialog.vue'
 import Logger from 'renderModule/utils/logger'
 

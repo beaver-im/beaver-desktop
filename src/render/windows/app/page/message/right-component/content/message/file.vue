@@ -42,7 +42,7 @@
 import { CacheType } from 'commonModule/type/cache/cache'
 import { IMessageMsg } from 'commonModule/type/ws/message-types'
 import downloadSvg from 'renderModule/assets/images/chat/download.svg'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import { getFileNameFromUrl } from 'renderModule/utils/file/index'
 import { computed, defineComponent, PropType } from 'vue'
 import Logger from 'renderModule/utils/logger'

@@ -62,8 +62,8 @@
 
 <script lang="ts">
 import type { INotificationItem } from 'commonModule/type/view/notification'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({

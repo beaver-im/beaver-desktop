@@ -40,7 +40,7 @@
 <script lang="ts">
 import { CardType } from 'commonModule/type/ajax/chat'
 import type { IMessageMsg } from 'commonModule/type/ws/message-types'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import PreviewDialog from './card/components/previewDialog.vue'
 import { emojiMap } from 'renderModule/windows/app/utils/emoji'
 import { computed, defineComponent, type PropType, ref } from 'vue'
