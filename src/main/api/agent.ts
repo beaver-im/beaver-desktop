@@ -29,7 +29,7 @@ export const listAgentTopicsApi = (data: IListAgentTopicsReq): Promise<IAjaxResp
   return ajax<IListAgentTopicsRes>({
     method: 'POST',
     data,
-    url: `${getBaseUrl()}/beaver-ai/api/ai/sync/v1/list_topics`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/sync/v1/list_topics`,
   })
 }
 
@@ -38,6 +38,6 @@ export const listAgentMessagesApi = (data: IListAgentMessagesReq): Promise<IAjax
   return ajax<IListAgentMessagesRes>({
     method: 'POST',
     data,
-    url: `${getBaseUrl()}/beaver-ai/api/ai/message/v1/list_messages`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/message/v1/list_messages`,
   })
 }
