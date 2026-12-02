@@ -79,6 +79,7 @@
 </template>
 
 <script lang="ts">
+import type { ISearchResultItem, SearchResultKind } from 'commonModule/type/view/search'
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { tryOpenConversation } from 'renderModule/utils/chat/openConversation'
@@ -88,7 +89,6 @@ import BotResults from './bots/index.vue'
 import ContactResults from './contacts/index.vue'
 import ConversationResults from './conversations/index.vue'
 import GroupResults from './groups/index.vue'
-import type { ISearchResultItem, SearchResultKind } from 'commonModule/type/view/search'
 
 export default defineComponent({
   name: 'GlobalSearch',
