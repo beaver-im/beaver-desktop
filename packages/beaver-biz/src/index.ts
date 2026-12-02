@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 业务组件库入口；推荐按路径深导入，例如 `@beaver-im/beaver-biz/selectFriend/index.vue` */

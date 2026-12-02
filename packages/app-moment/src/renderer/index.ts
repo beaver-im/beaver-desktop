@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** @beaver-im/app-moment 渲染进程出口（对外暴露的组件） */

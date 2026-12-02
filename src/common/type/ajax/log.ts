@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 // 客户端日志：自由字段日志，每条即一个扁平 JSON 对象；服务端按白名单裁剪字段。

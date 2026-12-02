@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 登录后钩子：插件在 activate 时自注册，宿主登录流程只跑注册列表，不点名业务包 */

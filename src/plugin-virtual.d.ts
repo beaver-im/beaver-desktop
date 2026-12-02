@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 构建期插件发现生成的虚拟模块契约；内容与 build/plugin/discovery.ts 的生成代码一一对应 */

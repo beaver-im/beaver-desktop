@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 插件可见的请求配置（对齐 AxiosRequestConfig 常用字段，不直接依赖 axios） */
