@@ -58,3 +58,6 @@ export const toolList = [
     icon: CodeSvg,
   },
 ]
+
+/** 数字伙伴 / 机器人本身就是 AI，工具栏不提供「AI助手」入口 */
+export const aiPeerToolList = toolList.filter(tool => tool.value !== 'ai')

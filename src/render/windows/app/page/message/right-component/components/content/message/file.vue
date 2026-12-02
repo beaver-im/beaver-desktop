@@ -22,7 +22,7 @@
 <template>
   <div class="file-message" @click.stop="handleOpen">
     <div class="file-icon">
-      <img width="28" height="28" src="../../../../../../../assets/images/message/file-icon.svg" alt="文件">
+      <img width="28" height="28" src="renderModule/assets/images/message/file-icon.svg" alt="文件">
     </div>
     <div class="file-info">
       <div class="file-name" :title="fileName">

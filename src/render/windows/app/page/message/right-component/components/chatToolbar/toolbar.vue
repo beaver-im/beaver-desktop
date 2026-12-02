@@ -29,9 +29,10 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from 'vue'
+import type { PropType } from 'vue'
+import { defineComponent } from 'vue'
 import { toolList } from '../data'
-import { ChatType, isGroupChatType } from 'commonModule/utils/conversation/chatType'
+import { isGroupChatType } from 'commonModule/utils/conversation/chatType'
 import { MessageType } from 'commonModule/type/ajax/chat'
 import type { IMessageMsg } from 'commonModule/type/ws/message-types'
 import { ChatCore } from 'renderModule/core/message/index'
@@ -42,21 +43,27 @@ import { selectAndUploadFile, uploadFileFromBase64 } from 'renderModule/utils/up
 
 const logger = new Logger('ChatToolbar')
 
+interface ToolItem {
+  id: number
+  name: string
+  value: string
+  icon: string
+}
+
 export default defineComponent({
   name: 'Toolbar',
-  setup() {
+  props: {
+    // 工具栏项由各场景自己声明，底座不再按 chatType 隐式判断
+    tools: {
+      type: Array as PropType<ToolItem[]>,
+      default: () => toolList,
+    },
+  },
+  setup(props) {
     const messageViewStore = useMessageViewStore()
     const conversationStore = useConversationStore()
 
-    // 数字伙伴 / 机器人会话里没有「AI助手」的概念，工具栏隐藏该入口
-    const visibleToolList = computed(() => {
-      const conversationId = messageViewStore.currentChatId
-      const chatType = conversationId
-        ? conversationStore.getConversationInfo(conversationId)?.chatType
-        : undefined
-      const isAiPeer = chatType === ChatType.DIGITAL || chatType === ChatType.BOT
-      return isAiPeer ? toolList.filter(tool => tool.value !== 'ai') : toolList
-    })
+    const visibleToolList = () => props.tools
 
     const handleToolClick = async (toolType: string) => {
       switch (toolType) {

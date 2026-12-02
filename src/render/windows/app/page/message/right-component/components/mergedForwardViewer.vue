@@ -27,7 +27,7 @@
         <span class="mfv-count" v-if="details">{{ details.list.length }} 条消息</span>
       </div>
       <button class="close-btn" @click="forwardViewStore.close()">
-        <img src="../../../../../assets/images/forward/close.svg" alt="关闭">
+        <img src="renderModule/assets/images/forward/close.svg" alt="关闭">
       </button>
     </div>
 
@@ -59,7 +59,7 @@
         </div>
       </div>
       <div v-else class="mfv-empty">
-        <img src="../../../../../assets/images/forward/empty-chat.svg" alt="暂无消息">
+        <img src="renderModule/assets/images/forward/empty-chat.svg" alt="暂无消息">
         <p>暂无消息记录</p>
       </div>
     </div>
@@ -75,14 +75,14 @@ import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useForwardViewStore } from 'renderModule/windows/app/pinia/view/message/forward'
 import { computed, defineComponent } from 'vue'
 
-import AudioFileMessage from '../right-component/content/message/audio.vue'
-import CallMessage from '../right-component/content/message/call.vue'
-import EmojiMessage from '../right-component/content/message/emoji.vue'
-import ImageMessage from '../right-component/content/message/image.vue'
-import MergedForwardMessage from '../right-component/content/message/merged-forward.vue'
-import ReplyMessage from '../right-component/content/message/reply.vue'
-import TextMessage from '../right-component/content/message/text.vue'
-import VideoMessage from '../right-component/content/message/video.vue'
+import AudioFileMessage from './content/message/audio.vue'
+import CallMessage from './content/message/call.vue'
+import EmojiMessage from './content/message/emoji.vue'
+import ImageMessage from './content/message/image.vue'
+import MergedForwardMessage from './content/message/merged-forward.vue'
+import ReplyMessage from './content/message/reply.vue'
+import TextMessage from './content/message/text.vue'
+import VideoMessage from './content/message/video.vue'
 
 export default defineComponent({
   name: 'MergedForwardViewer',

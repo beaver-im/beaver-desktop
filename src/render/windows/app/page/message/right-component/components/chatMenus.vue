@@ -29,8 +29,8 @@
       <div class="resize-handle" @mousedown="startResize" />
       <div ref="chatInputAreaRef" class="chat-input-area" :style="{ height: `${messageViewStore.inputHeight}px` }">
 
-        <!-- 工具栏子组件 -->
-        <ChatToolbar />
+        <!-- 工具栏子组件：工具项由场景声明 -->
+        <ChatToolbar :tools="tools" />
 
         <!-- 引用回复预览条 -->
         <ReplyBar />
@@ -53,15 +53,23 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import { defineComponent, ref, onBeforeUnmount, computed } from 'vue'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message/index'
 
 // 子组件导入
-import MultiActions from './chat-actions/multiActions.vue'
-import ChatToolbar from './chat-toolbar/toolbar.vue'
-import ChatEditor from './chat-editor/editor.vue'
-import ReplyBar from './chat-reply/replyBar.vue'
+import MultiActions from './chatActions/multiActions.vue'
+import ChatToolbar from './chatToolbar/toolbar.vue'
+import ChatEditor from './chatEditor/editor.vue'
+import ReplyBar from './chatReply/replyBar.vue'
 import EmojiComponent from './emoji/emoji.vue'
+
+interface ToolItem {
+  id: number
+  name: string
+  value: string
+  icon: string
+}
 
 export default defineComponent({
   name: 'ChatMenus',
@@ -71,6 +79,12 @@ export default defineComponent({
     ChatEditor,
     ReplyBar,
     EmojiComponent
+  },
+  props: {
+    tools: {
+      type: Array as PropType<ToolItem[]>,
+      required: true,
+    },
   },
   setup() {
     const messageViewStore = useMessageViewStore()
