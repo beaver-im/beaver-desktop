@@ -171,31 +171,12 @@ Please include the following information in your report:
 
 ## 📚 Security Resources
 
-### Documentation
-- [Security Architecture](https://beaver-im.github.io/beaver-docs/security/)
-- [Electron Security Guide](https://beaver-im.github.io/beaver-docs/security/electron)
-- [Desktop Security Best Practices](https://beaver-im.github.io/beaver-docs/security/desktop)
-
-### Tools
-- [Security Scanner](https://github.com/wsrh8888/beaver-security-tools)
-- [Vulnerability Database](https://github.com/wsrh8888/beaver-vulndb)
-
-### Training
-- [Security Best Practices](https://beaver-im.github.io/beaver-docs/security/best-practices)
-- [Electron Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/electron-developer-guide)
-
-## 🏆 Security Acknowledgments
-
-We would like to thank the security researchers and community members who have helped improve Beaver Desktop's security:
-
-- [Security Hall of Fame](https://github.com/beaver-im/beaver-desktop/security/hall-of-fame)
-- [Bug Bounty Program](https://github.com/beaver-im/beaver-desktop/security/bounty)
+- [Beaver IM Docs](https://beaver-im.github.io/beaver-docs/)
 
 ## 📞 Contact Information
 
 - **Security Team**: [751135385@qq.com](mailto:751135385@qq.com)
 - **Emergency Contact**: [QQ Group](https://qm.qq.com/q/82rbf7QBzO)
-- **PGP Key**: [Security PGP Key](https://github.com/beaver-im/beaver-desktop/security/pgp-key)
 
 ---
 

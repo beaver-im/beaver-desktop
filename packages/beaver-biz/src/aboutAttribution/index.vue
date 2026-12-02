@@ -51,7 +51,7 @@
         本项目使用的开源项目
       </h3>
       <p class="about-block__desc">
-        以下仓库均属于海狸 IM 开源体系，点击可在浏览器打开：
+        以下为本项目实际使用的海狸 IM 开源仓库与可选增值包，点击可在浏览器打开：
       </p>
       <div class="about-repo-list">
         <button
@@ -121,14 +121,20 @@ export default defineComponent({
   setup() {
     const currentVersion = computed(() => electron.app.version)
 
+    /** 仅列公开可访问且本项目实际用到的仓库；未公开仓库不放死链。 */
     const projectList = [
-      { name: 'beaver-server', desc: '服务端微服务', github: 'https://github.com/beaver-im/beaver-server' },
-      { name: 'beaver-desktop', desc: '桌面端 Electron', github: 'https://github.com/beaver-im/beaver-desktop' },
+      { name: 'beaver-server', desc: '后端微服务核心', github: 'https://github.com/beaver-im/beaver-server' },
+      { name: 'beaver-desktop', desc: '桌面端 Electron（本仓库）', github: 'https://github.com/beaver-im/beaver-desktop' },
       { name: 'beaver-flutter', desc: '移动端 Flutter', github: 'https://github.com/beaver-im/beaver-flutter' },
-      { name: 'beaver-manager', desc: '后台管理系统', github: 'https://github.com/beaver-im/beaver-web-manager' },
-      { name: 'beaver-open', desc: '开放平台', github: 'https://github.com/beaver-im/beaver-web-open' },
-      { name: 'beaver-oauth', desc: 'OAuth 授权登录', github: 'https://github.com/beaver-im/beaver-web-oauth' },
+      { name: 'beaver-web-manager', desc: '后台管理系统', github: 'https://github.com/beaver-im/beaver-web-manager' },
+      { name: 'beaver-web-open', desc: '开放平台门户', github: 'https://github.com/beaver-im/beaver-web-open' },
+      { name: 'beaver-web-oauth', desc: 'OAuth 授权登录', github: 'https://github.com/beaver-im/beaver-web-oauth' },
       { name: 'beaver-docs', desc: '官方文档站', github: 'https://github.com/beaver-im/beaver-docs' },
+      { name: 'beaver-server-backend', desc: '后台管理服务（可选增值包）', github: 'https://github.com/beaver-im/beaver-server-backend' },
+      { name: 'beaver-server-call', desc: '音视频通话服务（可选增值包）', github: 'https://github.com/beaver-im/beaver-server-call' },
+      { name: 'beaver-server-observability', desc: '日志与可观测性服务（可选增值包）', github: 'https://github.com/beaver-im/beaver-server-observability' },
+      { name: 'beaver-server-open', desc: '开放平台服务（可选增值包）', github: 'https://github.com/beaver-im/beaver-server-open' },
+      { name: 'beaver-server-social', desc: '圈子与动态服务（可选增值包）', github: 'https://github.com/beaver-im/beaver-server-social' },
     ]
 
     const openUrl = (url: string) => {

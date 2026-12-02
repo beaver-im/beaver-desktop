@@ -23,7 +23,7 @@ import type { Application } from 'commonModule/type/app/application'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { __dirname } from 'mainModule/config'
-import { ApplicationBase } from '@beaver-im/beaver/main'
+import { ApplicationBase, installDemoWatermark } from '@beaver-im/beaver/main'
 import trayHandler from './tray'
 import Logger from 'mainModule/utils/logger'
 
@@ -60,6 +60,7 @@ class App extends ApplicationBase implements Application {
     // 创建托盘
     trayHandler.init(this.win)
     this.init()
+    installDemoWatermark(this.win.webContents, this.name)
     this.initEvents()
     logger.info({ text: '应用主窗口创建完成' })
     return this.win
