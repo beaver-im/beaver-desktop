@@ -36,32 +36,35 @@
 </template>
 
 <script lang="ts">
-import ChatHeader from '../components/chatHeader/index.vue'
+import ChatHeader from '../../components/chatHeader/index.vue'
 import { startCallApi } from 'renderModule/api/call'
+import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { defineComponent } from 'vue'
 import Logger from 'renderModule/utils/logger'
 
-const logger = new Logger('GroupHeader')
+const logger = new Logger('PrivateHeader')
 
 export default defineComponent({
-  name: 'GroupHeader',
+  name: 'PrivateHeader',
   components: {
     ChatHeader,
   },
   emits: ['showDetails'],
   setup() {
     const messageViewStore = useMessageViewStore()
+    const friendStore = useFriendStore()
     const userStore = useUserStore()
 
     const handleCall = async (type: 'audio' | 'video') => {
       const currentId = messageViewStore.currentChatId
       if (!currentId) return
 
+      const targetUserId = friendStore.getUserIdByConversationId(currentId)
       const callerId = userStore.getUserId
       const res = await startCallApi({
-        callType: 2,
+        callType: 1,
         conversationId: currentId,
         callMode: type === 'audio' ? 1 : 2,
       })
@@ -76,14 +79,17 @@ export default defineComponent({
         params: {
           baseInfo: {
             callMode: type,
-            targetId: [],
+            targetId: [targetUserId],
             callerId,
             conversationId: currentId,
-            callType: 2,
+            callType: 1,
             role: 'caller',
           },
           roomInfo,
-          participants: [{ userId: callerId, status: 'joined' }],
+          participants: [
+            { userId: callerId, status: 'joined' },
+            { userId: targetUserId, status: 'calling' },
+          ],
         },
       })
     }

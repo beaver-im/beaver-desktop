@@ -20,23 +20,15 @@
 -->
 
 <template>
-  <ChatMenus :tools="toolList" />
+  <ChatContent />
 </template>
 
 <script lang="ts">
-import ChatMenus from '../components/chatMenus.vue'
-import { toolList } from '../components/data'
+import ChatContent from '../../components/chatContent.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: 'GroupBottom',
-  components: {
-    ChatMenus,
-  },
-  setup() {
-    return {
-      toolList,
-    }
-  },
+  name: 'PrivateContent',
+  components: { ChatContent },
 })
 </script>

@@ -28,11 +28,11 @@
 </template>
 
 <script lang="ts">
-import ChatContent from '../components/content/index.vue'
-import Bottom from './bottom.vue'
+import ChatContent from './content/index.vue'
+import Bottom from './bottom/index.vue'
 import Details from './details/index.vue'
-import GroupAssistant from './details/groupAssistant/index.vue'
-import Header from './header.vue'
+import GroupAssistant from './components/groupAssistant/index.vue'
+import Header from './header/index.vue'
 import { defineComponent, ref, watch } from 'vue'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 

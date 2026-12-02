@@ -22,9 +22,11 @@
 <template>
   <ChatHeader>
     <template #actions>
-      <!-- 一个会话下可开多个话题，每个话题是独立的 AI 上下文边界 -->
-      <div class="action-btn" title="新话题" @click="handleNewTopic">
-        <img src="renderModule/assets/images/common/add.svg" alt="新话题">
+      <div class="action-btn" @click="handleCall('audio')">
+        <img src="renderModule/assets/images/chat/phone.svg" alt="语音通话">
+      </div>
+      <div class="action-btn" @click="handleCall('video')">
+        <img src="renderModule/assets/images/chat/video.svg" alt="视频通话">
       </div>
       <div class="action-btn" @click="$emit('showDetails')">
         <img src="renderModule/assets/images/chat/more.svg" alt="更多">
@@ -34,38 +36,60 @@
 </template>
 
 <script lang="ts">
-import ChatHeader from '../components/chatHeader/index.vue'
-import { newChatTopicApi } from 'renderModule/api/chat'
+import ChatHeader from '../../components/chatHeader/index.vue'
+import { startCallApi } from 'renderModule/api/call'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
+import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { defineComponent } from 'vue'
 import Logger from 'renderModule/utils/logger'
 
-const logger = new Logger('DigitalHeader')
+const logger = new Logger('GroupHeader')
 
 export default defineComponent({
-  name: 'DigitalHeader',
+  name: 'GroupHeader',
   components: {
     ChatHeader,
   },
   emits: ['showDetails'],
   setup() {
     const messageViewStore = useMessageViewStore()
+    const userStore = useUserStore()
 
-    const handleNewTopic = async () => {
+    const handleCall = async (type: 'audio' | 'video') => {
       const currentId = messageViewStore.currentChatId
       if (!currentId) return
-      try {
-        const res = await newChatTopicApi({ conversationId: currentId })
-        if (res.code !== 0)
-          throw new Error(res.msg || '开启新话题失败')
+
+      const callerId = userStore.getUserId
+      const res = await startCallApi({
+        callType: 2,
+        conversationId: currentId,
+        callMode: type === 'audio' ? 1 : 2,
+      })
+
+      if (res.code !== 0) {
+        logger.error({ text: '发起通话失败', data: { msg: res.msg } })
+        return
       }
-      catch (err) {
-        logger.error({ text: '开启新话题失败', data: { error: err } })
-      }
+
+      const { ...roomInfo } = res.result
+      electron?.window.openWindow('call', {
+        params: {
+          baseInfo: {
+            callMode: type,
+            targetId: [],
+            callerId,
+            conversationId: currentId,
+            callType: 2,
+            role: 'caller',
+          },
+          roomInfo,
+          participants: [{ userId: callerId, status: 'joined' }],
+        },
+      })
     }
 
     return {
-      handleNewTopic,
+      handleCall,
     }
   },
 })

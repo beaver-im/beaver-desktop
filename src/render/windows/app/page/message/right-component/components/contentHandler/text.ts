@@ -20,7 +20,7 @@
  */
 
 import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vue'
-import { getSelectedText } from 'renderModule/windows/app/page/message/right-component/components/content/utils/copy'
+import { getSelectedText } from 'renderModule/windows/app/page/message/right-component/components/utils/copy'
 import { BaseMessageHandler } from './base'
 import Logger from 'renderModule/utils/logger';
 const logger = new Logger('text')

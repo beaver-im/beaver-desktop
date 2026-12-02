@@ -26,33 +26,29 @@
     @show-details="handleShowDetails"
     @show-post-detail="handleShowPostDetail"
   />
-  <CircleDetails
+  <Details
     :visible="showDetails"
     :circle-id="circleId"
+    :post="activePost"
     @close="showDetails = false"
     @quit="handleCircleQuit"
-  />
-  <CirclePostDetail
-    v-if="activePost"
-    :post="activePost"
-    @close="activePost = null"
-    @commented="handlePostChanged"
-    @liked="handlePostChanged"
+    @close-post="activePost = null"
+    @post-changed="handlePostChanged"
   />
 </template>
 
 <script lang="ts">
 import type { ICirclePostItem } from 'commonModule/type/ajax/circle'
-import { CircleDetails, CirclePostDetail, CircleRight } from '@beaver-im/app-circle/renderer'
+import { CircleRight } from '@beaver-im/app-circle/renderer'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { defineComponent, ref, watch } from 'vue'
+import Details from './details/index.vue'
 
 export default defineComponent({
   name: 'CircleChat',
   components: {
     CircleRight,
-    CircleDetails,
-    CirclePostDetail,
+    Details,
   },
   props: {
     circleId: {

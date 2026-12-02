@@ -28,7 +28,7 @@ import Logger from 'renderModule/utils/logger'
 import Message from '@beaver-im/beaver-ui/message'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
-import { copyToClipboard as copyTextToClipboard } from 'renderModule/windows/app/page/message/right-component/components/content/utils/copy'
+import { copyToClipboard as copyTextToClipboard } from 'renderModule/windows/app/page/message/right-component/components/utils/copy'
 
 const logger = new Logger('BaseMessageHandler')
 

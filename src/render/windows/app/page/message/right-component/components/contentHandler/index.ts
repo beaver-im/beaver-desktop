@@ -23,7 +23,7 @@ import type { ContextMenuItem } from '@beaver-im/beaver-ui/context-menu/index.vu
 
 import type { IMessageHandler } from './base'
 import Logger from 'renderModule/utils/logger'
-import { MessageContentType } from 'renderModule/windows/app/page/message/right-component/components/content/utils/data'
+import { MessageContentType } from 'renderModule/windows/app/page/message/right-component/components/utils/data'
 import { audioFileHandler } from './audio'
 import { emojiHandler } from './emoji'
 import { fileHandler } from './file'

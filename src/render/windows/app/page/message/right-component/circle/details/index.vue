@@ -20,25 +20,37 @@
 -->
 
 <template>
-  <ChatHeader>
-    <template #actions>
-      <!-- 机器人没有客户端可接听通话，也没有数字伙伴的多话题概念 -->
-      <div class="action-btn" @click="$emit('showDetails')">
-        <img src="renderModule/assets/images/chat/more.svg" alt="更多">
-      </div>
-    </template>
-  </ChatHeader>
+  <CircleDetails
+    :visible="visible"
+    :circle-id="circleId"
+    @close="$emit('close')"
+    @quit="$emit('quit')"
+  />
+  <CirclePostDetail
+    v-if="post"
+    :post="post"
+    @close="$emit('close-post')"
+    @commented="$emit('post-changed')"
+    @liked="$emit('post-changed')"
+  />
 </template>
 
 <script lang="ts">
-import ChatHeader from '../components/chatHeader/index.vue'
+import type { ICirclePostItem } from 'commonModule/type/ajax/circle'
+import { CircleDetails, CirclePostDetail } from '@beaver-im/app-circle/renderer'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: 'BotHeader',
+  name: 'CircleDetailsPanel',
   components: {
-    ChatHeader,
+    CircleDetails,
+    CirclePostDetail,
   },
-  emits: ['showDetails'],
+  props: {
+    visible: { type: Boolean, default: false },
+    circleId: { type: String, default: '' },
+    post: { type: Object as () => ICirclePostItem | null, default: null },
+  },
+  emits: ['close', 'quit', 'close-post', 'post-changed'],
 })
 </script>

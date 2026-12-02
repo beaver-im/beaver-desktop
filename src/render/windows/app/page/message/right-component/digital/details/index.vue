@@ -20,23 +20,20 @@
 -->
 
 <template>
-  <ChatMenus :tools="toolList" />
+  <UserDetails :visible="visible" @close="emit('close')" />
 </template>
 
 <script lang="ts">
-import ChatMenus from '../components/chatMenus.vue'
-import { toolList } from '../components/data'
+import UserDetails from '../../components/userDetails.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: 'PrivateBottom',
-  components: {
-    ChatMenus,
-  },
-  setup() {
-    return {
-      toolList,
-    }
+  name: 'DigitalDetails',
+  components: { UserDetails },
+  props: { visible: { type: Boolean, default: false } },
+  emits: ['close'],
+  setup(_props, { emit }) {
+    return { emit }
   },
 })
 </script>

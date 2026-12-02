@@ -20,23 +20,15 @@
 -->
 
 <template>
-  <ChatMenus :tools="aiPeerToolList" />
+  <ChatContent />
 </template>
 
 <script lang="ts">
-import ChatMenus from '../components/chatMenus.vue'
-import { aiPeerToolList } from '../components/data'
+import ChatContent from '../../components/chatContent.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
-  name: 'BotBottom',
-  components: {
-    ChatMenus,
-  },
-  setup() {
-    return {
-      aiPeerToolList,
-    }
-  },
+  name: 'BotContent',
+  components: { ChatContent },
 })
 </script>
