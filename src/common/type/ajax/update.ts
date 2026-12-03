@@ -53,6 +53,7 @@ export interface ISelfHostedPackage {
 }
 
 export interface IInstallPackage {
+  type?: number // 与响应上的 type 同值冗余，单解析 package 时不用回看外层
   selfHosted?: ISelfHostedPackage // 升级类型=1 自己升级；商店包没有差异化字段，不会出现
 }
 
