@@ -18,6 +18,7 @@
  */
 
 import type { IGetLatestVersionRes } from 'commonModule/type/ajax/update'
+import { UPDATE_APP_ID, UPDATE_ARCH_ID, UPDATE_PLATFORM_ID } from '@beaver-im/app-updater/common/updater'
 import { defineStore } from 'pinia'
 import Logger from 'renderModule/utils/logger'
 import { getLatestVersionApi } from 'renderModule/api/update'
@@ -53,12 +54,12 @@ export const useUpdateStore = defineStore('update', {
     async checkUpdate() {
       try {
         const response = await getLatestVersionApi({
-          appId: '87c9dc499cc34f32896a4537e66cf65e',
-          platformId: 1,
-          archId: 1,
+          appId: UPDATE_APP_ID,
+          platformId: UPDATE_PLATFORM_ID,
+          archId: UPDATE_ARCH_ID,
         })
 
-        if (response.code === 0) {
+        if (response.code === 0 && response.result) {
           this.updateInfo = response.result
         }
       }
@@ -80,9 +81,9 @@ export const useUpdateStore = defineStore('update', {
           version: this.updateInfo.version,
           fileUrl: this.updateInfo.fileUrl,
           size: this.updateInfo.size,
-          md5: this.updateInfo.md5,
           description: this.updateInfo.description,
           releaseNotes: this.updateInfo.releaseNotes,
+          installMethod: this.updateInfo.installMethod,
         },
       })
     },

@@ -122,22 +122,9 @@ export enum NetworkCommand {
 }
 
 /**
- * @description: 升级相关的Command
+ * @description: 升级相关的Command（唯一定义在 @beaver-im/beaver/common，此处仅透传）
  */
-export enum UpdateCommand {
-  /**
-   * @description: 开始下载更新
-   */
-  DOWNLOAD_UPDATE = 'update:downloadUpdate',
-  /**
-   * @description: 开始执行升级
-   */
-  START_UPDATE = 'update:startUpdate',
-  /**
-   * @description: 下载进度更新事件
-   */
-  DOWNLOAD_PROGRESS = 'download-progress',
-}
+export { UpdateCommand } from '@beaver-im/beaver/common'
 
 /**
  * @description: 小程序Command

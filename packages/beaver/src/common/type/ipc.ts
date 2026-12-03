@@ -33,6 +33,27 @@ export enum WorkbenchCommand {
 }
 
 /**
+ * 升级更新窗口的 IPC 命令表。
+ *
+ * 发起方是宿主 preload（electron.update.*），受理方是 @beaver-im/app-updater 的
+ * 主进程 handler，两侧都不能互引，命令字符串在这里唯一定义。
+ */
+export enum UpdateCommand {
+  /** 检查更新（走 electron-updater 的 feed） */
+  CHECK_UPDATE = 'update:checkUpdate',
+  /** 开始下载更新 */
+  DOWNLOAD_UPDATE = 'update:downloadUpdate',
+  /** 取消下载（取消 CancellationToken，不再使用 -1 魔数） */
+  CANCEL_UPDATE = 'update:cancelUpdate',
+  /** 开始执行升级，必须在 update-downloaded 之后 */
+  START_UPDATE = 'update:startUpdate',
+  /** 下载进度事件，载荷为结构化 IUpdateDownloadPayload */
+  DOWNLOAD_PROGRESS = 'download-progress',
+  /** 下载状态变更事件（完成/失败/取消/开始下载） */
+  DOWNLOAD_STATE = 'update:downloadState',
+}
+
+/**
  * AI 本地库 IPC 通道与子命令。
  *
  * 数据层归位宿主后：宿主主进程 handler 受理、AI 窗口 preload 发起，两侧共用同一份枚举。

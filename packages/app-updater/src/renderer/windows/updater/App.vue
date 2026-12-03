@@ -19,617 +19,728 @@
 
 <template>
   <div class="update-window">
-    <!-- 头部 -->
-    <div class="update-header">
-      <div class="app-icon">
-        <img :src="logoImg" alt="Beaver Logo">
-      </div>
-      <div class="header-info">
-        <h2 class="update-title">
-          海狸 有可用更新
-        </h2>
-        <p class="update-subtitle">
-          我们推荐您更新到最新版本，以获得更好的使用体验和安全性提升
-        </p>
-        <div class="version-info">
-          <span class="version-badge current-version">当前版本: v{{ currentVersion }}</span>
-          <span class="version-arrow">→</span>
-          <span class="version-badge new-version">新版本: v{{ updateInfo.version }}</span>
+    <header class="update-header">
+      <div class="brand">
+        <img class="brand__logo" :src="logoImg" alt="海狸">
+        <div class="brand__text">
+          <div class="brand__title">
+            发现新版本
+          </div>
+          <div class="brand__subtitle">
+            更新后即可体验最新功能与安全改进
+          </div>
         </div>
       </div>
+      <button class="window-close" type="button" aria-label="关闭更新窗口" @click="handleClose">
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+
+    <div class="version-strip">
+      <span class="version-chip version-chip--old">当前 v{{ currentVersion }}</span>
+      <span class="version-arrow" aria-hidden="true">→</span>
+      <span class="version-chip version-chip--new">v{{ updateInfo.version || '—' }}</span>
+      <span class="release-tag" :class="{ 'release-tag--force': forceUpdate }">
+        {{ forceUpdate ? '强制更新' : '推荐更新' }}
+      </span>
     </div>
 
-    <!-- 内容区域 -->
-    <div class="update-content">
-      <h3 class="content-title">
+    <section class="notes-card">
+      <div class="notes-card__title">
         更新内容
-      </h3>
-      <ul class="feature-list">
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
-        </li>
-        <li v-if="updateInfo.releaseNotes" class="feature-item">
-          <span class="feature-bullet">•</span>
-          <span>{{ updateInfo.releaseNotes }}</span>
+      </div>
+      <ul v-if="releaseNotes.length" class="notes-list">
+        <li v-for="(note, index) in releaseNotes" :key="index" class="notes-item">
+          <span class="notes-dot" aria-hidden="true" />
+          <span class="notes-text">{{ note }}</span>
         </li>
       </ul>
-    </div>
+      <p v-else class="notes-empty">
+        本次更新未附带说明，安装后即可体验新功能。
+      </p>
+    </section>
 
-    <!-- 进度区域 -->
-    <div class="update-progress">
-      <!-- 空闲状态 -->
-      <div class="update-status" :class="{ active: updateStatus === 'idle' }">
-        <!-- 保持高度稳定 -->
+    <section class="progress-card" :class="`progress-card--${statusTone}`">
+      <div class="progress-head">
+        <span class="status-icon">
+          <img v-if="statusIcon" :src="statusIcon" alt="">
+          <span v-else aria-hidden="true">{{ statusSymbol }}</span>
+        </span>
+        <span class="progress-head__label">{{ statusMeta.label }}</span>
+        <span v-if="!isStoreInstall" class="progress-percent tabular">{{ displayPercent }}<small>%</small></span>
       </div>
-
-      <!-- 下载状态 -->
-      <div class="update-status" :class="{ active: updateStatus === 'downloading' }">
-        <div class="progress-info">
-          <span class="progress-text">{{ downloadProgress === 100 ? '下载完成' : '正在下载更新...' }}</span>
-          <span class="progress-percentage">{{ downloadProgress }}%</span>
+      <p class="progress-hint">
+        {{ statusMeta.hint }}
+      </p>
+      <div
+        v-if="!isStoreInstall"
+        class="progress-track"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="displayPercent"
+      >
+        <div class="progress-fill" :style="{ width: `${displayPercent}%` }" />
+      </div>
+      <div v-if="!isStoreInstall" class="progress-stats">
+        <div class="stat">
+          <span class="stat__label">下载速度</span>
+          <span class="stat__value tabular">{{ speedText }}</span>
         </div>
-        <div class="progress-bar-container">
-          <div class="progress-bar" :style="{ width: `${downloadProgress}%` }" />
+        <div class="stat">
+          <span class="stat__label">已下载</span>
+          <span class="stat__value tabular">{{ transferredText }}</span>
+        </div>
+        <div class="stat">
+          <span class="stat__label">总大小</span>
+          <span class="stat__value tabular">{{ totalText }}</span>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- 操作区域 -->
-    <div class="update-actions">
-      <div class="action-buttons-container">
-        <!-- 空闲状态按钮 -->
-        <div class="button-set" :class="{ active: updateStatus === 'idle' }">
+    <footer class="update-footer">
+      <div class="footer-meta">
+        <span>安装方式：{{ installMethodLabel }}</span>
+        <span class="footer-meta__sep">·</span>
+        <span>安装包 {{ sizeText }}</span>
+      </div>
+      <div class="footer-actions">
+        <template v-if="isStoreInstall">
           <BeaverButton v-if="!forceUpdate" type="default" size="small" @click="handleClose">
             稍后再说
           </BeaverButton>
-          <BeaverButton type="primary" size="small" @click="handleUpdate">
-            <template #icon>
-              <img :src="downloadIcon" alt="download">
-            </template>
+          <BeaverButton type="primary" size="small" :disabled="!hasStoreUrl" @click="handleOpenStore">
+            前往应用商店
+          </BeaverButton>
+        </template>
+        <template v-else-if="updateStatus === 'idle'">
+          <BeaverButton v-if="!forceUpdate" type="default" size="small" @click="handleClose">
+            稍后再说
+          </BeaverButton>
+          <BeaverButton type="primary" size="small" @click="handleDownload">
+            <template #icon><img :src="downloadIcon" alt=""></template>
             立即下载
           </BeaverButton>
-        </div>
-
-        <!-- 下载状态按钮 -->
-        <div class="button-set" :class="{ active: updateStatus === 'downloading' }">
+        </template>
+        <template v-else-if="updateStatus === 'downloading'">
           <BeaverButton type="default" size="small" @click="handleCancel">
             取消下载
           </BeaverButton>
-          <BeaverButton type="primary" size="small" :disabled="true">
-            <template #icon>
-              <img :src="downloadIcon" alt="download">
-            </template>
-            下载中...
-          </BeaverButton>
-        </div>
-
-        <!-- 完成状态按钮 -->
-        <div class="button-set" :class="{ active: updateStatus === 'completed' }">
+        </template>
+        <template v-else-if="updateStatus === 'completed'">
           <BeaverButton v-if="!forceUpdate" type="default" size="small" @click="handleClose">
             稍后安装
           </BeaverButton>
-          <BeaverButton type="success" size="small" @click="handleRestart">
-            <template #icon>
-              <img :src="restartIcon" alt="restart">
-            </template>
+          <BeaverButton type="success" size="small" @click="handleInstall">
+            <template #icon><img :src="restartIcon" alt=""></template>
             立即安装
           </BeaverButton>
-        </div>
+        </template>
+        <template v-else-if="updateStatus === 'failed'">
+          <BeaverButton type="default" size="small" @click="handleClose">
+            关闭
+          </BeaverButton>
+          <BeaverButton type="primary" size="small" @click="handleRetry">
+            <template #icon><img :src="downloadIcon" alt=""></template>
+            重试
+          </BeaverButton>
+        </template>
+        <template v-else>
+          <BeaverButton type="default" size="small" @click="handleClose">
+            关闭
+          </BeaverButton>
+          <BeaverButton type="primary" size="small" @click="handleRetry">
+            <template #icon><img :src="downloadIcon" alt=""></template>
+            重新下载
+          </BeaverButton>
+        </template>
       </div>
-    </div>
+    </footer>
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import type {
+  IUpdateActionResult,
+  IUpdateDownloadPayload,
+  UpdateDownloadState,
+} from '@beaver-im/beaver/common'
 import { NotificationModule } from '@beaver-im/beaver/common'
 import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
-import { defineComponent, onMounted, onUnmounted, ref, computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Logger } from '@beaver-im/beaver/renderer'
 import logoImg from '../../assets/img/logo/logo.png'
 import downloadIcon from '../../assets/image/update/download.svg'
 import restartIcon from '../../assets/image/update/restart.svg'
 
+type WindowState = 'idle' | UpdateDownloadState
+
+interface UpdateInfo {
+  version: string
+  fileUrl: string
+  size: number
+  description: string
+  releaseNotes: string
+  forceUpdate: boolean
+  installMethod: string
+}
+
+interface UpdateNotification {
+  command: string
+  data?: Partial<UpdateInfo>
+}
+
+interface UpdateWindowApi {
+  app?: { version?: string }
+  window?: { closeWindow(): void }
+  workbench?: { openExternal(data: { url: string }): Promise<void> }
+  notification?: {
+    on(module: NotificationModule, callback: (payload: UpdateNotification) => void): void
+    off(module: NotificationModule, callback: (payload: UpdateNotification) => void): void
+  }
+  update?: {
+    downloadUpdate(): Promise<IUpdateActionResult>
+    cancelUpdate(): Promise<IUpdateActionResult>
+    startUpdate(): Promise<IUpdateActionResult>
+    onDownloadProgress(handler: (_event: unknown, payload: IUpdateDownloadPayload) => void): void
+    offDownloadProgress(handler: (_event: unknown, payload: IUpdateDownloadPayload) => void): void
+    onDownloadState(handler: (_event: unknown, payload: IUpdateDownloadPayload) => void): void
+    offDownloadState(handler: (_event: unknown, payload: IUpdateDownloadPayload) => void): void
+  }
+}
+
 const logger = new Logger('UpdaterApp')
+const api = electron as UpdateWindowApi | undefined
 
-export default defineComponent({
-  name: 'UpdaterApp',
-  components: {
-    BeaverButton,
-  },
-  setup() {
-    const updateInfo = ref({
-      version: '',
-      fileUrl: '',
-      size: 0,
-      description: '',
-      releaseNotes: '',
-      forceUpdate: false,
-      md5: '',
-    })
+const updateInfo = ref<UpdateInfo>({
+  version: '',
+  fileUrl: '',
+  size: 0,
+  description: '',
+  releaseNotes: '',
+  forceUpdate: false,
+  installMethod: '',
+})
+const currentVersion = api?.app?.version || ''
+const updateStatus = ref<WindowState>('idle')
+const progress = ref<IUpdateDownloadPayload | null>(null)
 
-    const forceUpdate = computed(() => !!updateInfo.value.forceUpdate)
+const forceUpdate = computed(() => !!updateInfo.value.forceUpdate)
+const isStoreInstall = computed(() => updateInfo.value.installMethod === 'store')
+const hasStoreUrl = computed(() => /^https?:\/\//i.test(updateInfo.value.fileUrl.trim()))
 
-    const updateStatus = ref<'idle' | 'downloading' | 'completed'>('idle')
-    const downloadProgress = ref(0)
-    const autoUpdate = ref(false)
+const releaseNotes = computed(() => {
+  const raw = updateInfo.value.releaseNotes?.trim()
+  if (!raw)
+    return []
+  return raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+})
 
-    // 监听notification更新
-    const handleNotification = (payload: any) => {
-      if (payload.command === 'updateUpdater' && payload.data) {
-        updateInfo.value = { ...updateInfo.value, ...payload.data }
-        checkLocalUpdateFile()
-      }
-    }
+const installMethodLabel = computed(() => {
+  if (isStoreInstall.value)
+    return '应用商店'
+  return updateInfo.value.installMethod || '官方安装包'
+})
 
-    // 开始更新
-    const handleUpdate = () => {
-      updateStatus.value = 'downloading'
-      downloadProgress.value = 0
+const sizeText = computed(() => formatBytes(updateInfo.value.size))
+const displayPercent = computed(() => {
+  const value = progress.value?.percent ?? 0
+  if (!Number.isFinite(value))
+    return 0
+  return Math.min(100, Math.max(0, Math.round(value)))
+})
+const speedText = computed(() => {
+  const bytes = progress.value?.bytesPerSecond ?? 0
+  return bytes > 0 ? `${formatBytes(bytes)}/s` : '—'
+})
+const transferredText = computed(() => formatBytes(progress.value?.transferred ?? 0))
+const totalText = computed(() => formatBytes(progress.value?.total || updateInfo.value.size))
 
-      // 构建下载参数
-      const downloadOptions = {
-        fileUrl: updateInfo.value.fileUrl,
-        md5: updateInfo.value.md5,
-        version: updateInfo.value.version,
-      }
+const statusTone = computed(() => updateStatus.value)
+const statusIcon = computed(() => {
+  if (updateStatus.value === 'downloading' || updateStatus.value === 'idle')
+    return downloadIcon
+  if (updateStatus.value === 'completed')
+    return restartIcon
+  return ''
+})
+const statusSymbol = computed(() => (updateStatus.value === 'failed' ? '!' : '—'))
 
-      // 调用真实的下载功能
-      electron?.update.downloadUpdate(downloadOptions, (progress: number) => {
-        downloadProgress.value = progress
-        if (progress >= 100) {
-          setTimeout(() => {
-            updateStatus.value = 'completed'
-          }, 500)
-        }
-      })
-    }
-
-    // 取消下载
-    const handleCancel = () => {
-      // TODO: 调用取消下载的API
-      updateStatus.value = 'idle'
-      downloadProgress.value = 0
-    }
-
-    // 重启应用
-    const handleRestart = () => {
-      // 构建重启参数
-      const restartOptions = {
-        fileUrl: updateInfo.value.fileUrl,
-        md5: updateInfo.value.md5,
-        version: updateInfo.value.version,
-      }
-
-      // 调用重启升级
-      electron?.update.startUpdate(restartOptions)
-    }
-
-    // 关闭窗口
-    const handleClose = () => {
-      electron?.window.closeWindow()
-    }
-
-    // 切换自动更新
-    const toggleAutoUpdate = () => {
-      autoUpdate.value = !autoUpdate.value
-    }
-
-    // 检查本地是否已有更新文件
-    const checkLocalUpdateFile = async () => {
-      try {
-        // 检查缓存数据库中是否有这个文件的记录
-        const result = await electron?.cache.get('PUBLIC_UPDATE', updateInfo.value.fileUrl)
-        logger.info({ text: '检查本地更新文件', data: { result } })
-        // 如果返回的是本地路径（而不是在线URL），说明文件已存在
-        if (result && result.includes('file://')) {
-          updateStatus.value = 'completed'
-          downloadProgress.value = 100
-        }
-        else {
-          updateStatus.value = 'idle'
-          downloadProgress.value = 0
-        }
-      }
-      catch (error) {
-        logger.error({ text: '检查本地更新文件失败', data: { error } })
-        updateStatus.value = 'idle'
-      }
-    }
-
-    // 生命周期
-    onMounted(async () => {
-      electron?.notification.on(NotificationModule.MEDIA_VIEWER, handleNotification)
-    })
-
-    onUnmounted(() => {
-      electron?.notification.off(NotificationModule.MEDIA_VIEWER, handleNotification)
-    })
-
-    const currentVersion = electron?.app.version
+const statusMeta = computed(() => {
+  if (isStoreInstall.value)
     return {
-      logoImg,
-      downloadIcon,
-      restartIcon,
-      currentVersion,
-      updateInfo,
-      updateStatus,
-      downloadProgress,
-      autoUpdate,
-      forceUpdate,
-      handleUpdate,
-      handleCancel,
-      handleRestart,
-      handleClose,
-      toggleAutoUpdate,
-
+      label: '商店渠道更新',
+      hint: hasStoreUrl.value ? '请前往应用商店完成更新' : '商店地址暂未配置，请联系管理员',
     }
-  },
+  switch (updateStatus.value) {
+    case 'downloading':
+      return { label: '正在下载更新', hint: progress.value?.message || '请保持网络畅通，下载完成后会自动提示安装' }
+    case 'completed':
+      return { label: '下载完成', hint: '安装时应用会先退出再重新启动' }
+    case 'failed':
+      return { label: '下载失败', hint: progress.value?.message || '网络连接异常，请稍后重试' }
+    case 'cancelled':
+      return { label: '已取消下载', hint: '可以随时重新开始下载' }
+    default:
+      return { label: '等待下载', hint: '点击右下角「立即下载」开始获取更新' }
+  }
+})
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0)
+    return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB']
+  let value = bytes
+  let unit = 0
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024
+    unit += 1
+  }
+  const text = unit === 0 || value >= 10 ? String(Math.round(value)) : value.toFixed(1)
+  return `${text} ${units[unit]}`
+}
+
+// 直接作为 on/off 的回调引用，签名必须与 preload 透传的 (event, payload) 一致，退订才生效
+function applyDownloadPayload(_event: unknown, payload: IUpdateDownloadPayload) {
+  progress.value = payload
+  updateStatus.value = payload.state
+}
+
+function handleNotification(payload: UpdateNotification) {
+  if (payload.command === 'updateUpdater' && payload.data) {
+    updateInfo.value = { ...updateInfo.value, ...payload.data }
+  }
+}
+
+async function handleDownload() {
+  updateStatus.value = 'downloading'
+  const result = await api?.update?.downloadUpdate()
+  if (result && !result.success) {
+    updateStatus.value = 'failed'
+    progress.value = { ...(progress.value ?? blankProgress()), state: 'failed', message: result.message }
+  }
+}
+
+async function handleCancel() {
+  const result = await api?.update?.cancelUpdate()
+  if (!result?.success) {
+    logger.warn({ text: '取消下载未成功', data: { message: result?.message } })
+  }
+  updateStatus.value = 'cancelled'
+}
+
+async function handleInstall() {
+  const result = await api?.update?.startUpdate()
+  if (result && !result.success) {
+    updateStatus.value = 'failed'
+    progress.value = { ...(progress.value ?? blankProgress()), state: 'failed', message: result.message }
+  }
+}
+
+function handleRetry() {
+  progress.value = null
+  void handleDownload()
+}
+
+function handleClose() {
+  api?.window?.closeWindow()
+}
+
+async function handleOpenStore() {
+  const url = updateInfo.value.fileUrl.trim()
+  if (!/^https?:\/\//i.test(url)) {
+    logger.warn({ text: '商店跳转地址不合法', data: { url } })
+    return
+  }
+  await api?.workbench?.openExternal({ url })
+}
+
+function blankProgress(): IUpdateDownloadPayload {
+  return { percent: 0, transferred: 0, total: 0, bytesPerSecond: 0, state: 'downloading' }
+}
+
+onMounted(() => {
+  api?.notification?.on(NotificationModule.MEDIA_VIEWER, handleNotification)
+  api?.update?.onDownloadProgress(applyDownloadPayload)
+  api?.update?.onDownloadState(applyDownloadPayload)
+})
+
+onUnmounted(() => {
+  api?.notification?.off(NotificationModule.MEDIA_VIEWER, handleNotification)
+  api?.update?.offDownloadProgress(applyDownloadPayload)
+  api?.update?.offDownloadState(applyDownloadPayload)
 })
 </script>
 
-<style lang="less" scoped>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "SF Pro", "PingFang SC", "微软雅黑", sans-serif;
-  user-select: none;
-}
-
-body {
-  background-color: #F9FAFB;
-  color: #2D3436;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+<style scoped lang="less">
 .update-window {
   width: 480px;
-  height: 100%;
-  background-color: #FFFFFF;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  height: 450px;
   display: flex;
   flex-direction: column;
+  background: #F7F8FA;
+  color: #2D3436;
+  font-family: "SF Pro", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  user-select: none;
+  overflow: hidden;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .update-header {
   display: flex;
-  padding: 20px;
-  border-bottom: 1px solid #EBEEF5;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 12px;
+  background: #FFFFFF;
 }
 
-.app-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 6px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand__logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.brand__text {
+  min-width: 0;
+}
+
+.brand__title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+}
+
+.brand__subtitle {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8A9399;
+}
+
+.window-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: -8px -10px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 16px;
-  flex-shrink: 0;
-  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #9AA3A8;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
-.app-icon img {
-  width: 50px;
-  height: 50px;
-  object-fit: contain;
-}
-
-.header-info {
-  flex: 1;
-}
-
-.update-title {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.update-subtitle {
-  font-size: 13px;
-  color: #636E72;
-  margin-bottom: 12px;
-  line-height: 1.4;
-}
-
-.version-info {
-  display: flex;
-  align-items: center;
-  font-size: 12px;
-}
-
-.version-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-
-.current-version {
-  background-color: #F2F2F2;
-  color: #636E72;
-}
-
-.version-arrow {
-  margin: 0 8px;
-  color: #B2BEC3;
-}
-
-.new-version {
-  background-color: #FFE6D9;
-  color: #FF7D45;
-}
-
-.update-content {
-  padding: 12px 20px;
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0; /* 允许 flex 子项缩小 */
-}
-
-.update-content::-webkit-scrollbar {
-  width: 8px;
-  margin-right: 5px;
-}
-
-.update-content::-webkit-scrollbar-track {
-  background: #F9FAFB;
-  margin: 4px 3px;
-}
-
-.update-content::-webkit-scrollbar-thumb {
-  background: #B2BEC3;
-  border-radius: 4px;
-  margin: 4px 3px;
-}
-
-.content-title {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 12px;
+.window-close:hover {
+  background: #F1F3F5;
   color: #2D3436;
 }
 
-.feature-list {
-  list-style-type: none;
+.window-close:focus-visible {
+  outline: 2px solid #FF7D45;
+  outline-offset: 2px;
 }
 
-.feature-item {
+.version-strip {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px 6px;
+}
+
+.version-chip {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.version-chip--old {
+  background: #ECEFF1;
+  color: #7A848A;
+}
+
+.version-chip--new {
+  background: #FFEDE4;
+  color: #E86835;
+}
+
+.version-arrow {
+  color: #B7C0C6;
+  font-size: 12px;
+}
+
+.release-tag {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #EDF1F4;
+  color: #7A848A;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.release-tag--force {
+  background: #FFF0E9;
+  color: #E86835;
+}
+
+.notes-card {
+  flex: 1;
+  min-height: 0;
+  margin: 6px 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #ECEFF1;
+  border-radius: 10px;
+  background: #FFFFFF;
+  overflow-y: auto;
+}
+
+.notes-card__title {
+  margin-bottom: 10px;
   font-size: 13px;
+  font-weight: 600;
+  color: #2D3436;
+}
+
+.notes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   margin-bottom: 8px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.6;
   color: #636E72;
 }
 
-.feature-item:last-child {
+.notes-item:last-child {
   margin-bottom: 0;
 }
 
-.feature-bullet {
-  color: #FF7D45;
-  margin-right: 8px;
+.notes-dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 7px;
   flex-shrink: 0;
+  border-radius: 50%;
+  background: #FF7D45;
 }
 
-.update-progress {
-  padding: 0 20px;
-  margin: 10px 0;
-  height: 40px; /* 固定高度，避免抖动 */
+.notes-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.progress-info {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.progress-text {
+.notes-empty {
+  margin: 0;
   font-size: 12px;
-  color: #636E72;
+  line-height: 1.6;
+  color: #9AA3A8;
 }
 
-.progress-percentage {
+.progress-card {
+  margin: 10px 20px 0;
+  padding: 12px 14px 13px;
+  border: 1px solid #ECEFF1;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #FF7D45;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status-icon img {
+  width: 13px;
+  height: 13px;
+}
+
+.progress-card--downloading .status-icon {
+  background: #6C7BE8;
+}
+
+.progress-card--completed .status-icon {
+  background: #38A169;
+}
+
+.progress-card--failed .status-icon {
+  background: #FF5252;
+}
+
+.progress-card--cancelled .status-icon {
+  background: #AAB2B7;
+}
+
+.progress-head__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-percent {
+  margin-left: auto;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  color: #2D3436;
+}
+
+.progress-percent small {
+  margin-left: 2px;
   font-size: 12px;
   font-weight: 500;
-  color: #FF7D45;
+  color: #9AA3A8;
 }
 
-.progress-bar-container {
-  height: 4px;
-  background-color: #F2F2F2;
-  border-radius: 2px;
+.progress-card--completed .progress-percent {
+  color: #38A169;
+}
+
+.progress-card--failed .progress-percent {
+  color: #FF5252;
+}
+
+.progress-hint {
+  margin: 6px 0 9px 30px;
+  min-height: 17px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #9AA3A8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #EDF0F2;
   overflow: hidden;
 }
 
-.progress-bar {
+.progress-fill {
   height: 100%;
-  background: linear-gradient(135deg, #FF7D45 0%, #E86835 100%);
-  border-radius: 2px;
-  transition: width 0.3s cubic-bezier(0.33, 1, 0.68, 1);
-  width: 0%;
+  width: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #FFB088 0%, #FF7D45 100%);
+  transition: width 220ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
-.update-options {
-  padding: 0 20px 12px;
+.progress-card--downloading .progress-fill {
+  background: linear-gradient(90deg, #5B8DEF 0%, #8069E8 100%);
 }
 
-.auto-update-option {
+.progress-card--completed .progress-fill {
+  background: linear-gradient(90deg, #68C58A 0%, #38A169 100%);
+}
+
+.progress-card--failed .progress-fill {
+  background: #FF5252;
+}
+
+.progress-card--cancelled .progress-fill {
+  background: #AAB2B7;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.stat__label {
+  font-size: 11px;
+  color: #9AA3A8;
+}
+
+.stat__value {
+  font-size: 12px;
+  font-weight: 500;
+  color: #4A555B;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.update-footer {
+  padding: 12px 20px 16px;
+}
+
+.footer-meta {
   display: flex;
   align-items: center;
-  font-size: 12px;
-  color: #636E72;
-  height: 20px; /* 固定高度，避免抖动 */
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  color: #9AA3A8;
 }
 
-.checkbox {
-  width: 14px;
-  height: 14px;
-  margin-right: 8px;
-  border: 1px solid #B2BEC3;
-  border-radius: 2px;
-  position: relative;
-  cursor: pointer;
+.footer-meta__sep {
+  color: #C7CED2;
 }
 
-.checkbox.checked {
-  background-color: #FF7D45;
-  border-color: #FF7D45;
-}
-
-.checkbox.checked::after {
-  content: "";
-  position: absolute;
-  width: 4px;
-  height: 8px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  top: 1px;
-  left: 4px;
-  transform: rotate(45deg);
-}
-
-.update-actions {
-  padding: 12px 20px;
+.footer-actions {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid #EBEEF5;
-  height: 56px; /* 固定高度，避免抖动 */
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
 }
 
-.action-buttons-container {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  gap: 12px;
+.footer-actions:empty {
+  display: none;
 }
 
-.button-set {
-  position: absolute;
-  transition: opacity 0.3s ease;
-  opacity: 0;
-  pointer-events: none;
-  display: flex;
-  gap: 12px;
-}
-
-.button-set.active {
-  opacity: 1;
-  pointer-events: all;
-}
-
-/* 按钮图标样式 */
-.beaver-button__icon img {
+.footer-actions :deep(.beaver-button__icon img) {
   width: 14px;
   height: 14px;
   object-fit: contain;
-}
-
-/* 暗色模式 */
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #1E2022;
-  }
-
-  .update-window {
-    background-color: #2D3436;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  }
-
-  .update-header {
-    border-bottom: 1px solid #3D4548;
-  }
-
-  .update-title {
-    color: #F0F3F4;
-  }
-
-  .update-subtitle {
-    color: #B2BEC3;
-  }
-
-  .current-version {
-    background-color: #3D4548;
-    color: #B2BEC3;
-  }
-
-  .content-title {
-    color: #F0F3F4;
-  }
-
-  .feature-item {
-    color: #B2BEC3;
-  }
-
-  .progress-bar-container {
-    background-color: #3D4548;
-  }
-
-  .update-actions {
-    border-top: 1px solid #3D4548;
-  }
-
-  .secondary-button {
-    background-color: #3D4548;
-    color: #F0F3F4;
-  }
-
-  .secondary-button:hover {
-    background-color: #4A5356;
-  }
-
-  .auto-update-option {
-    color: #B2BEC3;
-  }
-
-  .checkbox {
-    border-color: #636E72;
-  }
-
-  .update-content::-webkit-scrollbar-track {
-    background: #3D4548;
-  }
-
-  .update-content::-webkit-scrollbar-thumb {
-    background: #636E72;
-  }
 }
 </style>

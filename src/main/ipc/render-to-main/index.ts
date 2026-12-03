@@ -31,7 +31,6 @@ import {
   NotificationCommand,
   KeyboardCommand,
   StorageCommand,
-  UpdateCommand,
   WebSocketCommand,
   WinHook,
 } from 'commonModule/type/ipc/command'
@@ -54,7 +53,6 @@ import loggerHandler from './logger'
 import networkHandler from './network'
 import notificationHandler from './notification'
 import storageHandler from './storage'
-import updaterHandler from './updater'
 import webSocketHandler from './websocket'
 import keyboardHandler from './keyboard'
 import windowHandler from './window'
@@ -68,7 +66,6 @@ const commandGroups = [
   { enum: StorageCommand, handler: storageHandler },
   { enum: KeyboardCommand, handler: keyboardHandler },
   { enum: ConfigCommand, handler: configHandler },
-  { enum: UpdateCommand, handler: updaterHandler },
   { enum: NotificationCommand, handler: notificationHandler },
   { enum: AuthCommand, handler: authHandler },
   { enum: CacheCommand, handler: cacheHandler },

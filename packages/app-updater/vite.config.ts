@@ -111,6 +111,10 @@ export default defineConfig(({ mode }): UserConfig => {
       rollupOptions: {
         external: [
           'electron',
+          // electron-updater 及其传递依赖（fs-extra / js-yaml / builder-util-runtime…）
+          // 是 Node 侧 CJS 包，必须交由宿主主进程构建统一解析。
+          // 不 external 会打进 dist/main.js，并把 path/fs/os 换成浏览器桩，运行时直接崩。
+          'electron-updater',
           'node:path',
           'node:fs',
           'node:url',
