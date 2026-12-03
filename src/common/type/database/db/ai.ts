@@ -15,8 +15,6 @@
  * Copyright © 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 /** AI 表行唯一定义在 @beaver-im/beaver/common（宿主主进程 / AI 窗口共用） */

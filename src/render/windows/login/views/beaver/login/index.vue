@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -86,8 +84,8 @@ import md5 from 'js-md5'
 import { emailPasswordLoginApi } from 'renderModule/api/auth'
 import eyeOffIcon from 'renderModule/assets/images/login/eye-off.svg'
 import eyeIcon from 'renderModule/assets/images/login/eye.svg'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router'
 import { validateField } from 'renderModule/windows/login/utils/validation'

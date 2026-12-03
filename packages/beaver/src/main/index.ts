@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** @beaver-im/beaver 主进程出口（按 mainModule 粒度分层后的聚合） */
@@ -29,3 +27,4 @@ export * from './keyboard/registry'
 export * from './lifecycle/registry'
 export * from './mcp/registry'
 export { default as ApplicationBase } from './application/base'
+export * from './utils/watermark/watermark'

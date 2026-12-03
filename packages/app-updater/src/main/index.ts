@@ -3,13 +3,12 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
-/** @beaver-im/app-updater 主进程出口（application + activate + manifest） */
+/** @beaver-im/app-updater 主进程出口（application + activate + manifest + handler） */
 
 export { activate } from './activate'
 export { default as application } from './application/updater'
 export { default as updaterApplication } from './application/updater'
 export { updaterManifest as manifest, updaterManifest } from './manifest'
+export { default as updaterHandler } from './ipc/render-to-main/updater'

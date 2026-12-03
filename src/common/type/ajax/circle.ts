@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 圈子接口契约唯一定义在 @beaver-im/beaver/common（宿主与圈子窗口共用），此处只做宿主内部路径转发 */

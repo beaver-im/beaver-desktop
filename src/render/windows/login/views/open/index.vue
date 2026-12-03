@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -39,7 +37,7 @@ import type { ISdkLoginEvent } from '@beaver-im/js-sdk'
 import BeaverSDK from '@beaver-im/js-sdk'
 import { getCurrentConfig, oauthId } from 'commonModule/config'
 import { oauthCodeLoginApi } from 'renderModule/api/auth'
-import Message from 'renderModule/components/ui/message'
+import Message from '@beaver-im/beaver-ui/message'
 import Logger from 'renderModule/utils/logger'
 import { defineComponent, onMounted } from 'vue'
 import BrandSection from '../../components/brandSection.vue'

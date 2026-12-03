@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** beaver-biz 组件用的轻量领域形状（避免依赖宿主 commonModule） */

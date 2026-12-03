@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 // 更新类型枚举
@@ -47,14 +45,30 @@ export interface IGetLatestVersionReq {
   archId: number // 架构ID：1=WinX64, 2=WinArm64, 3=MacIntel, 4=MacApple, 5=iOS, 6=Android, 7=HarmonyOS
 }
 
+// 升级类型差异化配置，与服务端 InstallPackage 同构：只有随升级类型变化的部分才放这里，
+// 包的大小与 SHA512 是所有升级类型共有的属性，平铺在响应上。
+export interface ISelfHostedPackage {
+  blockMapUrl?: string // electron-updater 差分更新块映射地址
+  sha512?: string // 安装包 SHA512（base64），electron-updater 写进 latest.yml 并据此校验下载
+}
+
+export interface IInstallPackage {
+  type?: number // 与响应上的 type 同值冗余，单解析 package 时不用回看外层
+  selfHosted?: ISelfHostedPackage // 升级类型=1 自己升级；商店包没有差异化字段，不会出现
+}
+
 // 获取最新版本响应
 export interface IGetLatestVersionRes {
   hasUpdate: boolean
   forceUpdate?: boolean
   version?: string // 最新版本号
-  fileUrl: string // 安装包完整 URL
-  size: number // 安装包大小
-  md5: string // MD5校验
+  fileUrl: string // 安装包完整 URL，或商店渠道的跳转地址
+  size: number // 安装包字节数，任何升级类型都有
+  md5: string // 服务端保留字段；桌面端下载校验由 electron-updater 用 sha512 完成
   description?: string // 版本描述
   releaseNotes?: string // 更新日志
+  /** 升级类型：1=自己升级（electron-updater 下载链路），2=商店（跳转应用商店） */
+  type?: number
+  /** 升级类型差异化配置，商店包或缺失时为空 */
+  package?: IInstallPackage
 }

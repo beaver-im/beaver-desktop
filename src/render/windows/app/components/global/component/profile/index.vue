@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -133,8 +131,8 @@
 
 <script lang="ts">
 import cameraIcon from 'renderModule/assets/images/leftBar/settings/camera.svg'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import Message from 'renderModule/components/ui/message'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import Message from '@beaver-im/beaver-ui/message'
 import { uploadFile } from 'renderModule/utils/upload'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { defineComponent, ref, watch } from 'vue'

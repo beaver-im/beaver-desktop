@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -60,8 +58,8 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 
 export default defineComponent({
   name: 'EmojiPackageItem',

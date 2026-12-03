@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -71,8 +69,8 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, ref } from 'vue'
-import BeaverButton from 'renderModule/components/ui/button/index.vue'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useEmojiStore } from 'renderModule/windows/app/pinia/emoji/emoji'
 import { getEmojiPackageDetailApi, updateFavoriteEmojiPackageApi } from 'renderModule/api/emoji'
 import Logger from 'renderModule/utils/logger'

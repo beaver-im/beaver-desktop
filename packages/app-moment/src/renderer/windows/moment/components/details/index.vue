@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -109,7 +107,7 @@ import { computed, defineComponent, onMounted, onUnmounted, ref, watch } from 'v
 import refreshIcon from '../../../../assets/image/moment/refresh.svg'
 import { useMomentStore } from '../../store/moment/moment'
 import { useUserStore } from '../../store/user/user'
-import MomentContentCard from '../common/momentContentCard.vue'
+import MomentContentCard from '@beaver-im/beaver-biz/momentContentCard/index.vue'
 import BottomInputSection from './bottomInputSection.vue'
 import CommentSection from './commentSection.vue'
 import LikeSection from './likeSection.vue'

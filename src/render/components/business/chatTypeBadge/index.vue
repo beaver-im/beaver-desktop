@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <!--
@@ -36,7 +34,7 @@
 import { ChatType } from 'commonModule/utils/conversation/chatType'
 import { computed, defineComponent } from 'vue'
 
-interface IChatTypeBadgeConfig {
+export interface IChatTypeBadgeConfig {
   text: string
   color: string
   background: string

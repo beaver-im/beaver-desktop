@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 朋友圈 MCP 模块出口。activate 时 registerMomentMcp 注册进宿主 McpHost。 */

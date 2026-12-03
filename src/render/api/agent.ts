@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 import type {
@@ -47,7 +45,7 @@ export const sendAgentMessageApi = (data: ISendAgentMessageReq) => {
   logger.info({ text: 'sendAgentMessageApi 开始' })
   return ajax<ISendAgentMessageRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/message/v1/send_message`,
+    url: `${baseUrl}/beaver-ai/api/agent/message/v1/send_message`,
     data,
   })
 }
@@ -58,7 +56,7 @@ export const sendAgentMessageApi = (data: ISendAgentMessageReq) => {
 export const listAgentTopicsApi = (data: IListAgentTopicsReq) => {
   return ajax<IListAgentTopicsRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/sync/v1/list_topics`,
+    url: `${baseUrl}/beaver-ai/api/agent/sync/v1/list_topics`,
     data,
   })
 }
@@ -69,7 +67,7 @@ export const listAgentTopicsApi = (data: IListAgentTopicsReq) => {
 export const listAgentMessagesApi = (data: IListAgentMessagesReq) => {
   return ajax<IListAgentMessagesRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/message/v1/list_messages`,
+    url: `${baseUrl}/beaver-ai/api/agent/message/v1/list_messages`,
     data,
   })
 }
@@ -80,7 +78,7 @@ export const listAgentMessagesApi = (data: IListAgentMessagesReq) => {
 export const submitAgentToolResultApi = (data: ISubmitClientToolResultReq) => {
   return ajax({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/message/v1/submit_client_tool_result`,
+    url: `${baseUrl}/beaver-ai/api/agent/message/v1/submit_client_tool_result`,
     data,
   })
 }
@@ -91,7 +89,7 @@ export const submitAgentToolResultApi = (data: ISubmitClientToolResultReq) => {
 export const listExpertsApi = (data: IListExpertsReq = {}) => {
   return ajax<IListExpertsRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/console/v1/list_experts`,
+    url: `${baseUrl}/beaver-ai/api/agent/console/v1/list_experts`,
     data,
   })
 }
@@ -102,7 +100,7 @@ export const listExpertsApi = (data: IListExpertsReq = {}) => {
 export const listConnectorsApi = (data: IListConnectorsReq = {}) => {
   return ajax<IListConnectorsRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/console/v1/list_connectors`,
+    url: `${baseUrl}/beaver-ai/api/agent/console/v1/list_connectors`,
     data,
   })
 }
@@ -113,7 +111,7 @@ export const listConnectorsApi = (data: IListConnectorsReq = {}) => {
 export const connectorStartOAuthApi = (data: IConnectorStartOAuthReq) => {
   return ajax<IConnectorStartOAuthRes>({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/console/v1/connector_start_oauth`,
+    url: `${baseUrl}/beaver-ai/api/agent/console/v1/connector_start_oauth`,
     data,
   })
 }
@@ -124,7 +122,7 @@ export const connectorStartOAuthApi = (data: IConnectorStartOAuthReq) => {
 export const connectorRevokeApi = (data: IConnectorRevokeReq) => {
   return ajax({
     method: 'POST',
-    url: `${baseUrl}/beaver-ai/api/ai/console/v1/connector_revoke`,
+    url: `${baseUrl}/beaver-ai/api/agent/console/v1/connector_revoke`,
     data,
   })
 }

@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | 宿主主窗页面、会话入口、布局组合 | src/render/windows/app/page、components、pinia | 不因显示圈子名片就搬进圈子独立窗口包 |
 | 主窗可复用业务组件 | src/render/components/business；跨包确有复用再评估 packages/beaver-biz | 不直接混进基础 UI 包，防止 UI 依赖账号/网络 |
-| 无业务含义的按钮/对话框等 | 宿主 UI 或 packages/beaver-ui 的相应组件目录 | 不持有消息数据库、连接、账号全局状态 |
+| 无业务含义的按钮/对话框等 | packages/beaver-ui 的相应组件目录（宿主不另建 UI 目录） | 不持有消息数据库、连接、账号全局状态 |
 | 核心 IM 的业务编排 | src/main/business/<domain> | 不在 .vue 点击回调里做数据库事务或管理长连接 |
 | 数据表 / 持久读写 | src/main/database/tables、services；初始化在 init | 不把原始 SQL 散落在页面/IPC 分发器 |
 | 宿主 IPC 适配 / preload 桥 | src/main/ipc、src/preload；契约在 src/common/type | 不把 Electron 对象塞进 common 或普通 UI |

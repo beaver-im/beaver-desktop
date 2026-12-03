@@ -15,14 +15,13 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
   <div class="friend-detail-container">
     <FriendDetailContent v-if="selectedType === 'friend'" />
     <GroupDetailContent v-else-if="selectedType === 'group'" />
+    <BotDetailContent v-else-if="selectedType === 'bot'" />
     <!-- 通知（好友申请 + 群申请 合并为一个入口） -->
     <NotificationContent v-else-if="selectedType === 'notification'" />
   </div>
@@ -31,6 +30,7 @@
 <script lang="ts">
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { computed } from 'vue'
+import BotDetailContent from './bot/botDetailContent.vue'
 import GroupDetailContent from './group/groupDetailContent.vue'
 import NotificationContent from './notification/index.vue'
 import FriendDetailContent from './private/friendDetailContent.vue'
@@ -40,6 +40,7 @@ export default {
   components: {
     FriendDetailContent,
     GroupDetailContent,
+    BotDetailContent,
     NotificationContent,
   },
   setup() {

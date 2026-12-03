@@ -15,50 +15,36 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
-import type { IDownloadOptions, IUpdateModule } from 'commonModule/type/preload/update'
+import type { IUpdateActionResult, IUpdateModule, UpdateDownloadHandler } from 'commonModule/type/preload/update'
 import { UpdateCommand } from 'commonModule/type/ipc/command'
 import { IEvent } from 'commonModule/type/ipc/event'
 import ipcRenderManager from 'preloadModule/utils/ipcRender'
 
-// --- Update Module ---
+/**
+ * 更新窗口的 preload 面。安装包地址、sha512 校验、缓存与差分下载全部由主进程
+ * electron-updater 负责，渲染侧只发业务意图、消费状态，不传路径或校验值。
+ *
+ * 每条命名方法就是对一条 UpdateCommand 的映射，不在本层做异常收敛或回调包装：
+ * 主进程 handler 始终回 IUpdateActionResult，on/off 透传同一个回调引用（形参含 Electron event），
+ * 退订不会静默失效。
+ */
 export const updateModule: IUpdateModule = {
-  // 保存之前的监听器引用
-  previousHandler: null as any,
-
-  // 下载更新，传入下载参数对象和进度回调
-  downloadUpdate: (options: IDownloadOptions, onProgress: (progress: number) => void) => {
-    // 先移除之前的监听器
-    if (updateModule.previousHandler) {
-      ipcRenderManager.removeListener(UpdateCommand.DOWNLOAD_PROGRESS, updateModule.previousHandler)
-    }
-
-    // 创建新的进度处理函数
-    const progressHandler = (_: any, progress: number) => {
-      onProgress(progress)
-
-      // 进度100%或异常时自动移除监听器
-      if (progress >= 100 || progress < 0) {
-        ipcRenderManager.removeListener(UpdateCommand.DOWNLOAD_PROGRESS, progressHandler)
-        updateModule.previousHandler = null
-      }
-    }
-
-    // 保存新的监听器引用
-    updateModule.previousHandler = progressHandler
-
-    // 注册新的进度回调
-    ipcRenderManager.on(UpdateCommand.DOWNLOAD_PROGRESS, progressHandler)
-
-    // 开始下载，传递options参数（fileKey作为下载地址）
-    ipcRenderManager.send(IEvent.RenderToMain, UpdateCommand.DOWNLOAD_UPDATE, options)
-  },
-
-  // 触发升级
-  startUpdate: (options: IDownloadOptions) => {
-    ipcRenderManager.send(IEvent.RenderToMain, UpdateCommand.START_UPDATE, options)
-  },
+  checkUpdate: () =>
+    ipcRenderManager.invoke<IUpdateActionResult>(IEvent.RenderToMainSyncMsg, UpdateCommand.CHECK_UPDATE, {}),
+  downloadUpdate: () =>
+    ipcRenderManager.invoke<IUpdateActionResult>(IEvent.RenderToMainSyncMsg, UpdateCommand.DOWNLOAD_UPDATE, {}),
+  cancelUpdate: () =>
+    ipcRenderManager.invoke<IUpdateActionResult>(IEvent.RenderToMainSyncMsg, UpdateCommand.CANCEL_UPDATE, {}),
+  startUpdate: () =>
+    ipcRenderManager.invoke<IUpdateActionResult>(IEvent.RenderToMainSyncMsg, UpdateCommand.START_UPDATE, {}),
+  onDownloadProgress: (handler: UpdateDownloadHandler) =>
+    ipcRenderManager.on(UpdateCommand.DOWNLOAD_PROGRESS, handler),
+  offDownloadProgress: (handler: UpdateDownloadHandler) =>
+    ipcRenderManager.removeListener(UpdateCommand.DOWNLOAD_PROGRESS, handler),
+  onDownloadState: (handler: UpdateDownloadHandler) =>
+    ipcRenderManager.on(UpdateCommand.DOWNLOAD_STATE, handler),
+  offDownloadState: (handler: UpdateDownloadHandler) =>
+    ipcRenderManager.removeListener(UpdateCommand.DOWNLOAD_STATE, handler),
 }

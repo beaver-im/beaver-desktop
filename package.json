@@ -112,13 +112,10 @@
       "perMachine": false,
       "deleteAppDataOnUninstall": false
     },
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "your-github-username",
-        "repo": "your-repo-name"
-      }
-    ]
+    "publish": {
+      "provider": "generic",
+      "url": "https://server.wsrh8888.com/beaver/api/platform/update_public/v1/feed/87c9dc499cc34f32896a4537e66cf65e/1/1"
+    }
   },
   "dependencies": {
     "@beaver-im/app-about": "workspace:*",
@@ -146,6 +143,7 @@
     "drizzle-orm": "^0.45.2",
     "electron-screenshots": "^0.6.2",
     "electron-store": "^11.0.2",
+    "electron-updater": "6.8.11",
     "esbuild": "^0.28.2",
     "extract-zip": "^2.0.1",
     "js-md5": "^0.11.0",

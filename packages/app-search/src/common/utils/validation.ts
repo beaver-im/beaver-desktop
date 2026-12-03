@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /** 常用验证函数（本包所需子集）。宿主 commonModule/utils/validation 同值；按模块边界允许重复。 */

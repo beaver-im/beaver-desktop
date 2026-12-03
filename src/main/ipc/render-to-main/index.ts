@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 import {
@@ -33,7 +31,6 @@ import {
   NotificationCommand,
   KeyboardCommand,
   StorageCommand,
-  UpdateCommand,
   WebSocketCommand,
   WinHook,
 } from 'commonModule/type/ipc/command'
@@ -56,7 +53,6 @@ import loggerHandler from './logger'
 import networkHandler from './network'
 import notificationHandler from './notification'
 import storageHandler from './storage'
-import updaterHandler from './updater'
 import webSocketHandler from './websocket'
 import keyboardHandler from './keyboard'
 import windowHandler from './window'
@@ -70,7 +66,6 @@ const commandGroups = [
   { enum: StorageCommand, handler: storageHandler },
   { enum: KeyboardCommand, handler: keyboardHandler },
   { enum: ConfigCommand, handler: configHandler },
-  { enum: UpdateCommand, handler: updaterHandler },
   { enum: NotificationCommand, handler: notificationHandler },
   { enum: AuthCommand, handler: authHandler },
   { enum: CacheCommand, handler: cacheHandler },

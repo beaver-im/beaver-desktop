@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -108,7 +106,7 @@
 <script lang="ts">
 import type { ISidebarNavItem } from './data'
 import { CacheType } from 'commonModule/type/cache/cache'
-import BeaverImage from 'renderModule/components/ui/image/index.vue'
+import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useNotificationStore } from 'renderModule/windows/app/pinia/notification/notification'
 import { useUpdateStore } from 'renderModule/windows/app/pinia/update/index'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'

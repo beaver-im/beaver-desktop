@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -36,7 +34,10 @@
 <script lang="ts">
 import type { PropType } from 'vue'
 import { CacheType } from '../cache'
+import { Logger } from '@beaver-im/beaver/renderer'
 import { ref, watch } from 'vue'
+
+const logger = new Logger('BeaverImage')
 
 export default {
   name: 'BeaverImage',
@@ -97,6 +98,7 @@ export default {
     }
 
     const handleError = (event: Event) => {
+      logger.error({ text: '图片加载失败', data: { event } })
       emit('error', event)
     }
 
@@ -119,6 +121,7 @@ img {
   display: block;
   max-width: 100%;
   height: auto;
+  max-height: 100%;
 
   &[loading="lazy"] {
     opacity: 0;

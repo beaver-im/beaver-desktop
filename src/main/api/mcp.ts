@@ -2,8 +2,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 import type { IReportCapabilitiesReq, IReportCapabilitiesRes, ISubmitClientToolResultReq } from 'commonModule/type/mcp'
@@ -18,7 +16,7 @@ import ajax from 'mainModule/utils/request/request'
 export const reportCapabilitiesApi = (data: IReportCapabilitiesReq) => {
   return ajax<IReportCapabilitiesRes>({
     method: 'POST',
-    url: `${getBaseUrl()}/beaver-ai/api/ai/message/v1/report_capabilities`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/message/v1/report_capabilities`,
     data,
   })
 }
@@ -29,7 +27,7 @@ export const reportCapabilitiesApi = (data: IReportCapabilitiesReq) => {
 export const submitClientToolResultApi = (data: ISubmitClientToolResultReq) => {
   return ajax({
     method: 'POST',
-    url: `${getBaseUrl()}/beaver-ai/api/ai/message/v1/submit_client_tool_result`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/message/v1/submit_client_tool_result`,
     data,
   })
 }

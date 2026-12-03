@@ -15,8 +15,6 @@
  * Copyright © 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 import type { IListAgentMessagesReq, IListAgentMessagesRes, IListAgentTopicsReq, IListAgentTopicsRes } from 'commonModule/type/ajax/agent'
@@ -29,7 +27,7 @@ export const listAgentTopicsApi = (data: IListAgentTopicsReq): Promise<IAjaxResp
   return ajax<IListAgentTopicsRes>({
     method: 'POST',
     data,
-    url: `${getBaseUrl()}/beaver-ai/api/ai/sync/v1/list_topics`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/sync/v1/list_topics`,
   })
 }
 
@@ -38,6 +36,6 @@ export const listAgentMessagesApi = (data: IListAgentMessagesReq): Promise<IAjax
   return ajax<IListAgentMessagesRes>({
     method: 'POST',
     data,
-    url: `${getBaseUrl()}/beaver-ai/api/ai/message/v1/list_messages`,
+    url: `${getBaseUrl()}/beaver-ai/api/agent/message/v1/list_messages`,
   })
 }

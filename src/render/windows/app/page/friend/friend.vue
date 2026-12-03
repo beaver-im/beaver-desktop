@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-desktop-header-v2
 -->
 
 <template>
@@ -41,7 +39,7 @@
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { defineComponent, onMounted } from 'vue'
 import CreateGroupComponent from './detail-component/create-group.vue'
-import FriendLeftComponent from './left-component/friendLeft.vue'
+import FriendLeftComponent from './left-component/index.vue'
 import FriendRightComponent from './right-component/index.vue'
 import Logger from 'renderModule/utils/logger'
 

@@ -15,15 +15,13 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-desktop-header-v2
  */
 
 import type { Application } from 'commonModule/type/app/application'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { __dirname } from 'mainModule/config'
-import { ApplicationBase } from '@beaver-im/beaver/main'
+import { ApplicationBase, installDemoWatermark } from '@beaver-im/beaver/main'
 import Logger from 'mainModule/utils/logger'
 
 const logger = new Logger('LoginApplication')
@@ -56,6 +54,7 @@ class Login extends ApplicationBase implements Application {
     // 加载渲染器
     this.loadRender()
     this.init()
+    installDemoWatermark(this.win.webContents, this.name)
     this.initEvents()
     return this.win
   }

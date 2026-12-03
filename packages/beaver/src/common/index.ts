@@ -3,8 +3,6 @@
  * SPDX-License-Identifier: MIT
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
- *
- * beaver-desktop-header-v2
  */
 
 /**
@@ -32,6 +30,7 @@ export type * from './type/logger'
 export * from './type/notification'
 export * from './type/ipc'
 export * from './type/preload'
+export type * from './type/update'
 
 // ── 运行时 config 值（运行时从 process.custom / electron.app 读取环境） ──
 export * from './config'
