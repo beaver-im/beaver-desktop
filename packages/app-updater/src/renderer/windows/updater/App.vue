@@ -175,6 +175,10 @@ import restartIcon from '../../assets/image/update/restart.svg'
 
 type WindowState = 'idle' | UpdateDownloadState
 
+// 升级类型：1=自己升级（electron-updater 下载链路），2=商店（跳转应用商店）
+const UPDATE_TYPE_SELF_HOSTED = 1
+const UPDATE_TYPE_STORE = 2
+
 interface UpdateInfo {
   version: string
   fileUrl: string
@@ -182,7 +186,7 @@ interface UpdateInfo {
   description: string
   releaseNotes: string
   forceUpdate: boolean
-  installMethod: string
+  type: number // 升级类型：1=自己升级，2=商店
 }
 
 interface UpdateNotification {
@@ -219,14 +223,14 @@ const updateInfo = ref<UpdateInfo>({
   description: '',
   releaseNotes: '',
   forceUpdate: false,
-  installMethod: '',
+  type: UPDATE_TYPE_SELF_HOSTED,
 })
 const currentVersion = api?.app?.version || ''
 const updateStatus = ref<WindowState>('idle')
 const progress = ref<IUpdateDownloadPayload | null>(null)
 
 const forceUpdate = computed(() => !!updateInfo.value.forceUpdate)
-const isStoreInstall = computed(() => updateInfo.value.installMethod === 'store')
+const isStoreInstall = computed(() => updateInfo.value.type === UPDATE_TYPE_STORE)
 const hasStoreUrl = computed(() => /^https?:\/\//i.test(updateInfo.value.fileUrl.trim()))
 
 const releaseNotes = computed(() => {
@@ -236,11 +240,7 @@ const releaseNotes = computed(() => {
   return raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
 })
 
-const installMethodLabel = computed(() => {
-  if (isStoreInstall.value)
-    return '应用商店'
-  return updateInfo.value.installMethod || '官方安装包'
-})
+const installMethodLabel = computed(() => (isStoreInstall.value ? '应用商店' : '官方安装包'))
 
 const sizeText = computed(() => formatBytes(updateInfo.value.size))
 const displayPercent = computed(() => {

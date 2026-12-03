@@ -83,7 +83,7 @@ export const useUpdateStore = defineStore('update', {
           size: this.updateInfo.size,
           description: this.updateInfo.description,
           releaseNotes: this.updateInfo.releaseNotes,
-          installMethod: this.updateInfo.installMethod,
+          type: this.updateInfo.type,
         },
       })
     },
