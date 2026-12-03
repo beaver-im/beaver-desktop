@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import UserDetails from '../../header/userDetails.vue'
+import UserDetails from '../../components/header/userDetails.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({

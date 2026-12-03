@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts">
-import ChatHeader from '../../header/index.vue'
+import ChatHeader from '../../components/header/index.vue'
 import { startCallApi } from 'renderModule/api/call'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'

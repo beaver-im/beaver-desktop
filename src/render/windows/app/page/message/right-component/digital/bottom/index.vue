@@ -22,8 +22,8 @@
 </template>
 
 <script lang="ts">
-import ChatMenus from '../../bottom/chatMenus.vue'
-import { aiPeerToolList } from '../../bottom/data'
+import ChatMenus from '../../components/bottom/chatMenus.vue'
+import { aiPeerToolList } from '../../components/bottom/data'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
