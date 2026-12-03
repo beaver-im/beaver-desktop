@@ -47,7 +47,7 @@ import { useConversationStore } from 'renderModule/windows/app/pinia/conversatio
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { computed, defineComponent, watch } from 'vue'
 import BotChat from './bot/index.vue'
-import MergedForwardViewer from './components/mergedForwardViewer.vue'
+import MergedForwardViewer from './content/mergedForwardViewer/index.vue'
 import CircleChat from './circle/index.vue'
 import DigitalChat from './digital/index.vue'
 import GroupChat from './group/index.vue'

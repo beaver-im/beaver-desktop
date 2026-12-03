@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import ChatContent from '../../components/chatContent.vue'
+import ChatContent from '../../content/index.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({

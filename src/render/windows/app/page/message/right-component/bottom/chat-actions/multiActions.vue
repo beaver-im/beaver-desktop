@@ -48,7 +48,7 @@ import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { deleteMessagesApi } from 'renderModule/api/chat'
 import Message from '@beaver-im/beaver-ui/message'
-import BatchForwardDialog from '../batchForwardDialog.vue'
+import BatchForwardDialog from '../../content/batchForwardDialog/index.vue'
 import Logger from 'renderModule/utils/logger'
 
 const logger = new Logger('MultiActions')

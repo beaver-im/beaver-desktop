@@ -73,14 +73,14 @@ import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useForwardViewStore } from 'renderModule/windows/app/pinia/view/message/forward'
 import { computed, defineComponent } from 'vue'
 
-import AudioFileMessage from './message/audio.vue'
-import CallMessage from './message/call.vue'
-import EmojiMessage from './message/emoji.vue'
-import ImageMessage from './message/image.vue'
-import MergedForwardMessage from './message/merged-forward.vue'
-import ReplyMessage from './message/reply.vue'
-import TextMessage from './message/text.vue'
-import VideoMessage from './message/video.vue'
+import AudioFileMessage from '../message/audio.vue'
+import CallMessage from '../message/call.vue'
+import EmojiMessage from '../message/emoji.vue'
+import ImageMessage from '../message/image.vue'
+import MergedForwardMessage from '../message/merged-forward.vue'
+import ReplyMessage from '../message/reply.vue'
+import TextMessage from '../message/text.vue'
+import VideoMessage from '../message/video.vue'
 
 export default defineComponent({
   name: 'MergedForwardViewer',

@@ -29,7 +29,7 @@
 </template>
 
 <script lang="ts">
-import ChatHeader from '../../components/chatHeader/index.vue'
+import ChatHeader from '../../header/index.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({

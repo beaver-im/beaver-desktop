@@ -56,10 +56,10 @@ import { defineComponent, ref, onBeforeUnmount, computed } from 'vue'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message/index'
 
 // 子组件导入
-import MultiActions from './chatActions/multiActions.vue'
-import ChatToolbar from './chatToolbar/toolbar.vue'
-import ChatEditor from './chatEditor/editor.vue'
-import ReplyBar from './chatReply/replyBar.vue'
+import MultiActions from './chat-actions/multiActions.vue'
+import ChatToolbar from './chat-toolbar/toolbar.vue'
+import ChatEditor from './chat-editor/editor.vue'
+import ReplyBar from './chat-reply/replyBar.vue'
 import EmojiComponent from './emoji/emoji.vue'
 
 interface ToolItem {

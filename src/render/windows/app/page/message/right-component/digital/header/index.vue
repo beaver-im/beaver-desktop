@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts">
-import ChatHeader from '../../components/chatHeader/index.vue'
+import ChatHeader from '../../header/index.vue'
 import { newChatTopicApi } from 'renderModule/api/chat'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { defineComponent } from 'vue'
