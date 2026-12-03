@@ -18,16 +18,16 @@
 -->
 
 <template>
-  <UserDetails :visible="visible" @close="emit('close')" />
+  <BotDetails :visible="visible" @close="emit('close')" />
 </template>
 
 <script lang="ts">
-import UserDetails from '../../components/header/userDetails.vue'
+import BotDetails from '../../components/details/botDetails/index.vue'
 import { defineComponent } from 'vue'
 
 export default defineComponent({
   name: 'BotDetails',
-  components: { UserDetails },
+  components: { BotDetails },
   props: { visible: { type: Boolean, default: false } },
   emits: ['close'],
   setup(_props, { emit }) {
