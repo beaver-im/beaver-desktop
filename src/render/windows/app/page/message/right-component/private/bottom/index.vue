@@ -22,7 +22,7 @@
 </template>
 
 <script lang="ts">
-import ChatMenus from '../../components/bottom/chatMenus.vue'
+import ChatMenus from '../../components/bottom/index.vue'
 import { toolList } from '../../components/bottom/data'
 import { defineComponent } from 'vue'
 
