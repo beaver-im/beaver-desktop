@@ -58,9 +58,26 @@ export interface IFileRes {
   fileInfo?: IFileInfo
 }
 
-// 文件上传结果类型（用于内部Promise返回）
+// 文件上传结果类型（用于内部 Promise 返回）
 export interface IFileUploadRes {
   fileUrl: string
   originalName: string
   fileInfo?: IFileInfo
+}
+
+// 代领 asset 上传能力票（对应 account asset.api GetUploadTokenRes）
+export interface IGetUploadTokenRes {
+  uploadToken: string
+  expiresIn: number
+}
+
+// file_public 上传响应（对应 asset file_public.api FileUploadRes）
+export interface IFilePublicUploadRes {
+  fileUrl: string
+}
+
+// 浏览器 multipart 上传（客户端组装 FormData，非后端 JSON body）
+export interface IUploadFileReq {
+  file: File
+  fileInfo: IFileInfo
 }

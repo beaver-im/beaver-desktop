@@ -7,7 +7,7 @@
 
 import type { AxiosError, AxiosRequestConfig } from 'axios'
 import type { IAjaxRequestConfig, IAjaxResponse, AjaxFn } from '@beaver-im/beaver'
-import axios from 'axios'
+import axios, { AxiosHeaders } from 'axios'
 import moment from 'moment'
 import { v4 as uuidV4 } from 'uuid'
 import Logger from '../logger'
@@ -49,15 +49,24 @@ baseRequest.interceptors.request.use(
       await ensureTokenLoaded()
 
     const app = getElectron()?.app
-    config.headers = {
-      source: 'beaver-desktop',
-      timestamp: `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`,
-      env: app?.env,
-      deviceId: app?.devicedId,
-      version: app?.version,
-      token: cachedToken,
-      ...(config.headers || {}),
-    } as any
+    const headers = AxiosHeaders.from(config.headers)
+
+    headers.set('source', 'beaver-desktop')
+    headers.set('timestamp', `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`)
+    if (app?.env != null)
+      headers.set('env', String(app.env))
+    if (app?.devicedId)
+      headers.set('deviceId', String(app.devicedId))
+    if (app?.version)
+      headers.set('version', String(app.version))
+
+    if (!headers.has('Authorization'))
+      headers.set('token', cachedToken)
+
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData)
+      headers.delete('Content-Type')
+
+    config.headers = headers
 
     return config
   },
