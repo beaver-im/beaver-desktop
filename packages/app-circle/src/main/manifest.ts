@@ -7,9 +7,9 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 圈子能力包清单 */
 export const circleManifest: IPluginManifest = {
   id: 'circle',
+  html: { kind: 'npm', specifier: '@beaver-im/app-circle/circle.html' },
   name: 'Beaver Circle',
   version: '2.1.2',
   description: '圈子窗口 / 表 / datasync / ipc',

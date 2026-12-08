@@ -7,9 +7,9 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 音频播放器能力包清单 */
 export const audioManifest: IPluginManifest = {
   id: 'audio',
+  html: { kind: 'npm', specifier: '@beaver-im/app-audio/audio.html' },
   name: 'Beaver Audio',
   version: '2.1.2',
   description: '音频播放器窗口',

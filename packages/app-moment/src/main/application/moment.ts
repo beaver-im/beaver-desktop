@@ -21,13 +21,14 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { momentManifest } from '../manifest'
 
 const logger = new Logger('moment')
 
 
 class Moment extends ApplicationBase implements Application {
   constructor() {
-    super('moment')
+    super(momentManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {

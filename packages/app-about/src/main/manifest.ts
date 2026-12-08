@@ -7,10 +7,10 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 开源致谢能力包清单 */
 export const aboutManifest: IPluginManifest = {
   id: 'about',
+  html: { kind: 'npm', specifier: '@beaver-im/app-about/about.html' },
   name: 'Beaver About',
   version: '2.1.2',
-  description: '开源致谢窗口',
+  description: '开源致谢 about 窗口',
 }

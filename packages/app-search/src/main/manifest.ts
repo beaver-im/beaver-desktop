@@ -5,11 +5,20 @@
  * https://github.com/beaver-im/beaver-desktop
  */
 
-import type { IPluginManifest } from '@beaver-im/beaver'
+import type { IApplicationWindow, IPluginManifest } from '@beaver-im/beaver'
 
-/** 搜索/验证能力包清单 */
-export const searchManifest: IPluginManifest = {
+export const searchWindow: IApplicationWindow = {
   id: 'search',
+  html: { kind: 'npm', specifier: '@beaver-im/app-search/search.html' },
+}
+
+export const verifyWindow: IApplicationWindow = {
+  id: 'verify',
+  html: { kind: 'npm', specifier: '@beaver-im/app-search/verify.html' },
+}
+
+export const searchManifest: IPluginManifest = {
+  ...searchWindow,
   name: 'Beaver Search',
   version: '2.1.2',
   description: '搜索好友/群组 + 添加验证窗口',

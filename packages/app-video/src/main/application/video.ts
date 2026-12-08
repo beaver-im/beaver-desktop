@@ -21,12 +21,13 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { videoManifest } from '../manifest'
 
 const logger = new Logger('video')
 
 class Video extends ApplicationBase implements Application {
   constructor() {
-    super('video')
+    super(videoManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {

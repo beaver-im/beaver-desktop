@@ -21,12 +21,13 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { settingsManifest } from '../manifest'
 
 const logger = new Logger('settings')
 
 class Settings extends ApplicationBase implements Application {
   constructor() {
-    super('settings')
+    super(settingsManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {

@@ -5,11 +5,20 @@
  * https://github.com/beaver-im/beaver-desktop
  */
 
-import type { IPluginManifest } from '@beaver-im/beaver'
+import type { IApplicationWindow, IPluginManifest } from '@beaver-im/beaver'
 
-/** 通话能力包清单 */
-export const callManifest: IPluginManifest = {
+export const callWindow: IApplicationWindow = {
   id: 'call',
+  html: { kind: 'npm', specifier: '@beaver-im/app-call/call.html' },
+}
+
+export const callIncomingWindow: IApplicationWindow = {
+  id: 'call-incoming',
+  html: { kind: 'npm', specifier: '@beaver-im/app-call/call-incoming.html' },
+}
+
+export const callManifest: IPluginManifest = {
+  ...callWindow,
   name: 'Beaver Call',
   version: '2.1.2',
   description: '音视频通话 + 来电弹窗窗口',

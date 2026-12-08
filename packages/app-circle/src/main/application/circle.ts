@@ -21,13 +21,14 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { circleManifest } from '../manifest'
 
 const logger = new Logger('circle')
 
 
 class Circle extends ApplicationBase implements Application {
   constructor() {
-    super('circle')
+    super(circleManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {

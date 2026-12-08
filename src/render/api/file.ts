@@ -17,80 +17,26 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import type { IFileRes, IFileUploadRes } from 'commonModule/type/ajax/file'
-import { baseUrl } from 'commonModule/config'
-import Message from '@beaver-im/beaver-ui/message'
-import { getFileInfo } from 'renderModule/utils/file/index'
-import ajax from 'renderModule/utils/request/ajax'
-import Logger from 'renderModule/utils/logger';
-const logger = new Logger('file')
+import type { IFileUploadRes } from 'commonModule/type/ajax/file'
+import {
+  getUploadTokenApi,
+  uploadFileApi as uploadFilePublicApi,
+  uploadSingleFile as uploadFileCore,
+} from '@beaver-im/beaver/renderer'
 
+export { getUploadTokenApi, uploadFilePublicApi }
 
-/**
- * @description: 文件上传总入口
- */
 export const uploadFileApi = async (file: File, fileKey?: string): Promise<IFileUploadRes> => {
-    logger.info({ text: 'uploadFileApi 开始' })
-  //  if(source === 'local') {
-  return await uploadToLocalApi(file, fileKey)
-  // } else if(source === 'qiniu') {
-  // return await uploadQiniuApi(file, fileKey);
-  // }
-  //  return Promise.reject(new Error('Invalid source'));
-}
-
-/**
- * @description: 通用文件上传函数
- */
-const uploadFileApiWithTarget = async (file: File, fileKey?: string, target: 'local' | 'qiniu' = 'local'): Promise<IFileUploadRes> => {
-    logger.info({ text: 'uploadFileApiWithTarget 开始' })
-  // 根据目标选择URL
-  const uploadPath = target === 'qiniu' ? '/beaver/api/asset/file/v1/upload_qiniu' : '/beaver/api/asset/file/v1/upload_local'
-  let uploadUrl = `${baseUrl}${uploadPath}`
-
-  if (fileKey) {
-    uploadUrl += `?fileKey=${encodeURIComponent(fileKey)}`
-  }
-
-  // 获取文件信息
-  const fileInfo = await getFileInfo(file)
-
-  // 创建FormData - 将fileInfo作为FormData字段
-  const formData = new FormData()
-  formData.append('file', file)
-  formData.append('fileInfo', JSON.stringify(fileInfo))
-
-  const result = await ajax<IFileRes>({
-    method: 'POST',
-    data: formData,
-    url: uploadUrl,
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  })
-  if (result.code !== 0) {
-    Message.error(result.msg)
-    return Promise.reject(new Error(result.msg))
-  }
-
-  const fileUrl = result.result.fileUrl
-  if (!fileUrl) {
-    return Promise.reject(new Error('上传响应缺少 fileUrl'))
-  }
-
+  const res = await uploadFileCore(file, fileKey)
   return {
-    fileUrl,
-    originalName: result.result.originalName,
-    fileInfo,
+    fileUrl: res.fileUrl,
+    originalName: res.originalName,
+    fileInfo: res.fileInfo,
   }
 }
 
-/**
- * @description: 上传文件到本地
- */
-const uploadToLocalApi = (file: File, fileKey?: string) => uploadFileApiWithTarget(file, fileKey, 'local')
+/** @deprecated 使用 uploadFileApi */
+export const uploadToLocalApi = uploadFileApi
 
-/**
- * @description: 上传文件到七牛云
- */
-const uploadQiniuApi = (file: File, fileKey?: string) => uploadFileApiWithTarget(file, fileKey, 'qiniu')
+/** @deprecated 使用 uploadFileApi */
+export const uploadQiniuApi = uploadFileApi

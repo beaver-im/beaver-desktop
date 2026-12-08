@@ -5,10 +5,12 @@
  * https://github.com/beaver-im/beaver-desktop
  */
 
-import { uploadFileApi } from '../../api/file'
+import type { IFileInfo, IFileUploadRes } from '@beaver-im/beaver'
+import { getUploadTokenApi, uploadFileApi } from '../../api/file'
 import Logger from '../logger'
 import {
   getAudioInfo,
+  getFileInfo,
   getFileNameFromUrl,
   getFileType,
   getImageAttribute,
@@ -17,6 +19,60 @@ import {
 } from '../file'
 
 const logger = new Logger('UploadUtils')
+
+const TOKEN_SKEW_MS = 60_000
+
+let cachedToken = ''
+let cachedExpireAt = 0
+let inflight: Promise<string> | null = null
+
+async function ensureUploadToken(): Promise<string> {
+  const now = Date.now()
+  if (cachedToken && now < cachedExpireAt - TOKEN_SKEW_MS)
+    return cachedToken
+  if (inflight)
+    return inflight
+
+  inflight = getUploadTokenApi().then((tokenResponse) => {
+    if (!tokenResponse || tokenResponse.code !== 0 || !tokenResponse.result?.uploadToken)
+      return Promise.reject(tokenResponse?.msg || '获取上传凭证失败')
+
+    const expiresIn = typeof tokenResponse.result.expiresIn === 'number' && tokenResponse.result.expiresIn > 0
+      ? tokenResponse.result.expiresIn
+      : 600
+    cachedToken = tokenResponse.result.uploadToken
+    cachedExpireAt = Date.now() + expiresIn * 1000
+    return cachedToken
+  })
+
+  try {
+    return await inflight
+  }
+  finally {
+    inflight = null
+  }
+}
+
+/** 单文件上传（代领票 + 直传），供业务层复用 */
+export async function uploadSingleFile(file: File, _fileKey?: string): Promise<IFileUploadRes> {
+  logger.info({ text: 'uploadSingleFile 开始' })
+
+  const fileInfo = await getFileInfo(file) as IFileInfo
+  const uploadToken = await ensureUploadToken()
+  const result = await uploadFileApi({ file, fileInfo }, uploadToken)
+
+  if (result.code !== 0)
+    return Promise.reject(result.msg || '上传失败')
+
+  const fileUrl = result.result?.fileUrl
+  if (!fileUrl)
+    return Promise.reject('上传响应缺少 fileUrl')
+
+  return {
+    fileUrl,
+    fileInfo,
+  }
+}
 
 export type UploadFileType = 'image' | 'video' | 'audio' | 'file'
 
@@ -93,10 +149,10 @@ export const uploadFile = async (file: File): Promise<UploadResult> => {
   const detectedType = getFileType(file.type)
   const fileType: UploadFileType = detectedType === 'other' ? 'file' : detectedType as UploadFileType
 
-  const uploadResult = await uploadFileApi(file, file.name)
+  const uploadResult = await uploadSingleFile(file, file.name)
   const fileUrl = uploadResult.fileUrl
   if (!fileUrl)
-    throw new Error('上传响应缺少 fileUrl')
+    return Promise.reject('上传响应缺少 fileUrl')
 
   const style = await getFileStyle(file, fileType)
   let thumbnailUrl: string | undefined
@@ -106,7 +162,7 @@ export const uploadFile = async (file: File): Promise<UploadResult> => {
       const thumbnailBase64 = await getVideoThumbnail(file, 0)
       const baseName = getFileNameFromUrl(fileUrl).replace(/\.[^.]+$/, '') || `video_${Date.now()}`
       const thumbnailFile = base64ToFile(thumbnailBase64, `${baseName}_thumb.jpg`)
-      const thumbnailUploadResult = await uploadFileApi(thumbnailFile, `${baseName}_thumb.jpg`)
+      const thumbnailUploadResult = await uploadSingleFile(thumbnailFile, `${baseName}_thumb.jpg`)
       thumbnailUrl = thumbnailUploadResult.fileUrl
     }
     catch (error) {

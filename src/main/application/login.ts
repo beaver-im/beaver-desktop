@@ -18,6 +18,7 @@
  */
 
 import type { Application } from 'commonModule/type/app/application'
+import { hostLoginWindow } from 'commonModule/type/app/hostWindows'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { __dirname } from 'mainModule/config'
@@ -28,7 +29,7 @@ const logger = new Logger('LoginApplication')
 
 class Login extends ApplicationBase implements Application {
   constructor() {
-    super('login')
+    super(hostLoginWindow)
   }
 
   public createBrowserWindow(): BrowserWindow {

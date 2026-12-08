@@ -7,10 +7,10 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 在线文档能力包清单 */
 export const docManifest: IPluginManifest = {
   id: 'doc',
+  html: { kind: 'npm', specifier: '@beaver-im/app-doc/doc.html' },
   name: 'Beaver Doc',
-  version: '0.1.0',
-  description: '在线文档窗口（TipTap + Yjs 实时协同）',
+  version: '2.1.2',
+  description: '在线文档协同窗口',
 }
