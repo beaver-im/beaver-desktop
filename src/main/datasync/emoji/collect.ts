@@ -61,7 +61,7 @@ class CollectSync {
 
     const needUpdateIds = ids.filter((id) => {
       const existingRecord = existingRecordsMap.get(id)
-      const serverVersion = collectVersions.find(item => (item.collemojiCollectIdectId) === id)?.version || 0
+      const serverVersion = collectVersions.find(item => item.emojiCollectId === id)?.version || 0
       return !existingRecord || existingRecord.version < serverVersion
     })
 

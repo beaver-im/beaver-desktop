@@ -28,7 +28,7 @@
 
 <script lang="ts">
 import type { PropType } from 'vue'
-import { defineComponent } from 'vue'
+import { computed, defineComponent } from 'vue'
 import { toolList } from '../data'
 import { isGroupChatType } from 'commonModule/utils/conversation/chatType'
 import { MessageType } from 'commonModule/type/ajax/chat'
@@ -61,7 +61,9 @@ export default defineComponent({
     const messageViewStore = useMessageViewStore()
     const conversationStore = useConversationStore()
 
-    const visibleToolList = () => props.tools
+    // 必须是 computed：模板 v-for 依赖响应式解包，普通函数不会被解包，
+    // renderList 遍历函数会渲染为空，导致整个工具栏按钮（表情/截图等）消失。
+    const visibleToolList = computed(() => props.tools)
 
     const handleToolClick = async (toolType: string) => {
       switch (toolType) {
