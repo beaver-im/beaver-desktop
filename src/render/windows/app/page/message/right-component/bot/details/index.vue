@@ -22,11 +22,13 @@
 </template>
 
 <script lang="ts">
-import BotDetails from '../../components/details/botDetails/index.vue'
 import { defineComponent } from 'vue'
+import BotDetails from '../../components/details/botDetails/index.vue'
 
 export default defineComponent({
-  name: 'BotDetails',
+  // 不能与本地注册的 BotDetails 同名：Vue 的 resolveAsset 会优先返回组件自身，
+  // 导致 <BotDetails> 无限递归挂载自身并触发栈溢出。
+  name: 'BotDetailsPanel',
   components: { BotDetails },
   props: { visible: { type: Boolean, default: false } },
   emits: ['close'],
