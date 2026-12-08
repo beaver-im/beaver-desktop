@@ -7,9 +7,9 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 朋友圈能力包清单 */
 export const momentManifest: IPluginManifest = {
   id: 'moment',
+  html: { kind: 'npm', specifier: '@beaver-im/app-moment/moment.html' },
   name: 'Beaver Moment',
   version: '2.1.2',
   description: '朋友圈窗口',

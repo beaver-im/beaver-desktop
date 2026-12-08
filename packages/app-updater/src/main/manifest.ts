@@ -7,10 +7,10 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 升级更新能力包清单 */
 export const updaterManifest: IPluginManifest = {
   id: 'updater',
+  html: { kind: 'npm', specifier: '@beaver-im/app-updater/updater.html' },
   name: 'Beaver Updater',
   version: '2.1.2',
-  description: '版本升级更新窗口',
+  description: '升级更新窗口',
 }

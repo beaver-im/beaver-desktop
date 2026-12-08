@@ -21,6 +21,7 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { callIncomingWindow } from '../manifest'
 
 const logger = new Logger('call-incoming')
 
@@ -33,7 +34,7 @@ class CallIncomingApplication extends ApplicationBase implements Application {
   private incomingWindows: Map<string, BrowserWindow> = new Map()
 
   constructor() {
-    super('call-incoming')
+    super(callIncomingWindow)
   }
 
   public createBrowserWindow(): BrowserWindow {

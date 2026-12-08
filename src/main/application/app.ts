@@ -18,6 +18,7 @@
  */
 
 import type { Application } from 'commonModule/type/app/application'
+import { hostAppWindow } from 'commonModule/type/app/hostWindows'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { __dirname } from 'mainModule/config'
@@ -31,7 +32,7 @@ class App extends ApplicationBase implements Application {
   declare mainWin: BrowserWindow
 
   constructor() {
-    super('app')
+    super(hostAppWindow)
   }
 
   public createBrowserWindow(): BrowserWindow {

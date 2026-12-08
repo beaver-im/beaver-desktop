@@ -21,12 +21,13 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { audioManifest } from '../manifest'
 
 const logger = new Logger('audio')
 
 class Audio extends ApplicationBase implements Application {
   constructor() {
-    super('audio')
+    super(audioManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {

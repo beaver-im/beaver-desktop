@@ -7,9 +7,9 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 视频播放器能力包清单 */
 export const videoManifest: IPluginManifest = {
   id: 'video',
+  html: { kind: 'npm', specifier: '@beaver-im/app-video/video.html' },
   name: 'Beaver Video',
   version: '2.1.2',
   description: '视频播放器窗口',

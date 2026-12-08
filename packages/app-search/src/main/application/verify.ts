@@ -21,12 +21,13 @@ import type { Application } from '@beaver-im/beaver'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { verifyWindow } from '../manifest'
 
 const logger = new Logger('verify')
 
 class Verify extends ApplicationBase implements Application {
   constructor() {
-    super('verify')
+    super(verifyWindow)
   }
 
   public createBrowserWindow(): BrowserWindow {

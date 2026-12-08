@@ -7,10 +7,10 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 工作台能力包清单 */
 export const workbenchManifest: IPluginManifest = {
   id: 'workbench',
+  html: { kind: 'npm', specifier: '@beaver-im/app-workbench/workbench.html' },
   name: 'Beaver Workbench',
   version: '2.1.2',
-  description: '工作台窗口 / 内嵌 WebContentsView / ipc',
+  description: '工作台窗口',
 }

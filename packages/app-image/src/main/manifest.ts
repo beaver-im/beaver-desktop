@@ -7,9 +7,9 @@
 
 import type { IPluginManifest } from '@beaver-im/beaver'
 
-/** 图片查看器能力包清单 */
 export const imageManifest: IPluginManifest = {
   id: 'image',
+  html: { kind: 'npm', specifier: '@beaver-im/app-image/image.html' },
   name: 'Beaver Image',
   version: '2.1.2',
   description: '图片查看器窗口',

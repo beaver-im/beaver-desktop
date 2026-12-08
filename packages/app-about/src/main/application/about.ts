@@ -18,17 +18,16 @@
  */
 
 import type { Application } from '@beaver-im/beaver'
-import { createRequire } from 'node:module'
 import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
+import { aboutManifest } from '../manifest'
 
 const logger = new Logger('about')
-const require = createRequire(import.meta.url)
 
 class About extends ApplicationBase implements Application {
   constructor() {
-    super('about')
+    super(aboutManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {
@@ -51,20 +50,10 @@ class About extends ApplicationBase implements Application {
       },
     })
     this.win.setFullScreenable(false)
-    this.loadAboutRender()
+    this.loadRender()
     this.init()
     this.initEvents()
     return this.win
-  }
-
-  private loadAboutRender() {
-    if (process.env.VITE_DEV_SERVER_URL) {
-      this.loadRender()
-      return
-    }
-    const html = require.resolve('@beaver-im/app-about/about.html')
-    logger.info({ text: '加载包内 about.html', data: { html } })
-    this.win.loadFile(html)
   }
 }
 

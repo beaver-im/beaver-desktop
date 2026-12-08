@@ -8,9 +8,28 @@
 import type { Application } from '../app/application'
 import type { IStore } from '../mainStore'
 
-/** 插件清单（宿主按名单加载） */
-export interface IPluginManifest {
+/** 能力包窗口 HTML：与 package.json exports 中的说明符一致，由 Node resolve 定位 dist */
+export interface IPluginWindowHtml {
+  kind: 'npm'
+  specifier: string
+}
+
+/** 宿主壳窗口 HTML：文件名相对于宿主 dist/（仅 app / login） */
+export interface IHostWindowHtml {
+  kind: 'host'
+  file: string
+}
+
+export type IApplicationWindowHtml = IPluginWindowHtml | IHostWindowHtml
+
+/** 主进程 BrowserWindow 与渲染入口的绑定（id 用于窗口注册名与 __appName） */
+export interface IApplicationWindow {
   id: string
+  html: IApplicationWindowHtml
+}
+
+/** 插件清单（宿主按名单加载）；主窗 application 与 manifest 共用同一窗口契约 */
+export interface IPluginManifest extends IApplicationWindow {
   name: string
   version: string
   description?: string

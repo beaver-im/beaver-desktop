@@ -22,12 +22,13 @@ import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import { ApplicationBase, Logger, getDirname } from '@beaver-im/beaver/main'
 import workbenchWebContentsView from '../web-contents-view/workbench/workbench'
+import { workbenchManifest } from '../manifest'
 
 const logger = new Logger('workbench')
 
 class Workbench extends ApplicationBase implements Application {
   constructor() {
-    super('workbench')
+    super(workbenchManifest)
   }
 
   public createBrowserWindow(): BrowserWindow {
