@@ -21,7 +21,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { FsCommand } from 'commonModule/type/ipc/command'
 import type { FsSystemPathName } from 'commonModule/type/preload/fs'
-import { getRootPath } from 'mainModule/config'
 import { app, BrowserWindow, dialog } from 'electron'
 import Logger from 'mainModule/utils/logger'
 
@@ -89,9 +88,7 @@ class FsHandler {
   private getPath(name: unknown) {
     if (typeof name !== 'string' || !name.trim())
       throw new Error('系统路径名无效')
-    if (name === 'root')
-      return getRootPath()
-    return app.getPath(name as Exclude<FsSystemPathName, 'root'>)
+    return app.getPath(name as FsSystemPathName)
   }
 
   private join(parts: unknown) {

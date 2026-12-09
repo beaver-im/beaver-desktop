@@ -20,7 +20,7 @@
 import type { IStore, IStoreDataMap, IStoreKey, IStoreOptions, IStoreValue } from 'commonModule/type/mainStore'
 import path from 'node:path'
 import ElectronStore from 'electron-store'
-import { getRootPath } from 'mainModule/config'
+import { getUserDataPath } from 'mainModule/config'
 
 
 /**
@@ -34,7 +34,7 @@ class Store implements IStore {
   private constructor() {
     this.fileStore = new ElectronStore({
       defaults: {},
-      cwd: path.resolve(getRootPath()),
+      cwd: path.resolve(getUserDataPath()),
       name: 'config',
       clearInvalidConfig: true, // 清除无效配置
 

@@ -12,13 +12,13 @@ import { defineConfig } from 'vite'
 import electron from 'vite-plugin-electron'
 import electronRenderer from 'vite-plugin-electron-renderer'
 import svgLoader from 'vite-svg-loader'
-import { discoverPlugins, pluginDiscovery, type ViteAlias } from './build/plugin/discovery.ts'
+import { discoverPlugins, pluginDiscovery } from './build/plugin/discovery.ts'
 import { createAliases, externalOf, htmlInputs, packageHtmlDev, projectRoot } from './vite.apps.ts'
 
 const pages = htmlInputs()
 
 /** preload 多入口共用 outDir：仅第一个 emptyOutDir */
-function preload(name: string, entry: string, conditions: string[], alias: ViteAlias[], discoveryPlugins: ReturnType<typeof pluginDiscovery>, emptyOutDir = false) {
+function preload(name: string, entry: string, conditions: string[], alias: ReturnType<typeof createAliases>, discoveryPlugins: ReturnType<typeof pluginDiscovery>, emptyOutDir = false) {
   return {
     onstart({ reload }: { reload: () => void }) {
       reload()
@@ -49,7 +49,7 @@ export default defineConfig(({ command }) => {
   const conditions = command === 'serve' ? ['development'] : []
   const discovery = discoverPlugins(command)
   const discoveryPlugins = pluginDiscovery(discovery)
-  const alias = [...createAliases(), ...discovery.aliases]
+  const alias = createAliases()
 
   return {
   plugins: [
@@ -92,7 +92,8 @@ export default defineConfig(({ command }) => {
     host: '127.0.0.1',
     strictPort: false,
     fs: {
-      allow: [path.resolve(projectRoot, '..'), ...discovery.roots],
+      // 宿主 login.html、src 等在 projectRoot；插件包在 discovery.roots（node_modules 解析路径）
+      allow: [projectRoot, ...discovery.roots],
     },
   },
   build: {

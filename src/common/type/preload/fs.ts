@@ -17,7 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-/** Electron app.getPath 常用名，另含应用安装/开发根目录 root（对应 getRootPath） */
+/** Electron app.getPath 名 */
 export type FsSystemPathName =
   | 'home'
   | 'appData'
@@ -35,7 +35,6 @@ export type FsSystemPathName =
   | 'recent'
   | 'logs'
   | 'crashDumps'
-  | 'root'
 
 export interface IFsMkdirResult {
   success: boolean

@@ -1,6 +1,10 @@
 {
   "name": "@beaver-im/app-call",
-  "version": "2.1.2",
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "private": true,
   "type": "module",
   "description": "beaver 通话 app：call + call-incoming 双窗口 + LiveKit 通话核心。平台能力走 @beaver-im/beaver，UI 走 @beaver-im/beaver-ui",

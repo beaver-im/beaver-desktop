@@ -1,6 +1,10 @@
 {
   "name": "@beaver-im/app-doc",
-  "version": "0.1.0",
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "private": true,
   "type": "module",
   "description": "beaver 在线文档 app：main + doc.html。TipTap + Yjs 实时协同，平台能力走 @beaver-im/beaver",
