@@ -27,25 +27,23 @@ import { machineIdSync } from 'node-machine-id'
 
 export const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-export const getCachePath = () => {
-  return path.resolve(getRootPath(), 'BEAVER_CACHE')
+export function getUserDataPath(): string {
+  return app.getPath('userData')
 }
 
-export const getRootPath = () => {
+export const getCachePath = () => path.join(getUserDataPath(), 'BEAVER_CACHE')
+
+/** 安装目录（生产：exe 旁；开发：工程根，便于读仓库内 config.ini） */
+export function getInstallPath(): string {
   if (process.env.NODE_ENV === 'development') {
-    return path.resolve(__dirname, '../')
+    return path.resolve(__dirname, '../../')
   }
-  // 获取 exe 文件的目录，然后取其父目录（因为 exe 在 electron 子目录下）
-  const exePath = app.getPath('exe')
-  return path.dirname(path.dirname(exePath))
+  return path.dirname(app.getPath('exe'))
 }
 
 export function initCustom() {
-  // 使用 node-machine-id 获取真正的机器唯一标识
-  // 这会返回一个 SHA-256 哈希值，确保每台机器的唯一性
   const deviceId = machineIdSync()
-  
-  // 检测当前运行的操作系统平台
+
   let platform: 'windows' | 'mac' | 'linux' | 'ios' | 'android'
   if (process.platform === 'win32') {
     platform = 'windows'
@@ -57,35 +55,24 @@ export function initCustom() {
     platform = 'linux'
   }
   else {
-    // 其他平台（如 android/ios 在 Electron 中不会出现）
     platform = 'linux'
   }
-  
+
   process.custom = {
     ENV: 'prod',
     TOOLS: false,
     DEVICE_ID: deviceId,
-    VERSION: getVersion(),
+    VERSION: app.getVersion(),
     PLATFORM: platform,
     LOGIN_MODE: 'open',
   }
 }
 
-const getVersion = () => {
-  // 判断跟目录是否存在god.txt
-  if (fs.existsSync(path.resolve(getExePath(), 'version'))) {
-    // 读取文件内容
-    return fs.readFileSync(path.resolve(getExePath(), 'version'), 'utf-8').trim()
-  }
-  return '1.0.0.0'
-}
-
 export function loadConfigs() {
-  const configPaths = [
-    path.resolve(__dirname, '../config.ini'),
-    path.resolve(__dirname, '../../../config.ini'),
-  ]
-  configPaths.forEach(loadConfigFile)
+  const configIni = process.env.NODE_ENV === 'development'
+    ? path.join(getInstallPath(), 'config.ini')
+    : path.join(getUserDataPath(), 'config.ini')
+  loadConfigFile(configIni)
 }
 
 function loadConfigFile(configPath: string) {
@@ -98,14 +85,12 @@ function loadConfigFile(configPath: string) {
       if (config.tools) {
         process.custom.TOOLS = config.tools
       }
-      // 可选：覆盖默认域名，自托管时改这一行即可，无需改源码重编
       if (config.baseUrl) {
         const baseUrl = String(config.baseUrl).trim()
         if (baseUrl) {
           process.custom.BASE_URL = baseUrl
         }
       }
-      // 登录方式：仅 beaver 启用主服务自有账号登录，其余值一律回退 open
       if (config.loginMode) {
         process.custom.LOGIN_MODE = String(config.loginMode).trim() === 'beaver' ? 'beaver' : 'open'
       }
@@ -113,12 +98,4 @@ function loadConfigFile(configPath: string) {
     catch {
     }
   }
-}
-
-export const getExePath = () => {
-  if (process.env.NODE_ENV === 'development') {
-    return path.resolve(__dirname, '../')
-  }
-  // 获取 exe 文件的目录（因为 version 文件在安装根目录）
-  return path.dirname(app.getPath('exe'))
 }

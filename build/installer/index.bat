@@ -36,6 +36,6 @@ powershell -Command "((Get-Content -Path '%WORKSPACE%\package.json' -Raw) | Conv
 
 echo %VERSION% > %WORKSPACE%\release\win-unpacked\version
 
-%NSISPATH% /DVERSION=%VERSION% /DRESOURCEDIR=%WORKSPACE%\release\win-unpacked /DOUTPUTDIR=%WORKSPACE%\output\beaver_%VERSION%.exe %NSISCRIPT%
+%NSISPATH% /INPUTCHARSET UTF8 /DVERSION=%VERSION% /DRESOURCEDIR=%WORKSPACE%\release\win-unpacked /DOUTPUTDIR=%WORKSPACE%\output\beaver_%VERSION%.exe %NSISCRIPT%
 
 endlocal

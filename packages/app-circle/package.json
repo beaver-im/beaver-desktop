@@ -1,6 +1,10 @@
 {
   "name": "@beaver-im/app-circle",
-  "version": "2.1.2",
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "private": true,
   "type": "module",
   "description": "beaver 圈子 app：圈子窗口 application + UI。数据在宿主，类型走 @beaver-im/beaver",

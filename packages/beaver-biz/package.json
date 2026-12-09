@@ -1,21 +1,35 @@
 {
   "name": "@beaver-im/beaver-biz",
-  "version": "2.1.2",
-  "private": true,
+  "version": "3.0.1",
   "type": "module",
   "description": "Beaver 业务组件库（UI + 业务数据）",
-  "main": "./src/index.ts",
-  "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*"
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "development": "./src/*",
+      "default": "./src/*"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build"
   },
   "dependencies": {
     "@beaver-im/beaver": "workspace:*",
-    "@beaver-im/beaver-ui": "file:../beaver-ui"
+    "@beaver-im/beaver-ui": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

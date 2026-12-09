@@ -1,7 +1,10 @@
 {
   "name": "@beaver-im/beaver",
-  "version": "2.1.2",
-  "private": true,
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "type": "module",
   "description": "Beaver 官方包：common + main + renderer（插件可见门面）。宿主内部类型仍在 src/common",
   "main": "./dist/common.js",

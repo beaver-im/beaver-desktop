@@ -1,6 +1,10 @@
 {
   "name": "@beaver-im/app-settings",
-  "version": "2.1.2",
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "private": true,
   "type": "module",
   "description": "beaver 设置 app：main + settings.html。平台能力走 @beaver-im/beaver",

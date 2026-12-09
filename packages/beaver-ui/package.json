@@ -1,14 +1,28 @@
 {
   "name": "@beaver-im/beaver-ui",
-  "version": "2.1.2",
-  "private": true,
+  "version": "3.0.1",
   "type": "module",
   "description": "Beaver 纯 UI 组件库（无业务数据）",
-  "main": "./src/index.ts",
-  "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*"
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./*": {
+      "development": "./src/*",
+      "default": "./src/*"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build"

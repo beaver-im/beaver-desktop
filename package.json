@@ -9,16 +9,14 @@
   "license": "MIT",
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "turbo run dev:desktop --filter=beaver",
+    "dev": "pnpm run dev:desktop",
     "dev:desktop": "vite",
     "dev:desktop:win": "chcp 65001 && vite",
-    "build:ai": "npm --prefix ../beaver-desktop-package/beaver-desktop-ai run build",
-    "build:online": "npm --prefix ../beaver-desktop-package/beaver-desktop-online run build",
     "build:packages": "turbo run build --filter=@beaver-im/beaver --filter=@beaver-im/app-*",
     "build:renderer": "vue-tsc --noEmit && vite build --mode renderer",
     "build:main": "vite build --mode main",
-    "package:mac": "pnpm run build:ai && pnpm run build:online && pnpm run build:packages && pnpm run build:renderer && pnpm run build:main && electron-builder build --mac --publish never",
-    "package:win": "pnpm run build:ai && pnpm run build:online && pnpm run build:packages && pnpm run build:renderer && pnpm run build:main && electron-builder build --win --publish never",
+    "package:mac": "pnpm run build:packages && pnpm run build:renderer && pnpm run build:main && electron-builder build --mac --publish never",
+    "package:win": "pnpm run build:packages && pnpm run build:renderer && pnpm run build:main && electron-builder build --win --publish never",
     "package-install": "build\\installer\\index.bat",
     "lint": "eslint . --fix",
     "prepare": "husky"
@@ -85,7 +83,7 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
+          "target": "dir",
           "arch": [
             "x64"
           ]
@@ -99,19 +97,6 @@
         ]
       }
     },
-    "nsis": {
-      "oneClick": true,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "beaver",
-      "differentialPackage": true,
-      "unicode": true,
-      "warningsAsErrors": false,
-      "perMachine": false,
-      "deleteAppDataOnUninstall": false
-    },
     "publish": {
       "provider": "generic",
       "url": "https://server.wsrh8888.com/beaver/api/platform/update_public/v1/feed/87c9dc499cc34f32896a4537e66cf65e/1/1"
@@ -119,14 +104,14 @@
   },
   "dependencies": {
     "@beaver-im/app-about": "workspace:*",
-    "@beaver-im/app-ai": "link:../beaver-desktop-package/beaver-desktop-ai",
+    "@beaver-im/app-ai": "3.0.1",
     "@beaver-im/app-audio": "workspace:*",
     "@beaver-im/app-call": "workspace:*",
     "@beaver-im/app-circle": "workspace:*",
     "@beaver-im/app-doc": "workspace:*",
     "@beaver-im/app-image": "workspace:*",
     "@beaver-im/app-moment": "workspace:*",
-    "@beaver-im/app-online": "link:../beaver-desktop-package/beaver-desktop-online",
+    "@beaver-im/app-online": "3.0.2",
     "@beaver-im/app-search": "workspace:*",
     "@beaver-im/app-settings": "workspace:*",
     "@beaver-im/app-updater": "workspace:*",

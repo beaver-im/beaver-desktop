@@ -1,6 +1,10 @@
 {
   "name": "@beaver-im/app-search",
-  "version": "2.1.2",
+  "version": "3.0.1",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "private": true,
   "type": "module",
   "description": "beaver 搜索/验证 app：search + verify 双窗口 + 跨窗口 SEARCH_TO_VERIFY 契约。平台能力走 @beaver-im/beaver，UI 走 @beaver-im/beaver-ui",
