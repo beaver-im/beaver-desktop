@@ -6,10 +6,7 @@
  */
 
 /**
- * 构建期插件发现。
- *
- * 清单是唯一事实来源：enabled=false 时生成的代码里不出现该包。
- * 已启用的包必须在 node_modules 中可解析，否则立即失败。
+ * 构建期插件发现：清单 enabled 项必须在 node_modules，主进程 activate 只加载各包 dist/main.js。
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -61,9 +58,24 @@ function assertSubpath(entry: IPluginCatalogEntry, exportsMap: Record<string, un
   }
 }
 
-function buildMainsCode(entries: readonly IPluginCatalogEntry[]): string {
-  const loaders = entries
-    .map(entry => `  ${JSON.stringify(entry.id)}: () => import(${JSON.stringify(`${entry.package}/main`)}),`)
+interface IResolvedPluginEntry {
+  entry: IPluginCatalogEntry
+  root: string
+}
+
+function resolveMainImport(entry: IPluginCatalogEntry, packageRoot: string): string {
+  const distMain = path.resolve(packageRoot, 'dist/main.js')
+  if (!fs.existsSync(distMain)) {
+    throw new Error(
+      `[plugin-discovery] 插件 ${entry.id}（${entry.package}）缺少 ${distMain}`,
+    )
+  }
+  return `${entry.package}/main`
+}
+
+function buildMainsCode(resolved: readonly IResolvedPluginEntry[]): string {
+  const loaders = resolved
+    .map(({ entry, root }) => `  ${JSON.stringify(entry.id)}: () => import(${JSON.stringify(resolveMainImport(entry, root))}),`)
     .join('\n')
   return `export const pluginLoaders = {\n${loaders}\n}\n`
 }
@@ -90,8 +102,8 @@ function buildRenderersCode(entries: readonly IPluginCatalogEntry[]): string {
   return `${imports}\n\nexport const pluginRenderers = {\n${modules}\n}\n`
 }
 
-export function discoverPlugins(_command: 'serve' | 'build'): IPluginDiscovery {
-  const entries: IPluginCatalogEntry[] = []
+export function discoverPlugins(): IPluginDiscovery {
+  const resolved: IResolvedPluginEntry[] = []
   const roots: string[] = []
 
   for (const entry of PLUGIN_CATALOG) {
@@ -109,14 +121,17 @@ export function discoverPlugins(_command: 'serve' | 'build'): IPluginDiscovery {
     if (entry.renderer)
       assertSubpath(entry, exportsMap, './renderer')
 
+    resolveMainImport(entry, root)
     roots.push(root)
-    entries.push(entry)
+    resolved.push({ entry, root })
   }
+
+  const entries = resolved.map(item => item.entry)
 
   return {
     entries,
     roots,
-    mainsCode: buildMainsCode(entries),
+    mainsCode: buildMainsCode(resolved),
     preloadsCode: buildPreloadsCode(entries),
     renderersCode: buildRenderersCode(entries),
   }

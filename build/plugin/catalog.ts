@@ -15,7 +15,7 @@
  * - renderer: 是否向主窗口注入 UI 能力。只有显式声明的包才生成到
  *   virtual:beaver-plugin-renderer，避免把全部插件渲染代码打进主窗口。
  *
- * 包必须出现在 dependencies 且已安装；缺失则构建失败。
+ * 包必须出现在 dependencies 且已安装；主进程只加载各包 dist/main.js。
  */
 export interface IPluginCatalogEntry {
   id: string

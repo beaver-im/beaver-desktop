@@ -138,7 +138,7 @@ const rank = (role?: string) => ROLE_RANK[role || ''] || 0
 
 // ==================== IndexedDB 离线持久化 ====================
 
-const DB_NAME = 'beaver-doc-offline'
+const DB_NAME = 'beaver-online-offline'
 const DB_STORE = 'ydoc-state'
 const DB_VERSION = 1
 

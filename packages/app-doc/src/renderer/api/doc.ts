@@ -8,12 +8,12 @@
 import type * as T from '@packageCommon/type/ajax/doc'
 import { ajax, getBaseUrl } from '@beaver-im/beaver/renderer'
 
-const base = () => `${getBaseUrl()}/beaver-doc/api/doc`
+const base = () => `${getBaseUrl()}/beaver-online/api/doc`
 
 /**
  * 统一 POST：入参只有领域字段，身份由网关验票后写入 Beaver-User-Id 头，客户端不自行拼身份头。
  * path 按 `/{group}/{action}` 传，这里补上 go-zero 的 `/v1/` 段：
- * `/space/create` → `/beaver-doc/api/doc/space/v1/create`。
+ * `/space/create` → `/beaver-online/api/doc/space/v1/create`。
  */
 function post<Req, Res>(path: string, data: Req) {
   const [group, action] = path.replace(/^\//, '').split('/')

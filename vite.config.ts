@@ -13,7 +13,7 @@ import electron from 'vite-plugin-electron'
 import electronRenderer from 'vite-plugin-electron-renderer'
 import svgLoader from 'vite-svg-loader'
 import { discoverPlugins, pluginDiscovery } from './build/plugin/discovery.ts'
-import { createAliases, externalOf, htmlInputs, packageHtmlDev, projectRoot } from './vite.apps.ts'
+import { createAliases, electronExternalOf, htmlInputs, mainProcessExternalOf, packageHtmlDev, projectRoot } from './vite.apps.ts'
 
 const pages = htmlInputs()
 
@@ -31,7 +31,7 @@ function preload(name: string, entry: string, conditions: string[], alias: Retur
         emptyOutDir,
         rollupOptions: {
           input: { [name]: entry },
-          external: externalOf,
+          external: electronExternalOf,
           output: {
             format: 'cjs' as const,
             inlineDynamicImports: true,
@@ -46,8 +46,10 @@ function preload(name: string, entry: string, conditions: string[], alias: Retur
 }
 
 export default defineConfig(({ command }) => {
-  const conditions = command === 'serve' ? ['development'] : []
-  const discovery = discoverPlugins(command)
+  const rendererConditions = command === 'serve' ? ['development'] : []
+  /** 主进程 / preload：只用 package exports 的 default（dist），插件包 runtime 从 node_modules 外置加载 */
+  const mainConditions: string[] = []
+  const discovery = discoverPlugins()
   const discoveryPlugins = pluginDiscovery(discovery)
   const alias = createAliases()
 
@@ -66,7 +68,7 @@ export default defineConfig(({ command }) => {
             outDir: 'dist-electron',
             emptyOutDir: false,
             rollupOptions: {
-              external: externalOf,
+              external: mainProcessExternalOf,
               // 主进程打成单文件，避免 Rolldown 把 drizzle 拆成循环 chunk
               //（indexes ↔ drizzle-orm）导致 Class extends value undefined
               output: {
@@ -74,18 +76,22 @@ export default defineConfig(({ command }) => {
               },
             },
           },
-          resolve: { alias, conditions },
+          resolve: {
+            alias,
+            conditions: mainConditions,
+            dedupe: ['@beaver-im/beaver', '@beaver-im/beaver-ui', '@beaver-im/beaver-biz'],
+          },
         },
       },
-      preload('index', path.resolve(projectRoot, 'src/preload/electron/index.ts'), conditions, alias, discoveryPlugins, true),
-      preload('bridge', path.resolve(projectRoot, 'src/preload/bridge/index.ts'), conditions, alias, discoveryPlugins),
+      preload('index', path.resolve(projectRoot, 'src/preload/electron/index.ts'), mainConditions, alias, discoveryPlugins, true),
+      preload('bridge', path.resolve(projectRoot, 'src/preload/bridge/index.ts'), mainConditions, alias, discoveryPlugins),
     ]),
     electronRenderer(),
   ],
   resolve: {
     alias,
-    conditions,
-    dedupe: ['vue', 'vue-router', 'pinia', 'marked'],
+    conditions: rendererConditions,
+    dedupe: ['vue', 'vue-router', 'pinia', 'marked', '@beaver-im/beaver', '@beaver-im/beaver-ui', '@beaver-im/beaver-biz'],
   },
   server: {
     port: 3000,
@@ -105,7 +111,7 @@ export default defineConfig(({ command }) => {
         format: 'es',
         globals: { electron: 'electron' },
       },
-      external: externalOf,
+      external: electronExternalOf,
     },
   },
   css: {

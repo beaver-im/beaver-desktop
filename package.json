@@ -180,6 +180,13 @@
     "vue-router": "^5.3.1",
     "vue-tsc": "^3.3.11"
   },
+  "pnpm": {
+    "overrides": {
+      "@beaver-im/beaver": "workspace:*",
+      "@beaver-im/beaver-ui": "workspace:*",
+      "@beaver-im/beaver-biz": "workspace:*"
+    }
+  },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,vue}": [
       "eslint --fix"
