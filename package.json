@@ -111,7 +111,7 @@
     "@beaver-im/app-doc": "workspace:*",
     "@beaver-im/app-image": "workspace:*",
     "@beaver-im/app-moment": "workspace:*",
-    "@beaver-im/app-online": "3.0.2",
+    "@beaver-im/app-online": "3.0.6",
     "@beaver-im/app-search": "workspace:*",
     "@beaver-im/app-settings": "workspace:*",
     "@beaver-im/app-updater": "workspace:*",
