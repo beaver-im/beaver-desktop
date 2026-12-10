@@ -20,12 +20,30 @@
 import type { TrayMenuItem } from 'commonModule/type/preload/app'
 import type { BrowserWindow } from 'electron'
 import path from 'node:path'
-import { app, Menu, nativeImage, Tray } from 'electron'
+import { app, Menu, nativeImage, screen, Tray } from 'electron'
 import { __dirname } from 'mainModule/config'
 import { PopupWindow } from './popup'
 import Logger from 'mainModule/utils/logger'
 
 const logger = new Logger('TrayHandler')
+
+/** 菜单栏托盘用小图；popup / Dock 仍用原图 */
+function createTrayNativeIcon(source: Electron.NativeImage): Electron.NativeImage {
+  if (source.isEmpty())
+    return nativeImage.createEmpty()
+
+  if (process.platform === 'darwin') {
+    const scale = screen.getPrimaryDisplay().scaleFactor
+    const logicalSize = 8
+    const px = Math.round(logicalSize * scale)
+    return source.resize({ width: px, height: px, quality: 'best' })
+  }
+
+  if (process.platform === 'win32')
+    return source.resize({ width: 16, height: 16, quality: 'best' })
+
+  return source.resize({ width: 24, height: 24, quality: 'best' })
+}
 
 class TrayHandler {
   private win: BrowserWindow | null = null
@@ -34,6 +52,8 @@ class TrayHandler {
   private recentMessages: TrayMenuItem[] = []
   private unreadCount: number = 0
   private normalIcon: Electron.NativeImage | null = null
+  /** 原尺寸 logo，供托盘消息弹层展示 */
+  private popupLogo: Electron.NativeImage | null = null
   private flashTimer: NodeJS.Timeout | null = null
   private isFlashing: boolean = false
   private flashState: boolean = false
@@ -46,7 +66,9 @@ class TrayHandler {
 
     logger.info({ text: '开始初始化系统托盘' })
     const iconPath = path.join(__dirname, '../resource/logo.png')
-    this.normalIcon = nativeImage.createFromPath(iconPath) || nativeImage.createEmpty()
+    const source = nativeImage.createFromPath(iconPath)
+    this.popupLogo = source.isEmpty() ? null : source
+    this.normalIcon = createTrayNativeIcon(source)
     this.tray = new Tray(this.normalIcon)
     this.win = win
     this.popupWindow = new PopupWindow()
@@ -123,7 +145,7 @@ class TrayHandler {
       this.popupWindow.updateContent({
         messages: this.recentMessages,
         unreadCount: hasMessages ? 1 : 0,
-        logoBase64: this.normalIcon?.toDataURL() || '',
+        logoBase64: this.popupLogo?.toDataURL() || this.normalIcon?.toDataURL() || '',
         tray: this.tray!,
         mainWindow: this.win!,
         onMessageClick: (_index) => {
@@ -261,7 +283,7 @@ class TrayHandler {
     this.popupWindow.show({
       messages: this.recentMessages,
       unreadCount: this.unreadCount,
-      logoBase64: this.normalIcon?.toDataURL() || '',
+      logoBase64: this.popupLogo?.toDataURL() || this.normalIcon?.toDataURL() || '',
       tray: this.tray!,
       mainWindow: this.win!,
       onMessageClick: (_index) => {
@@ -296,6 +318,7 @@ class TrayHandler {
     this.win = null
     this.recentMessages = []
     this.normalIcon = null
+    this.popupLogo = null
     this.unreadCount = 0
   }
 }

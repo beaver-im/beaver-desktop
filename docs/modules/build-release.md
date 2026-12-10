@@ -19,7 +19,7 @@ pnpm 版本以 packageManager 为准，不从旧 README 的示例猜测。每个
 - build:renderer 实际是 vue-tsc --noEmit 然后 Vite renderer；build:main 单独构建主进程。
 - package:win/package:mac 顺序构建外置包、能力包、renderer、main，再 electron-builder，带 --publish never。
 - 即使命令不自动发布，签名、打包、安装和任何上传仍应有任务依据，不能在普通文档任务顺手运行。
-- package-install 指向 build/installer/index.bat；执行前确认文件和使用场景，不把脚本名存在当作目标文件保证存在。
+- package-install:win 指向 build/installer/index.bat；package-install:mac 指向 build/installer/mac.sh；执行前确认文件和使用场景，不把脚本名存在当作目标文件保证存在。
 
 ## 定位关键词
 

@@ -81,8 +81,17 @@ export function packageHtmlDev() {
 
 const EXTERNAL = ['electron', 'electron-screenshots', 'ws']
 
-/** Vite 8 / Rolldown 的 external 只接受 string | RegExp，不能用函数 */
-export const externalOf: (string | RegExp)[] = [
-  ...EXTERNAL,
-  new RegExp(`^(?:${EXTERNAL.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/`),
-]
+const EXTERNAL_PREFIX = new RegExp(
+  `^(?:${EXTERNAL.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/`,
+)
+
+/** preload / 渲染进程构建：仅 Node 原生模块外置，@beaver-im 必须参与打包，否则浏览器白屏 */
+export const electronExternalOf: (string | RegExp)[] = [...EXTERNAL, EXTERNAL_PREFIX]
+
+/**
+ * 主进程：npm 能力包 dist/main 若被打进单文件会复制 beaver/bind，必须与宿主共用同一份 node_modules。
+ */
+export const mainProcessExternalOf: (string | RegExp)[] = [...electronExternalOf, /^@beaver-im\//]
+
+/** @deprecated 使用 electronExternalOf / mainProcessExternalOf */
+export const externalOf = electronExternalOf
