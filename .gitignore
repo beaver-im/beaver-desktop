@@ -36,3 +36,4 @@ package-lock.json
 BEAVER_CACHE/*
 .pnpm-store*
 .tmp-render
+output/

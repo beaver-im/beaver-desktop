@@ -44,8 +44,8 @@ importers:
         specifier: workspace:*
         version: link:packages/app-moment
       '@beaver-im/app-online':
-        specifier: file:../beaver-desktop-package/beaver-desktop-online/beaver-im-app-online-3.0.6.tgz
-        version: file:../beaver-desktop-package/beaver-desktop-online/beaver-im-app-online-3.0.6.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(electron@44.4.1)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rxjs@7.8.2)(vue-router@5.3.1(@vue/compiler-sfc@3.5.42)(esbuild@0.28.2)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rolldown@1.2.8)(rollup@4.70.1)(vite@8.3.0(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass@1.51.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))(y-prosemirror@1.3.7(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))
+        specifier: 3.0.6
+        version: 3.0.6(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(electron@44.4.1)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rxjs@7.8.2)(vue-router@5.3.1(@vue/compiler-sfc@3.5.42)(esbuild@0.28.2)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rolldown@1.2.8)(rollup@4.70.1)(vite@8.3.0(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass@1.51.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))(y-prosemirror@1.3.7(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))
       '@beaver-im/app-search':
         specifier: workspace:*
         version: link:packages/app-search
@@ -97,9 +97,6 @@ importers:
       electron-updater:
         specifier: 6.8.11
         version: 6.8.11
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
       extract-zip:
         specifier: ^2.0.1
         version: 2.0.1
@@ -185,6 +182,9 @@ importers:
       electron-builder:
         specifier: ^26.15.3
         version: 26.15.3(electron-builder-squirrel-windows@26.15.3)
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -712,9 +712,8 @@ packages:
       vue: ^3.5.0
       vue-router: ^4.2.0 || ^5.0.0
 
-  '@beaver-im/app-online@file:../beaver-desktop-package/beaver-desktop-online/beaver-im-app-online-3.0.6.tgz':
-    resolution: {integrity: sha512-E6Mzsb4BU+nEeogdySv1OgjXPVqIRyYi8yr8H3ecb1Hw3MvtVW6Xcf2pmnVevTuksDneZNGP7BARF3ySegz1tA==, tarball: file:../beaver-desktop-package/beaver-desktop-online/beaver-im-app-online-3.0.6.tgz}
-    version: 3.0.6
+  '@beaver-im/app-online@3.0.6':
+    resolution: {integrity: sha512-E6Mzsb4BU+nEeogdySv1OgjXPVqIRyYi8yr8H3ecb1Hw3MvtVW6Xcf2pmnVevTuksDneZNGP7BARF3ySegz1tA==}
     peerDependencies:
       electron: '>=28'
       pinia: ^4.0.0
@@ -7463,7 +7462,7 @@ snapshots:
       - supports-color
       - zod
 
-  '@beaver-im/app-online@file:../beaver-desktop-package/beaver-desktop-online/beaver-im-app-online-3.0.6.tgz(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(electron@44.4.1)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rxjs@7.8.2)(vue-router@5.3.1(@vue/compiler-sfc@3.5.42)(esbuild@0.28.2)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rolldown@1.2.8)(rollup@4.70.1)(vite@8.3.0(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass@1.51.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))(y-prosemirror@1.3.7(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))':
+  '@beaver-im/app-online@3.0.6(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(electron@44.4.1)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rxjs@7.8.2)(vue-router@5.3.1(@vue/compiler-sfc@3.5.42)(esbuild@0.28.2)(pinia@4.0.3(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.42(typescript@5.9.3)))(rolldown@1.2.8)(rollup@4.70.1)(vite@8.3.0(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass@1.51.0)(terser@5.51.2)(tsx@4.23.13)(yaml@2.9.1))(vue@3.5.42(typescript@5.9.3)))(vue@3.5.42(typescript@5.9.3))(y-prosemirror@1.3.7(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))':
     dependencies:
       '@beaver-im/beaver': link:packages/beaver
       '@beaver-im/beaver-ui': link:packages/beaver-ui
