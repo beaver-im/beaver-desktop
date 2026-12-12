@@ -22,6 +22,7 @@ import type { Buffer } from 'node:buffer'
 import { getCurrentConfig } from 'commonModule/config'
 import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger/index'
+import { getClientHeaders } from 'mainModule/utils/config/bcip'
 import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 
 import WebSocket from 'ws'
@@ -138,22 +139,19 @@ class WsManager {
     }
 
     try {
-      const deviceId = process.custom.DEVICE_ID
-
       const params = new URLSearchParams({
         token,
         userId,
-        platform: process.custom.PLATFORM,
-        deviceId,
+        deviceId: process.custom.DEVICE_ID,
       })
 
       const userAgent = generateUserAgentIdentifier()
-
       logger.info({ text: 'WebSocket连接地址', data: { wsUrl, userId } })
 
       this.socket = new WebSocket(`${wsUrl}?${params.toString()}`, {
         headers: {
-          'User-Agent': userAgent
+          'User-Agent': userAgent,
+          ...getClientHeaders(),
         },
       })
 

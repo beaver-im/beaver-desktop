@@ -51,12 +51,16 @@ baseRequest.interceptors.request.use(
     const app = getElectron()?.app
     const headers = AxiosHeaders.from(config.headers)
 
-    headers.set('source', 'beaver-desktop')
     headers.set('timestamp', `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`)
     if (app?.env != null)
       headers.set('env', String(app.env))
-    if (app?.devicedId)
-      headers.set('deviceId', String(app.devicedId))
+    if (app?.devicedId) {
+      headers.set('device-id', String(app.devicedId))
+      const platform = String(app.platform || 'windows').toLowerCase()
+      const deviceOs = platform.includes('mac') ? 'macos' : platform.includes('linux') ? 'linux' : 'windows'
+      headers.set('deviceMode', 'desktop')
+      headers.set('deviceOs', deviceOs)
+    }
     if (app?.version)
       headers.set('version', String(app.version))
 
