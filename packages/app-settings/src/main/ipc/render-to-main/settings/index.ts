@@ -25,14 +25,31 @@ import { getUserSettingsApi } from '../../../api/user'
 const logger = new Logger('SettingsHandler')
 
 class SettingsHandler {
-  async init() {
-    const res = await getUserSettingsApi()
-    if (res.code !== 0 || !res.result) {
+  applyLocal() {
+    const settings = store.get('settings') as IUserSettings | undefined
+    if (!settings?.keyboard) {
       return
     }
-    this.saveToStore(res.result)
-    ;(Object.keys(res.result.keyboard) as KeyboardActionId[]).forEach((actionId) => {
-      registerKeyboardBinding(actionId, res.result!.keyboard[actionId])
+    this.registerKeyboard(settings)
+  }
+
+  async init() {
+    try {
+      const res = await getUserSettingsApi()
+      if (res.code !== 0 || !res.result) {
+        return
+      }
+      this.saveToStore(res.result)
+      this.registerKeyboard(res.result)
+    }
+    catch (error) {
+      logger.error({ text: '同步用户设置失败', data: { error: (error as Error)?.message } })
+    }
+  }
+
+  private registerKeyboard(settings: IUserSettings) {
+    ;(Object.keys(settings.keyboard) as KeyboardActionId[]).forEach((actionId) => {
+      registerKeyboardBinding(actionId, settings.keyboard[actionId])
     })
   }
 
@@ -50,7 +67,7 @@ class SettingsHandler {
   ): Promise<IUserSettings | void> {
     switch (command) {
       case SettingsCommand.SETTINGS_INIT:
-        await this.init()
+        this.applyLocal()
         return void 0
       case SettingsCommand.SETTINGS_GET:
         return store.get('settings') as IUserSettings | undefined

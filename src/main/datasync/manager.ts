@@ -17,6 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
+import { runDataSyncHooks } from '@beaver-im/beaver/main'
 import { NotificationAppLifecycleCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
 import Logger from 'mainModule/utils/logger'
@@ -58,6 +59,7 @@ class DataSyncManager {
       await notificationDatasync.checkAndSync()
       await circleDatasync.checkAndSync()
       await aiDatasync.checkAndSync()
+      await runDataSyncHooks()
 
       this.isSyncing = false
       // 通知前端：同步完成，系统就绪

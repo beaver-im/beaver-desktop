@@ -17,7 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import type { IUserSettingsRes, IUserSyncReq, IUserSyncRes } from 'commonModule/type/ajax/user'
+import type { IUserSyncReq, IUserSyncRes } from 'commonModule/type/ajax/user'
 import { getBaseUrl } from 'commonModule/config'
 import ajax from 'mainModule/utils/request/request'
 
@@ -29,15 +29,5 @@ export const userSyncApi = (data: IUserSyncReq) => {
     method: 'POST',
     data,
     url: `${getBaseUrl()}/beaver/api/account/user/v1/sync`,
-  })
-}
-
-/**
- * @description: 获取用户设置
- */
-export const getUserSettingsApi = () => {
-  return ajax<IUserSettingsRes>({
-    method: 'GET',
-    url: `${getBaseUrl()}/beaver/api/account/user/v1/settings`,
   })
 }
