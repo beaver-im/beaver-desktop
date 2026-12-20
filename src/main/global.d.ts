@@ -40,9 +40,9 @@ declare namespace NodeJS {
 
       /**
        * @description: 操作系统平台
-       * @values: 'windows' | 'mac' | 'linux' | 'ios' | 'android'
+       * @values: 'windows' | 'macos' | 'linux'
        */
-      PLATFORM: string
+      PLATFORM: 'windows' | 'macos' | 'linux'
       /**
        * @description: 可选，来自 config.ini 的 baseUrl 覆盖
        */

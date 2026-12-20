@@ -7,7 +7,7 @@
 
 import type { AxiosError, AxiosRequestConfig } from 'axios'
 import type { IAjaxRequestConfig, IAjaxResponse, AjaxFn } from '@beaver-im/beaver'
-import axios, { AxiosHeaders } from 'axios'
+import axios from 'axios'
 import moment from 'moment'
 import { v4 as uuidV4 } from 'uuid'
 import Logger from '../logger'
@@ -49,28 +49,19 @@ baseRequest.interceptors.request.use(
       await ensureTokenLoaded()
 
     const app = getElectron()?.app
-    const headers = AxiosHeaders.from(config.headers)
-
-    headers.set('timestamp', `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`)
-    if (app?.env != null)
-      headers.set('env', String(app.env))
-    if (app?.devicedId) {
-      headers.set('device-id', String(app.devicedId))
-      const platform = String(app.platform || 'windows').toLowerCase()
-      const deviceOs = platform.includes('mac') ? 'macos' : platform.includes('linux') ? 'linux' : 'windows'
-      headers.set('deviceMode', 'desktop')
-      headers.set('deviceOs', deviceOs)
-    }
-    if (app?.version)
-      headers.set('version', String(app.version))
-
-    if (!headers.has('Authorization'))
-      headers.set('token', cachedToken)
+    config.headers = {
+      timestamp: `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`,
+      env: app?.env,
+      deviceId: app?.devicedId,
+      deviceMode: app?.deviceMode,
+      deviceOs: app?.deviceOs,
+      version: app?.version,
+      token: cachedToken,
+      ...(config.headers || {}),
+    } as any
 
     if (typeof FormData !== 'undefined' && config.data instanceof FormData)
-      headers.delete('Content-Type')
-
-    config.headers = headers
+      delete config.headers['Content-Type']
 
     return config
   },
@@ -82,7 +73,7 @@ baseRequest.interceptors.response.use(
   error => Promise.reject(error),
 )
 
-/** 渲染进程 ajax（直接依赖 electron.storage / electron.app） */
+/** 渲染进程 ajax */
 export function ajax<T = any>(config: IAjaxRequestConfig): Promise<IAjaxResponse<T>> {
   const httpId = uuidV4()
   const currentTime = Date.now()

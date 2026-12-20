@@ -19,7 +19,14 @@
 
 import { store } from 'mainModule/store'
 import moment from 'moment'
-import { getClientHeaders } from './bcip'
+
+export function getClientHeaders(): Record<string, string> {
+  return {
+    deviceId: process.custom.DEVICE_ID,
+    deviceMode: 'desktop',
+    deviceOs: process.custom.PLATFORM,
+  }
+}
 
 export const getCommonParams = () => {
   const userInfo = store.get('userInfo') || {}
@@ -28,6 +35,7 @@ export const getCommonParams = () => {
     ...getClientHeaders(),
     timestamp: `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`,
     env: process.custom.ENV,
+    version: process.custom.VERSION,
     token: userInfo?.token,
   }
 }

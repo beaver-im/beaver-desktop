@@ -58,6 +58,8 @@ export interface IAppModule {
    * @description: 应用的设备唯一标识。
    */
   devicedId: string | undefined
+  deviceMode: 'desktop'
+  deviceOs: 'windows' | 'macos' | 'linux'
   /**
    * 环境变量，例如 测试或生产环境。
    * @example 'test', 'prod'

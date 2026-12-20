@@ -17,20 +17,31 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import type { Size } from 'electron'
-import { desktopCapturer } from 'electron'
+import { clipboard, ClipboardItem } from 'electron'
 import Screenshots from 'electron-screenshots'
-import Logger from 'mainModule/utils/logger';
+import Logger from 'mainModule/utils/logger'
 const logger = new Logger('utils-capture')
 
+type ScreenshotsOkEvent = { preventDefault: () => void }
 
 /** 选区截屏插件单例（复用窗口加快二次打开），首次调用 getScreenshots 时创建 */
 let screenshotsInstance: InstanceType<typeof Screenshots> | null = null
 
 export function getScreenshots(): InstanceType<typeof Screenshots> {
-    logger.info({ text: 'getScreenshots 开始' })
+  logger.info({ text: 'getScreenshots 开始' })
   if (!screenshotsInstance) {
     screenshotsInstance = new Screenshots({ singleWindow: true })
+    screenshotsInstance.on('ok', (event: ScreenshotsOkEvent, buffer: Buffer) => {
+      event.preventDefault()
+      void clipboard.write([
+        new ClipboardItem({
+          'image/png': new Blob([new Uint8Array(buffer)], { type: 'image/png' }),
+        }),
+      ]).catch((e) => {
+        logger.error({ text: '截图写入剪贴板失败', data: { error: (e as Error)?.message } })
+      })
+      void screenshotsInstance?.endCapture()
+    })
   }
   return screenshotsInstance
 }

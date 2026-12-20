@@ -22,7 +22,7 @@ import type { Buffer } from 'node:buffer'
 import { getCurrentConfig } from 'commonModule/config'
 import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger/index'
-import { getClientHeaders } from 'mainModule/utils/config/bcip'
+import { getClientHeaders } from 'mainModule/utils/config/header'
 import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 
 import WebSocket from 'ws'
@@ -143,6 +143,8 @@ class WsManager {
         token,
         userId,
         deviceId: process.custom.DEVICE_ID,
+        platform: process.custom.PLATFORM,
+
       })
 
       const userAgent = generateUserAgentIdentifier()
@@ -150,8 +152,7 @@ class WsManager {
 
       this.socket = new WebSocket(`${wsUrl}?${params.toString()}`, {
         headers: {
-          'User-Agent': userAgent,
-          ...getClientHeaders(),
+          'User-Agent': userAgent
         },
       })
 

@@ -75,6 +75,8 @@ export default class ApplicationBase {
       env: custom.env,
       token: store.get('userInfo')?.token,
       devicedId: custom.deviceId,
+      deviceMode: 'desktop',
+      deviceOs: custom.platform,
       version: custom.version,
       loginMode: custom.loginMode,
       // 仅透传 config.ini 覆盖；默认域名由 common 按 env 解析

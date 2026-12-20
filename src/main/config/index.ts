@@ -31,7 +31,12 @@ export function getUserDataPath(): string {
   return app.getPath('userData')
 }
 
-export const getCachePath = () => path.join(getUserDataPath(), 'BEAVER_CACHE')
+export const getCachePath = () => {
+  if (process.env.NODE_ENV === 'development') {
+    return path.join(app.getAppPath(), 'BEAVER_CACHE')
+  }
+  return path.join(getUserDataPath(), 'BEAVER_CACHE')
+}
 
 /** 安装目录（生产：exe 旁；开发：工程根，便于读仓库内 config.ini） */
 export function getInstallPath(): string {
@@ -44,12 +49,12 @@ export function getInstallPath(): string {
 export function initCustom() {
   const deviceId = machineIdSync()
 
-  let platform: 'windows' | 'mac' | 'linux' | 'ios' | 'android'
+  let platform: 'windows' | 'macos' | 'linux'
   if (process.platform === 'win32') {
     platform = 'windows'
   }
   else if (process.platform === 'darwin') {
-    platform = 'mac'
+    platform = 'macos'
   }
   else if (process.platform === 'linux') {
     platform = 'linux'
