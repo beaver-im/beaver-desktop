@@ -44,6 +44,7 @@ if (process.defaultApp) {
 }
 
 import Logger from 'mainModule/utils/logger'
+import Log from 'mainModule/utils/log'
 import { bindBeaverMain } from './plugin/bind'
 import { activatePlugins } from './plugin/activate-plugins'
 
@@ -89,6 +90,8 @@ class Main {
 
     // 只有当前实例是唯一的才继续初始化
     initCustom()
+    // 日志与账号无关，应用启动时初始化一次，登录/登出不再切换目录
+    Log.init()
     this.initUa()
     loadConfigs()
     void this.initMainProcess()

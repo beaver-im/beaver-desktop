@@ -23,8 +23,7 @@
 export enum CacheType {
   USER_AVATAR = 'user_avatar',
   USER_DB = 'user_db',
-  USER_LOGS = 'user_logs',
-  PUBLIC_LOGS = 'public_logs',
+  LOGS = 'logs',
   PUBLIC_UPDATE = 'public_update',
   USER_VIDEO = 'user_video',
   USER_IMAGE = 'user_image',

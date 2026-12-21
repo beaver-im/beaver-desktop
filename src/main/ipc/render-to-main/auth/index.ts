@@ -25,7 +25,6 @@ import LoginApplication from 'mainModule/application/login'
 import cacheManager from 'mainModule/cache'
 import dbManager from 'mainModule/database/db'
 import { store } from 'mainModule/store'
-import Log from 'mainModule/utils/log'
 import Logger from 'mainModule/utils/logger'
 import wsManager from 'mainModule/ws-manager'
 
@@ -68,9 +67,6 @@ class AuthHandler {
       if (userInfo?.userId) {
         await cacheManager.init(userInfo.userId)
 
-        // 初始化用户日志
-        Log.init(userInfo.userId)
-
         logger.info({
           text: '开始初始化数据库',
         })
@@ -112,10 +108,7 @@ class AuthHandler {
       store.clearAll()
       logger.info({ text: 'Store数据已清空' })
 
-      // 2. 切换回公共日志
-      Log.init()
-
-      // 3. 打开login窗口
+      // 2. 打开login窗口
       LoginApplication.createBrowserWindow()
       // 2. 关闭所有窗口
       this.closeAllWindows()

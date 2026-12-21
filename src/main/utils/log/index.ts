@@ -18,6 +18,7 @@
  */
 
 import type { ILogger } from 'commonModule/type/logger'
+import fs from 'node:fs'
 import path from 'node:path'
 import { CacheType } from 'commonModule/type/cache/cache'
 import log4js from 'log4js'
@@ -31,6 +32,9 @@ import LogConsumer from './buffer-log/log-consumer'
 
 class Log {
   private consumer: LogConsumer | null = null
+  private currentDate = ''
+  private readonly retentionDays = 7
+  private dayCheckTimer: NodeJS.Timeout | null = null
 
   private getConsumer() {
     if (this.consumer == null) {
@@ -50,14 +54,21 @@ class Log {
     return this.consumer
   }
 
-  init(userId?: string) {
+  /** 应用级日志目录：BEAVER_CACHE/logs（不按账号分，对标大厂与 Flutter 端） */
+  private getLogDir(): string {
+    return path.join(getCachePath(), cacheTypeToFilePath[CacheType.LOGS])
+  }
+
+  /** 配置 log4js 输出到当天的日志文件，跨天时重新配置 */
+  private configureForToday(): void {
     const dateStr = moment().format('YYYY-MM-DD')
+    if (dateStr === this.currentDate) {
+      return
+    }
+    this.currentDate = dateStr
 
-    const logPath = userId
-      ? cacheTypeToFilePath[CacheType.USER_LOGS].replace('[userId]', userId)
-      : cacheTypeToFilePath[CacheType.PUBLIC_LOGS]
-
-    const fullLogPath = path.join(getCachePath(), logPath, `${dateStr}.log`)
+    const logDir = this.getLogDir()
+    const fullLogPath = path.join(logDir, `${dateStr}.log`)
 
     log4js.configure({
       appenders: {
@@ -68,6 +79,45 @@ class Log {
         default: { appenders: ['out', 'main'], level: 'info' },
       },
     })
+  }
+
+  /** 启动清理：删除超过保留期的日志文件 */
+  private cleanExpiredLogs(): void {
+    const logDir = this.getLogDir()
+    if (!fs.existsSync(logDir)) {
+      return
+    }
+    const cutoff = moment().subtract(this.retentionDays, 'days').startOf('day')
+    const pattern = /^\d{4}-\d{2}-\d{2}\.log$/
+    for (const name of fs.readdirSync(logDir)) {
+      if (!pattern.test(name)) {
+        continue
+      }
+      const fileDate = moment(name.replace(/\.log$/, ''), 'YYYY-MM-DD')
+      if (fileDate.isBefore(cutoff)) {
+        try {
+          fs.unlinkSync(path.join(logDir, name))
+        } catch {
+          // 清理失败不影响启动
+        }
+      }
+    }
+  }
+
+  /** 初始化：无参数，日志与账号无关。应用启动时调用一次，常驻进程跨天自动切换。 */
+  init(): void {
+    const logDir = this.getLogDir()
+    if (!fs.existsSync(logDir)) {
+      fs.mkdirSync(logDir, { recursive: true })
+    }
+    this.configureForToday()
+    this.cleanExpiredLogs()
+
+    // 常驻进程跨零点时重新配置到新文件（每分钟检查一次）
+    if (this.dayCheckTimer == null) {
+      this.dayCheckTimer = setInterval(() => this.configureForToday(), 60_000)
+      this.dayCheckTimer.unref()
+    }
 
     this.getConsumer()
   }
@@ -118,7 +168,10 @@ class Log {
   }
 
   async stop(timeout = 3000) {
-
+    if (this.dayCheckTimer != null) {
+      clearInterval(this.dayCheckTimer)
+      this.dayCheckTimer = null
+    }
     if (this.consumer) {
       await this.consumer.stop(timeout)
     }
