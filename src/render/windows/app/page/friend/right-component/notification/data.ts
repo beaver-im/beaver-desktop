@@ -20,18 +20,14 @@
 /**
  * 通知页的展示规则。
  *
- * 页面数据只来自通知收件箱（notification_inboxes）与事件表（notification_events），
- * 不再读好友验证表 / 群申请表 —— 那两张表是同一条业务流的两份投影，
- * 按来源分段展示会让"同一件事"在不同入口出现不同口径。
- *
- * 这里只做两件事：事件类型 → 文案，事件类型 → 可执行动作。
- * 新增事件类型时只改这个文件，页面与展示组件都不用动。
+ * 列表数据只来自 notification 域的最近通知接口；
+ * 好友申请、入群申请作为提醒事件出现在流里，「同意/拒绝」直接调 relation 域接口，
+ * 这里只负责把事件类型翻译成文案。
  */
 
-import type { INotificationEventItem } from 'commonModule/type/ajax/notification'
-import type { NotificationActionKind } from 'commonModule/type/view/notification'
+import type { IInboxListItem } from 'commonModule/type/ajax/notification'
 
-/** 本页只展示社交类申请；朋友圈互动走左侧「朋友圈」入口，不在这里出现 */
+/** 本页展示的提醒分类；朋友圈互动走左侧「朋友圈」入口 */
 export const NOTIFICATION_CATEGORIES = ['social', 'group']
 
 /** 单页条数，滚到底部继续加载 */
@@ -39,6 +35,13 @@ export const NOTIFICATION_PAGE_SIZE = 20
 
 /** 距底部多少像素开始加载下一页 */
 export const SCROLL_LOAD_THRESHOLD = 50
+
+/** 可处理的申请类提醒 */
+const REQUEST_EVENT_TYPES = new Set(['friend_request', 'group_join_request'])
+
+export function isRequestEvent(eventType: string): boolean {
+  return REQUEST_EVENT_TYPES.has(eventType)
+}
 
 /** 事件 payload（后端投递时写入的自由结构，各事件类型字段不同） */
 export interface INotificationPayload {
@@ -50,7 +53,9 @@ export interface INotificationPayload {
   requestId?: number
   /** 群ID */
   groupId?: string
-  /** 申请人 */
+  /** 群名称（投递时快照，本地群列表缺失时兜底展示） */
+  groupName?: string
+  /** 申请人/触发方 */
   userId?: string
   /** 处理结果 */
   status?: number
@@ -59,10 +64,8 @@ export interface INotificationPayload {
 export interface IEventPresentation {
   /** 主文案 */
   title: string
-  /** 待处理动作，为空表示只读 */
-  action?: NotificationActionKind
-  /** 动作参数：好友=verifyId，群=入群申请ID */
-  actionRef?: string
+  /** 副文案 */
+  desc: string
 }
 
 export function parsePayload(raw?: string): INotificationPayload {
@@ -79,36 +82,33 @@ export function parsePayload(raw?: string): INotificationPayload {
 }
 
 /**
- * presentEvent 只需要事件类型与目标对象，允许服务端合并行与本地事件行共同传入。
- */
-type EventSource = Pick<INotificationEventItem, 'eventType' | 'targetId'>
-
-/**
- * 事件类型 → 文案与动作。
+ * 事件类型 → 文案。
  * 未登记的类型统一给中性文案，保证列表永远能渲染，不会因为新事件白屏。
  */
-export function presentEvent(event: EventSource, payload: INotificationPayload): IEventPresentation {
-  switch (event.eventType) {
+export function presentEvent(
+  row: Pick<IInboxListItem, 'eventType'>,
+  payload: INotificationPayload,
+  groupName?: string,
+): IEventPresentation {
+  const desc = payload.message || ''
+
+  switch (row.eventType) {
     case 'friend_request':
-      return {
-        title: '请求加你为好友',
-        action: 'friend-verify',
-        actionRef: event.targetId || payload.verifyId,
-      }
+      return { title: '请求加你为好友', desc }
     case 'friend_request_accept':
-      return { title: '通过了你的好友申请' }
+      return { title: '通过了你的好友申请', desc }
     case 'friend_request_reject':
-      return { title: '拒绝了你的好友申请' }
+      return { title: '拒绝了你的好友申请', desc }
     case 'group_join_request':
-      return {
-        title: '申请加入你管理的群聊',
-        action: 'group-join',
-        actionRef: payload.requestId != null ? String(payload.requestId) : '',
-      }
+      return { title: groupName ? `申请加入群聊「${groupName}」` : '申请加入你管理的群聊', desc }
+    case 'group_join_accept':
+      return { title: groupName ? `同意了你的入群申请（${groupName}）` : '同意了你的入群申请', desc }
+    case 'group_join_reject':
+      return { title: groupName ? `拒绝了你的入群申请（${groupName}）` : '拒绝了你的入群申请', desc }
     case 'group_left':
-      return { title: '退出了群聊' }
+      return { title: groupName ? `退出了群聊「${groupName}」` : '退出了群聊', desc }
     default:
-      return { title: '你有一条新通知' }
+      return { title: '你有一条新通知', desc }
   }
 }
 

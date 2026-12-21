@@ -35,6 +35,6 @@ export const notificationEvents = sqliteTable('notification_events', {
   priority: integer('priority').default(5), // 优先级（1最高）
   status: integer('status').default(1), // 1有效 2撤回 3失效
   dedupHash: text('dedup_hash'), // 去重哈希
-  createdAt: integer('created_at').default(sql`(strftime('%s', 'now'))`),
-  updatedAt: integer('updated_at').default(sql`(strftime('%s', 'now'))`),
+  createdAt: integer('created_at').default(sql`(strftime('%s', 'now') * 1000)`),
+  updatedAt: integer('updated_at').default(sql`(strftime('%s', 'now') * 1000)`),
 }) as unknown as IDBNotificationEvent

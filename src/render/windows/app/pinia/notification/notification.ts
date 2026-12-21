@@ -34,6 +34,8 @@ const DEFAULT_CATEGORIES = ['social', 'group', 'moment']
 export const useNotificationStore = defineStore('useNotificationStore', {
   state: () => ({
     unreadByCategory: {} as Record<string, number>,
+    /** 收件箱有新通知/状态变化时自增，通知页据此重新拉取最新列表 */
+    inboxRefreshTick: 0,
   }),
 
   getters: {
@@ -104,13 +106,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
      */
     async markCategoryAsViewed(category: string) {
       try {
-        // 获取该分类的未读数量
-        const unreadCount = this.getCategoryUnread(category)
-        if (unreadCount === 0) {
-          return
-        }
-
-        // 调用API标记该分类的所有通知为已读
+        // 始终调用服务端推进已读水位，避免本地缓存未同步时漏标
         await markReadByCategoryApi({ category })
 
         // 更新本地store，将该分类的未读数量设置为0
@@ -149,6 +145,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
       try {
         // 重新获取未读汇总数据
         await this.init()
+        this.inboxRefreshTick++
         logger.info({ text: '通知收件箱已刷新' })
       } catch (error) {
         logger.error({ text: '刷新通知收件箱失败', data: { error: (error as Error)?.message } })

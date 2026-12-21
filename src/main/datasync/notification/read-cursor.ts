@@ -88,8 +88,8 @@ class NotificationReadCursorSync {
           category: cursor.category,
           version: cursor.version,
           lastReadAt: cursor.lastReadAt,
-          updatedAt: Math.floor(Date.now() / 1000),
-          createdAt: cursor.lastReadAt || Math.floor(Date.now() / 1000),
+          updatedAt: Date.now(),
+          createdAt: cursor.lastReadAt || Date.now(),
         })
       }
     }

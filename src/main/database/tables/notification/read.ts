@@ -28,8 +28,8 @@ export const notificationReads = sqliteTable('notification_reads', {
   category: text('category').notNull(),
   version: integer('version').default(0), // 游标版本
   lastReadAt: integer('last_read_at'),
-  createdAt: integer('created_at').default(sql`(strftime('%s', 'now'))`),
-  updatedAt: integer('updated_at').default(sql`(strftime('%s', 'now'))`),
+  createdAt: integer('created_at').default(sql`(strftime('%s', 'now') * 1000)`),
+  updatedAt: integer('updated_at').default(sql`(strftime('%s', 'now') * 1000)`),
 }, table => ({
   cursorUserCategoryUniq: uniqueIndex('uniq_cursor_user_category').on(table.userId, table.category),
 })) as unknown as IDBNotificationReadCursor

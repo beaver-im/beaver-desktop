@@ -50,6 +50,7 @@ export interface IGetNotificationInboxByIdsReq {
 }
 
 export interface INotificationInboxItem {
+  id: number
   eventId: string
   eventType: string
   category: string
@@ -81,10 +82,12 @@ export interface IGetNotificationInboxByCategoriesReq {
 export interface IGetInboxListReq {
   categories?: string[]
   limit?: number
-  offset?: number
+  /** 游标：只返回 id 小于该值的记录，首页不传 */
+  beforeId?: number
 }
 
 export interface IInboxListItem {
+  id: number
   eventId: string
   eventType: string
   category: string
@@ -105,8 +108,8 @@ export interface IInboxListItem {
 export interface IGetInboxListRes {
   items: IInboxListItem[]
   hasMore: boolean
+  nextCursor: number
 }
-
 
 // 按分类游标标记已读
 export interface IMarkReadByCursorReq {

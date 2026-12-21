@@ -17,18 +17,14 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-/** 通知行上可执行的动作类型 */
-export type NotificationActionKind = 'friend-verify' | 'group-join'
-
 /**
  * 通知列表的一行。
- * 由「收件箱状态（已读/时间）」+「事件详情（谁、什么类型、参数）」拼成，
- * 展示组件只认这个结构，不关心背后是哪个业务域。
+ * 申请类事件（friend_request / group_join_request）直接由 relation 域接口处理。
  */
 export interface INotificationItem {
   /** 事件ID，列表 key */
   id: string
-  /** 事件类型，如 friend_request / group_join_request */
+  /** 事件类型，如 friend_request_accept / group_join_accept / group_left */
   eventType: string
   /** 事件分类：social / group / moment */
   category: string
@@ -38,14 +34,16 @@ export interface INotificationItem {
   avatar?: string
   /** 主文案 */
   title: string
-  /** 副文案（申请附言等） */
+  /** 副文案 */
   desc: string
   /** 展示用时间 */
   time: string
-  /** 待处理动作，为空表示只能查看 */
-  action?: NotificationActionKind
-  /** 动作参数：好友=verifyId，群=入群申请ID */
-  actionRef?: string
   /** 关联群ID，用于点击跳转会话 */
   groupId?: string
+  /** 申请类事件的处理类型（好友申请 / 入群申请） */
+  actionKind?: 'friend' | 'group'
+  /** 申请类事件对应的业务记录ID（verifyId / requestId） */
+  actionRefId?: string | number
+  /** 申请处理状态：0待处理 1已同意 2已拒绝 -1已处理 */
+  actionStatus?: number
 }

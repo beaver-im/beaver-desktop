@@ -95,6 +95,7 @@ class NotificationInboxBusiness extends BaseBusiness<NotificationInboxSyncItem> 
             isRead: inbox.isRead ? 1 : 0,
             readAt: inbox.readAt,
             status: inbox.status,
+            isDeleted: inbox.isDeleted ? 1 : 0,
             silent: inbox.silent ? 1 : 0,
             createdAt: inbox.createdAt,
             updatedAt: inbox.updatedAt,
@@ -131,14 +132,12 @@ class NotificationInboxBusiness extends BaseBusiness<NotificationInboxSyncItem> 
       const hasCategories = !!categories && categories.length > 0
       const filterCategories = hasCategories ? categories : ['social', 'group', 'system', 'moment']
 
-      // 为每个分类计算真正的未读数：createdAt > lastReadAt 且 isRead = 0
+      // 未读口径与服务端一致：未单条已读、未删除、状态正常，且版本高于该分类已读水位
       const byCatPromises = filterCategories.map(async (category) => {
-        // 获取该分类的游标时间
         const cursor = await dBServiceNotificationReadCursor.getCursor({ userId, category })
-        const lastReadAt = cursor?.lastReadAt || 0
+        const readVersion = cursor?.version || 0
 
-        // 计算该分类的未读数
-        const unreadCount = await dBServiceNotificationInbox.getUnreadCountAfterTime({ userId, category, afterTime: lastReadAt })
+        const unreadCount = await dBServiceNotificationInbox.getUnreadCountAfterVersion({ userId, category, afterVersion: readVersion })
 
         return {
           category,

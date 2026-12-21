@@ -104,6 +104,7 @@ class NotificationInboxSync {
           isRead: inbox.isRead ? 1 : 0,
           readAt: inbox.readAt,
           status: inbox.status,
+          isDeleted: inbox.isDeleted ? 1 : 0,
           silent: inbox.silent ? 1 : 0,
           createdAt: inbox.createdAt,
           updatedAt: inbox.updatedAt,

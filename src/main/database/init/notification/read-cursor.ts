@@ -30,8 +30,8 @@ export const initNotificationReadsTable = (sqlite: any) => {
       category TEXT NOT NULL,
       version INTEGER DEFAULT 0,
       last_read_at INTEGER,
-      created_at INTEGER DEFAULT (strftime('%s', 'now')),
-      updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+      created_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
+      updated_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
       UNIQUE(user_id, category)
     )
   `)

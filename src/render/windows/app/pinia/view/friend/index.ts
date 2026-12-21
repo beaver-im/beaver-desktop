@@ -40,6 +40,10 @@ export const useFriendViewStore = defineStore('useFriendViewStore', {
      * @description: 当前显示的弹窗类型
      */
     currentDialog: null as string | null,
+    /**
+     * @description: 通知入口点击计数，用于每次点击都重新拉取最新通知列表
+     */
+    notificationRefreshKey: 0,
   }),
 
   actions: {
@@ -63,6 +67,13 @@ export const useFriendViewStore = defineStore('useFriendViewStore', {
      */
     showDialog(dialogType: string | null) {
       this.currentDialog = dialogType
+    },
+
+    /**
+     * @description: 通知入口被点击，通知页据此重新拉取最新列表
+     */
+    bumpNotificationRefreshKey() {
+      this.notificationRefreshKey++
     },
   },
 })

@@ -20,10 +20,9 @@
 <!--
   通知页。
 
-  点开通知入口时直接请求服务端「最近通知列表」，以服务端为权威数据源，
-  不再只读本地库那份依赖 WS 增量填充的副本（推送丢一次就会永久缺失）。
-  好友申请、入群申请、退群都是同一个通知流里的一行，由事件类型决定文案与是否可执行「同意 / 拒绝」。
-  朋友圈互动属于左侧「朋友圈」入口，不拉 moment 分类。
+  点开通知入口时只请求 notification 域的「最近通知列表」接口，列表就是接口返回的事件流；
+  好友申请、入群申请作为提醒事件出现在流里，点「同意 / 拒绝」直接调 relation 域接口，
+  通知域不存任何业务状态。
 -->
 <template>
   <div class="notification-container">
@@ -37,8 +36,8 @@
         :key="row.id"
         :item="row"
         @click="handleItemClick"
-        @approve="handleAction($event, 'approve')"
-        @reject="handleAction($event, 'reject')"
+        @approve="handleRequest($event, 1)"
+        @reject="handleRequest($event, 2)"
       />
 
       <div v-if="!notifications.length" class="empty-state">
@@ -63,11 +62,14 @@ import { getInboxListApi } from 'renderModule/api/notification'
 import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router/index'
 import { useContactStore } from 'renderModule/windows/app/pinia/contact/contact'
+import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { useNotificationStore } from 'renderModule/windows/app/pinia/notification/notification'
+import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
-import { defineComponent, onMounted, ref } from 'vue'
+import { computed, defineComponent, onMounted, ref, watch } from 'vue'
 import {
   formatEventTime,
+  isRequestEvent,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_PAGE_SIZE,
   parsePayload,
@@ -85,7 +87,9 @@ export default defineComponent({
   },
   setup() {
     const contactStore = useContactStore()
+    const groupStore = useGroupStore()
     const notificationStore = useNotificationStore()
+    const friendViewStore = useFriendViewStore()
     const messageViewStore = useMessageViewStore()
     const routerHelper = useRouterHelper()
 
@@ -93,15 +97,43 @@ export default defineComponent({
     // 仅用于滚动加载防重入，不参与视图渲染
     let fetching = false
     const hasMore = ref(true)
-    const offset = ref(0)
+    // 游标：上一页最后一条收件箱行 id，新通知写入不影响翻页
+    const cursor = ref(0)
+
+    const groupMap = computed(() => {
+      const map = new Map<string, { title: string, avatar: string }>()
+      for (const group of groupStore.getGroupList) {
+        map.set(group.groupId, { title: group.title, avatar: group.avatar })
+      }
+      return map
+    })
 
     /**
      * 服务端返回的一行（收件箱状态 + 事件明细已合并）→ 列表一行。
      */
     const toItem = (row: IInboxListItem): INotificationItem => {
       const payload = parsePayload(row.payload)
-      const presentation = presentEvent(row, payload)
+      const groupId = row.targetType === 'group' ? (row.targetId || '') : (payload.groupId || '')
+      const group = groupId ? groupMap.value.get(groupId) : undefined
+      const presentation = presentEvent(row, payload, group?.title || payload.groupName)
       const contact = row.fromUserId ? contactStore.getContact(row.fromUserId) : null
+
+      let actionKind: INotificationItem['actionKind']
+      let actionRefId: INotificationItem['actionRefId']
+      if (row.eventType === 'friend_request') {
+        const verifyId = payload.verifyId || row.targetId || ''
+        if (verifyId) {
+          actionKind = 'friend'
+          actionRefId = verifyId
+        }
+      }
+      else if (row.eventType === 'group_join_request') {
+        const requestId = Number(payload.requestId)
+        if (!Number.isNaN(requestId) && requestId > 0) {
+          actionKind = 'group'
+          actionRefId = requestId
+        }
+      }
 
       return {
         id: row.eventId,
@@ -110,11 +142,12 @@ export default defineComponent({
         name: contact?.nickName || '',
         avatar: contact?.avatar || '',
         title: presentation.title,
-        desc: payload.message || '',
+        desc: presentation.desc,
         time: formatEventTime(row.createdAt || 0),
-        action: presentation.action,
-        actionRef: presentation.actionRef,
-        groupId: row.targetType === 'group' ? (row.targetId || '') : (payload.groupId || ''),
+        groupId,
+        actionKind,
+        actionRefId,
+        actionStatus: actionKind ? 0 : undefined,
       }
     }
 
@@ -128,7 +161,7 @@ export default defineComponent({
         const res = await getInboxListApi({
           categories: NOTIFICATION_CATEGORIES,
           limit: NOTIFICATION_PAGE_SIZE,
-          offset: offset.value,
+          beforeId: cursor.value || undefined,
         })
         if (res?.code !== 0) {
           logger.error({ text: '拉取最近通知失败', data: { code: res?.code, msg: res?.msg } })
@@ -136,14 +169,14 @@ export default defineComponent({
         }
 
         const rows = res.result?.items || []
-        offset.value += rows.length
+        cursor.value = res.result?.nextCursor || cursor.value
         hasMore.value = res.result?.hasMore === true
 
         if (!rows.length) {
           return
         }
 
-        // 申请人往往还不是好友，联系人缓存里没有他；先按 userId 批量补齐再组装，
+        // 触发方可能还不是好友，联系人缓存里没有他；先按 userId 批量补齐再组装，
         // 否则列表会出现一行只有文案、没有昵称头像的空壳。
         const unknownUserIds = [...new Set(
           rows
@@ -154,7 +187,11 @@ export default defineComponent({
           await contactStore.updateContactsByIds(unknownUserIds)
         }
 
-        notifications.value.push(...rows.map(toItem))
+        const existingIds = new Set(notifications.value.map(item => item.id))
+        const nextItems = rows
+          .filter(row => !existingIds.has(row.eventId))
+          .map(toItem)
+        notifications.value.push(...nextItems)
       }
       catch (error) {
         logger.error({ text: '加载通知列表失败', data: { error: (error as Error)?.message } })
@@ -175,71 +212,82 @@ export default defineComponent({
     }
 
     /**
-     * 按通知携带的动作类型分派到对应的业务接口。
-     * 页面本身不持有业务 store，处理完只收敛本地这一行。
+     * 处理申请：直接调 relation 域接口，成功后只更新页面内状态。
+     * 通知域不参与，也不需要回写任何通知状态。
      */
-    const handleAction = async (item: INotificationItem, action: 'approve' | 'reject') => {
-      if (!item.action) {
+    const handleRequest = async (item: INotificationItem, status: 1 | 2) => {
+      if (item.actionStatus !== 0 || !item.actionKind || item.actionRefId === undefined) {
         return
       }
-      const status = action === 'approve' ? 1 : 2
 
       try {
-        if (item.action === 'friend-verify') {
-          const res = await validateFriendApi({ verifyId: item.actionRef || '', status })
-          // ajax 对业务错误码（code!==0）不抛异常，必须显式判断
-          if (res?.code !== 0) {
-            logger.error({ text: '处理好友申请被拒绝', data: { verifyId: item.actionRef, code: res?.code, msg: res?.msg } })
-            Message.error(res?.msg || '操作失败，请重试')
-            return
+        const res = item.actionKind === 'friend'
+          ? await validateFriendApi({ verifyId: String(item.actionRefId), status })
+          : await handleGroupJoinRequestApi({ requestId: Number(item.actionRefId), status })
+
+        if (res?.code !== 0) {
+          const msg = res?.msg || '操作失败，请重试'
+          logger.error({ text: '处理申请被拒绝', data: { kind: item.actionKind, refId: item.actionRefId, code: res?.code, msg } })
+          Message.error(msg)
+          // 申请已在其他端处理过时，接口报「已处理/无法重复」，收敛为已处理避免按钮一直可点
+          if (msg.includes('已处理') || msg.includes('无法重复')) {
+            item.actionStatus = -1
           }
-        }
-        else {
-          const requestId = Number.parseInt(item.actionRef || '', 10)
-          if (Number.isNaN(requestId)) {
-            logger.error({ text: '入群申请缺少有效 requestId', data: { actionRef: item.actionRef } })
-            Message.error('该申请已失效，请刷新后重试')
-            return
-          }
-          const res = await handleGroupJoinRequestApi({ requestId, status })
-          if (res?.code !== 0) {
-            logger.error({ text: '处理入群申请被拒绝', data: { requestId, code: res?.code, msg: res?.msg } })
-            Message.error(res?.msg || '操作失败，请重试')
-            return
-          }
+          return
         }
 
-        // 本地立即收敛：按钮消失，避免重复提交
-        item.action = undefined
-        item.actionRef = undefined
-        item.title = action === 'approve' ? '你已同意该申请' : '你已拒绝该申请'
-
-        await notificationStore.markReadByEvent(item.id, item.category)
-        Message.success(action === 'approve' ? '已同意' : '已拒绝')
+        item.actionStatus = status
+        Message.success(status === 1 ? '已同意' : '已拒绝')
       }
       catch (error) {
-        logger.error({ text: '处理通知动作失败', data: { eventType: item.eventType, action, error } })
+        logger.error({ text: '处理申请失败', data: { kind: item.actionKind, refId: item.actionRefId, error } })
         Message.error('操作失败，请重试')
       }
     }
 
     const handleItemClick = (item: INotificationItem) => {
+      // 申请类事件在列表内直接处理，不跳转会话
+      if (isRequestEvent(item.eventType)) {
+        return
+      }
       if (!item.groupId) {
+        return
+      }
+      // 被拒绝入群时用户不在群里，不跳转会话
+      if (item.eventType === 'group_join_reject') {
         return
       }
       messageViewStore.setCurrentChat(`group_${item.groupId}`)
       routerHelper.push('/message')
     }
 
-    onMounted(() => {
-      void loadPage()
+    /** 重新拉取最新通知列表（清空游标与已有数据） */
+    const reload = async () => {
+      notifications.value = []
+      cursor.value = 0
+      hasMore.value = true
+      await loadPage()
+    }
+
+    // 点击通知入口（含已停留在通知页时重复点击）→ 重新请求最新列表
+    watch(() => friendViewStore.notificationRefreshKey, () => {
+      void reload()
+    })
+
+    // 页面打开期间收到通知推送（收件箱有更新）→ 重新请求最新列表
+    watch(() => notificationStore.inboxRefreshTick, () => {
+      void reload()
+    })
+
+    onMounted(async () => {
+      await reload()
     })
 
     return {
       notifications,
       hasMore,
       handleScroll,
-      handleAction,
+      handleRequest,
       handleItemClick,
     }
   },

@@ -17,7 +17,7 @@
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
 
-<!-- 通知行：纯展示。是否显示「同意/拒绝」由 item.action 决定，不含任何业务判断。 -->
+<!-- 通知行：展示提醒；申请类事件可同意/拒绝，直接调 relation 域接口。 -->
 <template>
   <div class="notification-item" @click="handleClick">
     <div class="item-left">
@@ -38,21 +38,24 @@
       <div class="item-time">
         {{ item.time }}
       </div>
-      <div v-if="item.action" class="item-actions">
+      <div v-if="item.actionStatus === 0" class="item-actions">
         <BeaverButton
           type="success"
           size="mini"
-          @click.stop="handleAction('approve')"
+          @click.stop="handleApprove"
         >
           同意
         </BeaverButton>
         <BeaverButton
           type="danger"
           size="mini"
-          @click.stop="handleAction('reject')"
+          @click.stop="handleReject"
         >
           拒绝
         </BeaverButton>
+      </div>
+      <div v-else-if="item.actionStatus !== undefined" class="item-status">
+        {{ statusText }}
       </div>
     </div>
   </div>
@@ -62,7 +65,7 @@
 import type { INotificationItem } from 'commonModule/type/view/notification'
 import BeaverButton from '@beaver-im/beaver-ui/button/index.vue'
 import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
-import { defineComponent } from 'vue'
+import { computed, defineComponent } from 'vue'
 
 export default defineComponent({
   name: 'NotificationItem',
@@ -78,17 +81,36 @@ export default defineComponent({
   },
   emits: ['click', 'approve', 'reject'],
   setup(props, { emit }) {
+    const statusText = computed(() => {
+      if (props.item.actionStatus === 1) {
+        return '已同意'
+      }
+      if (props.item.actionStatus === 2) {
+        return '已拒绝'
+      }
+      if (props.item.actionStatus === -1) {
+        return '已处理'
+      }
+      return ''
+    })
+
     const handleClick = () => {
       emit('click', props.item)
     }
 
-    const handleAction = (action: 'approve' | 'reject') => {
-      emit(action, props.item)
+    const handleApprove = () => {
+      emit('approve', props.item)
+    }
+
+    const handleReject = () => {
+      emit('reject', props.item)
     }
 
     return {
+      statusText,
       handleClick,
-      handleAction,
+      handleApprove,
+      handleReject,
     }
   },
 })
@@ -191,5 +213,10 @@ export default defineComponent({
 .item-actions {
   display: flex;
   gap: 8px;
+}
+
+.item-status {
+  font-size: 12px;
+  color: #B2BEC3;
 }
 </style>

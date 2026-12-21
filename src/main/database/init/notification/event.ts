@@ -37,8 +37,8 @@ export const initNotificationEventsTable = (sqlite: any) => {
       priority INTEGER DEFAULT 5,
       status INTEGER DEFAULT 1,
       dedup_hash TEXT,
-      created_at INTEGER DEFAULT (strftime('%s', 'now')),
-      updated_at INTEGER DEFAULT (strftime('%s', 'now'))
+      created_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
+      updated_at INTEGER DEFAULT (strftime('%s', 'now') * 1000)
     )
   `)
 

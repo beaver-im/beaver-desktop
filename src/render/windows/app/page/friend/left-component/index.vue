@@ -164,6 +164,8 @@ export default {
       }
 
       friendViewStore.setSelectedConversationWithType('', 'notification')
+      // 每次点击通知入口都重新拉取最新通知列表（已停留在通知页时也能刷新）
+      friendViewStore.bumpNotificationRefreshKey()
     }
     // 处理添加菜单指令（Dropdown 的 command 事件）
     const handlePopupCommand = async (command: string | number) => {

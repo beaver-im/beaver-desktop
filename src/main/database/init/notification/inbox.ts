@@ -36,8 +36,8 @@ export const initNotificationInboxesTable = (sqlite: any) => {
       status INTEGER DEFAULT 1,
       is_deleted INTEGER DEFAULT 0,
       silent INTEGER DEFAULT 0,
-      created_at INTEGER DEFAULT (strftime('%s', 'now')),
-      updated_at INTEGER DEFAULT (strftime('%s', 'now')),
+      created_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
+      updated_at INTEGER DEFAULT (strftime('%s', 'now') * 1000),
       UNIQUE(user_id, event_id)
     )
   `)

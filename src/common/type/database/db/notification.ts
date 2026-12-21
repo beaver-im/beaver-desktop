@@ -60,4 +60,3 @@ export interface IDBNotificationReadCursor {
   createdAt?: number
   updatedAt?: number
 }
-

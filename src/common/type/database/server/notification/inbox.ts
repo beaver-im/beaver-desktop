@@ -122,18 +122,18 @@ export interface DBGetByEventIdsRes {
 }
 
 /**
- * @description 获取指定时间之后指定分类的未读数量请求
+ * @description 获取版本水位之后指定分类的未读数量请求
  */
-export interface DBGetUnreadCountAfterTimeReq {
+export interface DBGetUnreadCountAfterVersionReq {
   userId: string
   category: string
-  afterTime: number
+  afterVersion: number
 }
 
 /**
- * @description 获取指定时间之后指定分类的未读数量响应
+ * @description 获取版本水位之后指定分类的未读数量响应
  */
-export interface DBGetUnreadCountAfterTimeRes {
+export interface DBGetUnreadCountAfterVersionRes {
   unreadCount: number
 }
 
