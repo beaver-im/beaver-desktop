@@ -34,8 +34,6 @@ const DEFAULT_CATEGORIES = ['social', 'group', 'moment']
 export const useNotificationStore = defineStore('useNotificationStore', {
   state: () => ({
     unreadByCategory: {} as Record<string, number>,
-    /** 收件箱有新通知/状态变化时自增，通知页据此重新拉取最新列表 */
-    inboxRefreshTick: 0,
   }),
 
   getters: {
@@ -145,7 +143,6 @@ export const useNotificationStore = defineStore('useNotificationStore', {
       try {
         // 重新获取未读汇总数据
         await this.init()
-        this.inboxRefreshTick++
         logger.info({ text: '通知收件箱已刷新' })
       } catch (error) {
         logger.error({ text: '刷新通知收件箱失败', data: { error: (error as Error)?.message } })

@@ -63,7 +63,6 @@ import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router/index'
 import { useContactStore } from 'renderModule/windows/app/pinia/contact/contact'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
-import { useNotificationStore } from 'renderModule/windows/app/pinia/notification/notification'
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
 import { computed, defineComponent, onMounted, ref, watch } from 'vue'
@@ -88,7 +87,6 @@ export default defineComponent({
   setup() {
     const contactStore = useContactStore()
     const groupStore = useGroupStore()
-    const notificationStore = useNotificationStore()
     const friendViewStore = useFriendViewStore()
     const messageViewStore = useMessageViewStore()
     const routerHelper = useRouterHelper()
@@ -271,11 +269,6 @@ export default defineComponent({
 
     // 点击通知入口（含已停留在通知页时重复点击）→ 重新请求最新列表
     watch(() => friendViewStore.notificationRefreshKey, () => {
-      void reload()
-    })
-
-    // 页面打开期间收到通知推送（收件箱有更新）→ 重新请求最新列表
-    watch(() => notificationStore.inboxRefreshTick, () => {
       void reload()
     })
 
