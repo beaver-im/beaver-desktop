@@ -26,10 +26,7 @@ export interface IParticipant {
 /** 后端 CallMode：1-语音 2-视频 */
 export type CallMode = 'audio' | 'video'
 
-export const callModeLabel = (mode?: CallMode | string | number): string => {
-  if (mode === 2 || mode === 'video') return '视频'
-  return '语音'
-}
+export const callModeLabel = (mode: CallMode): string => mode === 'video' ? '视频' : '语音'
 
 // 获取通话令牌请求
 export interface IGetCallTokenReq {

@@ -19,13 +19,27 @@
 
 <template>
   <div class="call-message">
-    <span class="call-icon">音视频通话</span>
+    <span class="call-icon">{{ displayText }}</span>
   </div>
 </template>
 
 <script lang="ts">
 import { IMessageMsg } from 'commonModule/type/ws/message-types'
-import { defineComponent, PropType } from 'vue'
+import { computed, defineComponent, PropType } from 'vue'
+
+const CALL_STATUS_TEXT: Record<number, string> = {
+  1: '进行中',
+  2: '已结束',
+  3: '未接通话',
+  4: '已拒绝通话',
+  5: '已取消通话',
+}
+
+function formatDuration(seconds: number): string {
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0')
+  const ss = String(seconds % 60).padStart(2, '0')
+  return `${mm}:${ss}`
+}
 
 export default defineComponent({
   name: 'CallMessage',
@@ -34,6 +48,22 @@ export default defineComponent({
       type: Object as PropType<IMessageMsg>,
       required: true,
     },
+  },
+  setup(props) {
+    const displayText = computed(() => {
+      const call = props.msg.callMsg
+      const status = call?.status ?? 1
+      const statusText = CALL_STATUS_TEXT[status] ?? '音视频通话'
+      if (status >= 3)
+        return statusText
+      const mode = call?.callMode === 2 ? '视频' : '语音'
+      const duration = status === 2 && call?.duration && call.duration > 0
+        ? ` · ${formatDuration(call.duration)}`
+        : ''
+      return `${mode}通话 · ${statusText}${duration}`
+    })
+
+    return { displayText }
   },
 })
 </script>

@@ -33,6 +33,5 @@ export enum MessageContentType {
   AUDIO_FILE = 8, // 音频文件消息
   CALL = 9, // 音视频通话
   WITHDRAW = 10, // 撤回消息
-  REPLY = 11, // 回复消息
   FORWARD = 12, // 转发消息（聊天记录）
 }

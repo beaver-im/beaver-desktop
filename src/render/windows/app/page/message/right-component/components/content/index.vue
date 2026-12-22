@@ -40,6 +40,8 @@
       <!--  -->
       <div class="message-content" @contextmenu.prevent="handleContextMenu($event, message)"
         @click="handleMessageClick($event, message)">
+        <!-- 回复引用条（任意消息可携带，服务端派生 preview） -->
+        <ReplyReference v-if="message.msg.reply" :reply="message.msg.reply" />
         <!-- 已撤回消息 -->
         <RecalledMessage v-if="message.msg.type === 10" :msg="message.msg" :sender="(message.sender as any)" />
         <!-- 文本消息组件 -->
@@ -65,8 +67,6 @@
         <EmojiMessage v-else-if="message.msg.type === 6 && message.msg.emojiMsg" :msg="message.msg" />
         <!-- 音视频通话组件（type=9） -->
         <CallMessage v-else-if="message.msg.type === 9" :msg="message.msg" />
-        <!-- 回复消息组件（type=11） -->
-        <ReplyMessage v-else-if="message.msg.type === 11" :msg="message.msg" :sender="(message.sender as any)" />
         <!-- 合并转发消息组件（type=12） -->
         <MergedForwardMessage v-else-if="message.msg.type === 12 && message.msg.forwardMsg" :msg="message.msg" />
         <!-- Markdown 消息组件（type=13） -->
@@ -119,7 +119,7 @@ import ImageMessage from './message/image.vue'
 import MarkdownMessage from './message/markdown.vue'
 import MergedForwardMessage from './message/merged-forward.vue'
 import NotificationMessage from './message/notification.vue'
-import ReplyMessage from './message/reply.vue'
+import ReplyReference from './message/reply.vue'
 import RecalledMessage from './message/recalled.vue'
 import TextMessage from './message/text.vue'
 import VideoMessage from './message/video.vue'
@@ -146,7 +146,7 @@ export default defineComponent({
     MergedForwardMessage,
     NotificationMessage,
     RecalledMessage,
-    ReplyMessage,
+    ReplyReference,
     VideoMessage,
     VoiceMessage,
   },

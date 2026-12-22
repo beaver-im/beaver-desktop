@@ -39,6 +39,13 @@ export function generateMessagePreview(msg: any): string {
       return `[音频] ${msg.audioFileMsg?.fileName || ''}`
     case MessageType.EMOJI:
       return '[表情]'
+    case MessageType.CALL: {
+      const status = msg.callMsg?.status
+      if (status === 3) return '[未接通话]'
+      if (status === 4) return '[已拒绝通话]'
+      if (status === 5) return '[已取消通话]'
+      return '[音视频通话]'
+    }
     case MessageType.WITHDRAW:
       return '[消息已撤回]'
     case MessageType.NOTIFICATION:

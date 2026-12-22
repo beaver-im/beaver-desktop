@@ -62,7 +62,6 @@ export class MessageHandlerFactory {
         return audioFileHandler
       case MessageContentType.CALL:
       case MessageContentType.WITHDRAW:
-      case MessageContentType.REPLY:
       case MessageContentType.FORWARD:
         // 这些类型暂时使用基础处理器或文本处理器的逻辑（如删除、撤回等基础功能）
         return textHandler

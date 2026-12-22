@@ -54,6 +54,7 @@ import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import type { IGroupMember } from 'commonModule/type/ajax/group'
 import { ChatCore } from 'renderModule/core/message/index'
 import { MessageType } from 'commonModule/type/ajax/chat'
+import { generateMessagePreview } from 'commonModule/utils/conversation/message'
 import type { IMessageMsg } from 'commonModule/type/ws/message-types'
 import { parseEditorDOM } from 'renderModule/utils/message/index'
 import { CacheType } from 'commonModule/type/cache/cache'
@@ -68,11 +69,7 @@ interface ISettingsReader {
 const logger = new Logger('ChatEditor')
 
 function messageText(msg: IMessageMsg): string {
-  if (msg.textMsg?.content)
-    return msg.textMsg.content
-  if (msg.replyMsg?.replyMsg?.textMsg?.content)
-    return msg.replyMsg.replyMsg.textMsg.content
-  return ''
+  return msg.textMsg?.content || ''
 }
 
 function mentionUserIds(text: string, members: { userId: string, nickName: string, status: number }[]) {
@@ -291,11 +288,11 @@ export default defineComponent({
 
         if (i === 0 && replyTo) {
           msg = {
-            type: MessageType.REPLY,
-            replyMsg: {
+            ...msg,
+            reply: {
               originMsgId: replyTo.messageId,
-              originMsg: replyTo.msg,
-              replyMsg: msg
+              originSeq: replyTo.seq ?? 0,
+              originPreview: generateMessagePreview(replyTo.msg),
             }
           }
         }

@@ -223,7 +223,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         messageId: message.messageId,
         conversationId: message.conversationId,
         seq: message.seq,
-        msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg,
+        msg: JSON.parse(message.msg),
         sender: {
           userId: message.sendUserId || '',
           avatar: senderDetail?.avatar || '',
@@ -421,33 +421,30 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
    * 服务端通过 chat_message_call_status_receive 增量事件下发，终态幂等不回退。
    */
   async applyCallAnchorPatch(conversationId: string, body: {
-    messageId?: string
-    status?: number
-    duration?: number
-    callMode?: number
-    msgPreview?: string
+    messageId: string
+    status: number
+    duration: number
+    callMode: number
+    msgPreview: string
   }) {
-    const { messageId, status, duration, callMode, msgPreview } = body || {}
-    if (!messageId || !conversationId || !status || status < 2)
+    const { messageId, status, duration, callMode, msgPreview } = body
+    if (!messageId || !conversationId || status < 2 || status > 5)
       return
 
     const existing = await dBServiceMessage.getById(messageId)
     if (!existing || existing.conversationId !== conversationId)
       return
 
-    const msg = typeof existing.msg === 'string' ? JSON.parse(existing.msg) : existing.msg
-    if (msg?.type !== 9 || !msg?.callMsg || msg.callMsg.status >= 2)
+    const msg = JSON.parse(existing.msg)
+    if (msg.type !== 9 || !msg.callMsg || msg.callMsg.status >= 2)
       return
 
     msg.callMsg.status = status
-    msg.callMsg.duration = duration ?? msg.callMsg.duration ?? 0
-    if (callMode)
-      msg.callMsg.callMode = callMode
+    msg.callMsg.duration = duration
+    msg.callMsg.callMode = callMode
+    await dBServiceMessage.updateContent(messageId, msg, msgPreview)
 
-    const preview = msgPreview || existing.msgPreview || ''
-    await dBServiceMessage.updateContent(messageId, msg, preview)
-
-    const [formatted] = await this.formatChatMessages([{ ...existing, msg, msgPreview: preview }])
+    const [formatted] = await this.formatChatMessages([{ ...existing, msg: JSON.stringify(msg), msgPreview }])
     sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
       conversationId,
       message: formatted,

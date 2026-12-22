@@ -30,7 +30,6 @@ export enum MessageType {
   AUDIO_FILE = 8, // 音频文件消息（用户上传的音频文件）
   CALL = 9, // 音视频通话
   WITHDRAW = 10, // 撤回消息
-  REPLY = 11, // 回复消息
   FORWARD = 12, // 转发消息（聊天记录）
   MARKDOWN = 13, // Markdown 富文本
   LINK = 14, // 链接卡片
@@ -43,10 +42,6 @@ export const CardType = {
   GROUP: 2,
   CIRCLE: 3,
 } as const
-/**
- * @deprecated Use MessageType.FORWARD instead
- */
-export const MERGED_FORWARD = MessageType.FORWARD
 
 // 消息发送状态
 export enum MessageStatus {
@@ -87,7 +82,7 @@ export interface IMessage {
   emojiMsg?: IEmojiMessage | null | undefined
   notificationMsg?: INotificationMessage | null | undefined
   audioFileMsg?: IAudioFileMessage | null | undefined
-  replyMsg?: IReplyMessage | null | undefined
+  reply?: IReplyRef | null | undefined
   forwardMsg?: IForwardMessage | null | undefined
   withdrawMsg?: IWithdrawMessage | null | undefined
   callMsg?: ICallMessage | null | undefined
@@ -138,10 +133,11 @@ export interface INotificationMessage {
   actors: string[] // 相关用户ID列表
 }
 
-// 回复消息
-export interface IReplyMessage {
-  originMsgId: string // 被回复的消息ID
-  originMsg?: IMessage | null // 被回复的消息内容快照
+// 回复引用元数据（服务端派生 originSeq/originPreview，不携带原文快照）
+export interface IReplyRef {
+  originMsgId: string
+  originSeq: number
+  originPreview: string
 }
 
 
@@ -156,13 +152,13 @@ export interface IForwardMessage {
 // 撤回消息
 export interface IWithdrawMessage {
   originMsgId: string
-  originMsg?: IMessage | null // 被撤回的消息内容快照
 }
 
 // 通话消息
 export interface ICallMessage {
   roomId: string
   callType: number
+  callMode: number
   status: number
   duration?: number
 }
@@ -364,14 +360,6 @@ export interface IRecallMessageReq {
 export interface IRecallMessageRes {
   messageId: string // 客户端消息ID
   recallTime: string // 撤回时间
-}
-
-// 转发请求 (已废弃，统一使用 IForwardMessageReq)
-/** @deprecated */
-export interface IForwardMessageResOld {
-  id: number // 数据库自增ID
-  messageId: string // 客户端消息ID
-  forwardTime: string
 }
 
 // 批量删除消息请求（仅对自己生效，对方仍可见）

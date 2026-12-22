@@ -152,7 +152,7 @@ class dBServiceMessage extends BaseService {
   async updateContent(messageId: string, msg: any, msgPreview: string): Promise<void> {
     await this.db.update(chats)
       .set({
-        msg: typeof msg === 'string' ? msg : JSON.stringify(msg),
+        msg: JSON.stringify(msg),
         msgPreview,
         updatedAt: Math.floor(Date.now() / 1000),
       })

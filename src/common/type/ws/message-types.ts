@@ -75,10 +75,20 @@ export interface IAudioFileMsg {
   size?: number
 }
 
-export interface IReplyMsg {
+/** 回复引用元数据：服务端派生 originSeq/originPreview，不占独立消息类型 */
+export interface IReplyRef {
   originMsgId: string
-  originMsg?: IMessageMsg | null
-  replyMsg: IMessageMsg
+  originSeq: number
+  originPreview: string
+}
+
+/** 通话锚点消息（type=9），终态由服务端原地更新 */
+export interface ICallMsg {
+  roomId: string
+  callType: number
+  callMode: number
+  status: number
+  duration?: number
 }
 
 export interface IVoiceMsg {
@@ -111,9 +121,10 @@ export interface IMessageMsg {
   voiceMsg?: IVoiceMsg | null
   emojiMsg?: IEmojiMsg | null
   audioFileMsg?: IAudioFileMsg | null
-  replyMsg?: IReplyMsg | null
+  reply?: IReplyRef | null
+  callMsg?: ICallMsg | null
   notificationMsg?: { type: number, actors: string[] } | null
-  withdrawMsg?: { originMsgId: string, originMsg?: any } | null
+  withdrawMsg?: { originMsgId: string } | null
   forwardMsg?: {
     title: string
     recordId: string
