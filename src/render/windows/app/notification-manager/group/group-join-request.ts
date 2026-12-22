@@ -19,6 +19,7 @@
 
 import Logger from 'renderModule/utils/logger'
 import { useGroupJoinRequestStore } from '../../pinia/group/group-join-request'
+import { useFriendViewStore } from '../../pinia/view/friend'
 
 const logger = new Logger('DatabaseGroupJoinRequestEventManager')
 
@@ -39,6 +40,7 @@ class DatabaseGroupJoinRequestEventManager {
 
       // 群加入请求数据更新，刷新申请列表
       await groupJoinRequestStore.refresh()
+      useFriendViewStore().bumpNotificationRefreshKey()
 
       logger.info({
         text: `群加入请求表更新处理完成，重新加载了申请列表`,

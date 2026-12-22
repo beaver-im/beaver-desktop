@@ -18,11 +18,9 @@
 -->
 
 <!--
-  通知页。
-
-  点开通知入口时只请求 notification 域的「最近通知列表」接口，列表就是接口返回的事件流；
-  好友申请、入群申请作为提醒事件出现在流里，点「同意 / 拒绝」直接调 relation 域接口，
-  通知域不存任何业务状态。
+  通讯录「通知」。
+  列表直接拉好友验证与入群申请；同意 / 拒绝调 relation 域接口。
+  通知域只负责把用户带到这一页。
 -->
 <template>
   <div class="notification-container">
@@ -30,7 +28,7 @@
       通知
     </div>
 
-    <div class="notification-scroll" @scroll="handleScroll">
+    <div class="notification-scroll">
       <NotificationItem
         v-for="row in notifications"
         :key="row.id"
@@ -45,35 +43,27 @@
           暂无通知
         </div>
       </div>
-      <div v-else-if="!hasMore" class="list-tip">
-        没有更多了
-      </div>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import type { IInboxListItem } from 'commonModule/type/ajax/notification'
 import type { INotificationItem } from 'commonModule/type/view/notification'
 import { Message } from '@beaver-im/beaver-ui'
-import { validateFriendApi } from 'renderModule/api/friend'
-import { handleGroupJoinRequestApi } from 'renderModule/api/group'
-import { getInboxListApi } from 'renderModule/api/notification'
+import { getValidListApi, validateFriendApi } from 'renderModule/api/friend'
+import { getGroupJoinRequestListApi, handleGroupJoinRequestApi } from 'renderModule/api/group'
 import Logger from 'renderModule/utils/logger'
 import { useRouterHelper } from 'renderModule/utils/router/index'
-import { useContactStore } from 'renderModule/windows/app/pinia/contact/contact'
-import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
+import { useFriendVerifyStore } from 'renderModule/windows/app/pinia/friend/friend-verify'
+import { useGroupJoinRequestStore } from 'renderModule/windows/app/pinia/group/group-join-request'
+import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
-import { computed, defineComponent, onMounted, ref, watch } from 'vue'
+import { defineComponent, onMounted, ref, watch } from 'vue'
 import {
-  formatEventTime,
-  isRequestEvent,
-  NOTIFICATION_CATEGORIES,
-  NOTIFICATION_PAGE_SIZE,
-  parsePayload,
-  presentEvent,
-  SCROLL_LOAD_THRESHOLD,
+  APPLY_LIST_LIMIT,
+  presentFriendVerify,
+  presentGroupJoinRequest,
 } from './data'
 import NotificationItem from './item.vue'
 
@@ -85,134 +75,42 @@ export default defineComponent({
     NotificationItem,
   },
   setup() {
-    const contactStore = useContactStore()
-    const groupStore = useGroupStore()
     const friendViewStore = useFriendViewStore()
     const messageViewStore = useMessageViewStore()
+    const friendVerifyStore = useFriendVerifyStore()
+    const groupJoinRequestStore = useGroupJoinRequestStore()
+    const userStore = useUserStore()
     const routerHelper = useRouterHelper()
 
     const notifications = ref<INotificationItem[]>([])
-    // 仅用于滚动加载防重入，不参与视图渲染
-    let fetching = false
-    const hasMore = ref(true)
-    // 游标：上一页最后一条收件箱行 id，新通知写入不影响翻页
-    const cursor = ref(0)
 
-    const groupMap = computed(() => {
-      const map = new Map<string, { title: string, avatar: string }>()
-      for (const group of groupStore.getGroupList) {
-        map.set(group.groupId, { title: group.title, avatar: group.avatar })
-      }
-      return map
-    })
-
-    /**
-     * 服务端返回的一行（收件箱状态 + 事件明细已合并）→ 列表一行。
-     */
-    const toItem = (row: IInboxListItem): INotificationItem => {
-      const payload = parsePayload(row.payload)
-      const groupId = row.targetType === 'group' ? (row.targetId || '') : (payload.groupId || '')
-      const group = groupId ? groupMap.value.get(groupId) : undefined
-      const presentation = presentEvent(row, payload, group?.title || payload.groupName)
-      const contact = row.fromUserId ? contactStore.getContact(row.fromUserId) : null
-
-      let actionKind: INotificationItem['actionKind']
-      let actionRefId: INotificationItem['actionRefId']
-      if (row.eventType === 'friend_request') {
-        const verifyId = payload.verifyId || row.targetId || ''
-        if (verifyId) {
-          actionKind = 'friend'
-          actionRefId = verifyId
-        }
-      }
-      else if (row.eventType === 'group_join_request') {
-        const requestId = Number(payload.requestId)
-        if (!Number.isNaN(requestId) && requestId > 0) {
-          actionKind = 'group'
-          actionRefId = requestId
-        }
-      }
-
-      return {
-        id: row.eventId,
-        eventType: row.eventType,
-        category: row.category,
-        name: contact?.nickName || '',
-        avatar: contact?.avatar || '',
-        title: presentation.title,
-        desc: presentation.desc,
-        time: formatEventTime(row.createdAt || 0),
-        groupId,
-        actionKind,
-        actionRefId,
-        actionStatus: actionKind ? 0 : undefined,
-      }
-    }
-
-    const loadPage = async () => {
-      if (fetching || !hasMore.value) {
-        return
-      }
-      fetching = true
-
+    const reload = async () => {
       try {
-        const res = await getInboxListApi({
-          categories: NOTIFICATION_CATEGORIES,
-          limit: NOTIFICATION_PAGE_SIZE,
-          beforeId: cursor.value || undefined,
-        })
-        if (res?.code !== 0) {
-          logger.error({ text: '拉取最近通知失败', data: { code: res?.code, msg: res?.msg } })
-          return
+        const [friendRes, groupRes] = await Promise.all([
+          getValidListApi({ page: 1, limit: APPLY_LIST_LIMIT }),
+          getGroupJoinRequestListApi({ page: 1, limit: APPLY_LIST_LIMIT }),
+        ])
+        if (friendRes?.code !== 0) {
+          logger.error({ text: '拉取好友验证列表失败', data: { code: friendRes?.code, msg: friendRes?.msg } })
+        }
+        if (groupRes?.code !== 0) {
+          logger.error({ text: '拉取入群申请列表失败', data: { code: groupRes?.code, msg: groupRes?.msg } })
         }
 
-        const rows = res.result?.items || []
-        cursor.value = res.result?.nextCursor || cursor.value
-        hasMore.value = res.result?.hasMore === true
+        const currentUserId = userStore.getUserId
+        const friendItems = (friendRes?.result?.list || []).map(presentFriendVerify)
+        const groupItems = (groupRes?.result?.list || []).map(row => presentGroupJoinRequest(row, currentUserId))
+        notifications.value = [...friendItems, ...groupItems].sort((a, b) => b.createdAt - a.createdAt)
 
-        if (!rows.length) {
-          return
-        }
-
-        // 触发方可能还不是好友，联系人缓存里没有他；先按 userId 批量补齐再组装，
-        // 否则列表会出现一行只有文案、没有昵称头像的空壳。
-        const unknownUserIds = [...new Set(
-          rows
-            .map(row => row.fromUserId)
-            .filter((userId): userId is string => !!userId && !contactStore.getContact(userId).userId),
-        )]
-        if (unknownUserIds.length) {
-          await contactStore.updateContactsByIds(unknownUserIds)
-        }
-
-        const existingIds = new Set(notifications.value.map(item => item.id))
-        const nextItems = rows
-          .filter(row => !existingIds.has(row.eventId))
-          .map(toItem)
-        notifications.value.push(...nextItems)
+        friendVerifyStore.friendVerifyList = friendRes?.result?.list || []
+        groupJoinRequestStore.groupJoinRequestList = groupRes?.result?.list || []
+        groupJoinRequestStore.totalCount = groupRes?.result?.count || 0
       }
       catch (error) {
         logger.error({ text: '加载通知列表失败', data: { error: (error as Error)?.message } })
       }
-      finally {
-        fetching = false
-      }
     }
 
-    const handleScroll = (evt: Event) => {
-      const el = evt.target as HTMLElement
-      if (!el || fetching || !hasMore.value) {
-        return
-      }
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - SCROLL_LOAD_THRESHOLD) {
-        void loadPage()
-      }
-    }
-
-    /**
-     * 处理申请：直接调 relation 域接口，成功后只更新页面内状态。
-     * 通知域不参与，也不需要回写任何通知状态。
-     */
     const handleRequest = async (item: INotificationItem, status: 1 | 2) => {
       if (item.actionStatus !== 0 || !item.actionKind || item.actionRefId === undefined) {
         return
@@ -227,15 +125,14 @@ export default defineComponent({
           const msg = res?.msg || '操作失败，请重试'
           logger.error({ text: '处理申请被拒绝', data: { kind: item.actionKind, refId: item.actionRefId, code: res?.code, msg } })
           Message.error(msg)
-          // 申请已在其他端处理过时，接口报「已处理/无法重复」，收敛为已处理避免按钮一直可点
           if (msg.includes('已处理') || msg.includes('无法重复')) {
-            item.actionStatus = -1
+            await reload()
           }
           return
         }
 
-        item.actionStatus = status
         Message.success(status === 1 ? '已同意' : '已拒绝')
+        await reload()
       }
       catch (error) {
         logger.error({ text: '处理申请失败', data: { kind: item.actionKind, refId: item.actionRefId, error } })
@@ -244,30 +141,15 @@ export default defineComponent({
     }
 
     const handleItemClick = (item: INotificationItem) => {
-      // 申请类事件在列表内直接处理，不跳转会话
-      if (isRequestEvent(item.eventType)) {
+      if (!item.groupId || item.actionStatus === 2) {
         return
       }
-      if (!item.groupId) {
-        return
+      if (item.eventType === 'group_join_request' && item.actionStatus === 1) {
+        messageViewStore.setCurrentChat(`group_${item.groupId}`)
+        routerHelper.push('/message')
       }
-      // 被拒绝入群时用户不在群里，不跳转会话
-      if (item.eventType === 'group_join_reject') {
-        return
-      }
-      messageViewStore.setCurrentChat(`group_${item.groupId}`)
-      routerHelper.push('/message')
     }
 
-    /** 重新拉取最新通知列表（清空游标与已有数据） */
-    const reload = async () => {
-      notifications.value = []
-      cursor.value = 0
-      hasMore.value = true
-      await loadPage()
-    }
-
-    // 点击通知入口（含已停留在通知页时重复点击）→ 重新请求最新列表
     watch(() => friendViewStore.notificationRefreshKey, () => {
       void reload()
     })
@@ -278,8 +160,6 @@ export default defineComponent({
 
     return {
       notifications,
-      hasMore,
-      handleScroll,
       handleRequest,
       handleItemClick,
     }
@@ -335,14 +215,5 @@ export default defineComponent({
 
 .empty-text {
   font-size: 14px;
-}
-
-.list-tip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 0;
-  font-size: 12px;
-  color: #B2BEC3;
 }
 </style>

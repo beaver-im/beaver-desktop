@@ -41,7 +41,8 @@ export const getCachePath = () => {
 /** 安装目录（生产：exe 旁；开发：工程根，便于读仓库内 config.ini） */
 export function getInstallPath(): string {
   if (process.env.NODE_ENV === 'development') {
-    return path.resolve(__dirname, '../../')
+    // 主进程打包到 dist-electron 后，__dirname 不再是 src/main/config，不能再用相对上溯
+    return app.getAppPath()
   }
   return path.dirname(app.getPath('exe'))
 }

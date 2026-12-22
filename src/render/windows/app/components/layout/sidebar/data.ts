@@ -44,6 +44,7 @@ export interface ISidebarNavItem {
   router?: string
   badgeCategories?: string[]
   badgeCategory?: string
+  badgeKind?: 'apply'
 }
 
 /** IM 核心：聊天、好友 */
@@ -61,7 +62,7 @@ export const coreNavList: ISidebarNavItem[] = [
     router: '/friend',
     defaultIcon: friendSvg,
     activeIcon: friendActive,
-    badgeCategories: ['social', 'group'],
+    badgeKind: 'apply',
   },
 ]
 

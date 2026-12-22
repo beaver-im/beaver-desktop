@@ -18,97 +18,89 @@
  */
 
 /**
- * 通知页的展示规则。
- *
- * 列表数据只来自 notification 域的最近通知接口；
- * 好友申请、入群申请作为提醒事件出现在流里，「同意/拒绝」直接调 relation 域接口，
- * 这里只负责把事件类型翻译成文案。
+ * 通讯录「通知」页的展示规则。
+ * 列表只拼好友验证和入群申请，文案由业务字段翻译。
  */
 
-import type { IInboxListItem } from 'commonModule/type/ajax/notification'
+import type { IValidInfo } from 'commonModule/type/ajax/friend'
+import type { IGroupJoinRequestItem } from 'commonModule/type/ajax/group'
+import type { INotificationItem } from 'commonModule/type/view/notification'
 
-/** 本页展示的提醒分类；朋友圈互动走左侧「朋友圈」入口 */
-export const NOTIFICATION_CATEGORIES = ['social', 'group']
+/** 业务列表一次拉齐；申请是低频数据 */
+export const APPLY_LIST_LIMIT = 1000
 
-/** 单页条数，滚到底部继续加载 */
-export const NOTIFICATION_PAGE_SIZE = 20
-
-/** 距底部多少像素开始加载下一页 */
-export const SCROLL_LOAD_THRESHOLD = 50
-
-/** 可处理的申请类提醒 */
-const REQUEST_EVENT_TYPES = new Set(['friend_request', 'group_join_request'])
-
-export function isRequestEvent(eventType: string): boolean {
-  return REQUEST_EVENT_TYPES.has(eventType)
-}
-
-/** 事件 payload（后端投递时写入的自由结构，各事件类型字段不同） */
-export interface INotificationPayload {
-  /** 申请附言 */
-  message?: string
-  /** 好友验证记录ID */
-  verifyId?: string
-  /** 入群申请记录ID */
-  requestId?: number
-  /** 群ID */
-  groupId?: string
-  /** 群名称（投递时快照，本地群列表缺失时兜底展示） */
-  groupName?: string
-  /** 申请人/触发方 */
-  userId?: string
-  /** 处理结果 */
-  status?: number
-}
-
-export interface IEventPresentation {
-  /** 主文案 */
-  title: string
-  /** 副文案 */
-  desc: string
-}
-
-export function parsePayload(raw?: string): INotificationPayload {
-  if (!raw) {
-    return {}
+export function presentFriendVerify(row: IValidInfo): INotificationItem {
+  const pendingReceive = row.flag === 'receive' && row.status === 0
+  let title = '请求加你为好友'
+  if (row.flag === 'send') {
+    if (row.status === 1) {
+      title = '对方通过了你的好友申请'
+    }
+    else if (row.status === 2) {
+      title = '对方拒绝了你的好友申请'
+    }
+    else {
+      title = '等待对方验证'
+    }
   }
-  try {
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed as INotificationPayload : {}
+  else if (row.status === 1) {
+    title = '你已同意该好友申请'
   }
-  catch {
-    return {}
+  else if (row.status === 2) {
+    title = '你已拒绝该好友申请'
+  }
+
+  return {
+    id: `friend:${row.verifyId}`,
+    eventType: 'friend_verify',
+    name: row.nickName || '',
+    avatar: row.avatar || '',
+    title,
+    desc: row.message || '',
+    time: formatEventTime(row.createdAt || 0),
+    createdAt: row.createdAt || 0,
+    actionKind: pendingReceive ? 'friend' : undefined,
+    actionRefId: pendingReceive ? row.verifyId : undefined,
+    actionStatus: pendingReceive || row.status !== 0 ? row.status : undefined,
   }
 }
 
-/**
- * 事件类型 → 文案。
- * 未登记的类型统一给中性文案，保证列表永远能渲染，不会因为新事件白屏。
- */
-export function presentEvent(
-  row: Pick<IInboxListItem, 'eventType'>,
-  payload: INotificationPayload,
-  groupName?: string,
-): IEventPresentation {
-  const desc = payload.message || ''
+export function presentGroupJoinRequest(row: IGroupJoinRequestItem, currentUserId: string): INotificationItem {
+  const isApplicant = row.applicantId === currentUserId
+  const pendingHandle = !isApplicant && row.status === 0
+  const groupName = row.groupName || ''
+  let title = groupName ? `申请加入群聊「${groupName}」` : '申请加入你管理的群聊'
+  if (isApplicant) {
+    if (row.status === 1) {
+      title = groupName ? `入群申请已通过（${groupName}）` : '入群申请已通过'
+    }
+    else if (row.status === 2) {
+      title = groupName ? `入群申请已拒绝（${groupName}）` : '入群申请已拒绝'
+    }
+    else {
+      title = groupName ? `等待「${groupName}」审核` : '等待群管理员审核'
+    }
+  }
+  else if (row.status === 1) {
+    title = groupName ? `已同意加入「${groupName}」` : '已同意该入群申请'
+  }
+  else if (row.status === 2) {
+    title = groupName ? `已拒绝加入「${groupName}」` : '已拒绝该入群申请'
+  }
 
-  switch (row.eventType) {
-    case 'friend_request':
-      return { title: '请求加你为好友', desc }
-    case 'friend_request_accept':
-      return { title: '通过了你的好友申请', desc }
-    case 'friend_request_reject':
-      return { title: '拒绝了你的好友申请', desc }
-    case 'group_join_request':
-      return { title: groupName ? `申请加入群聊「${groupName}」` : '申请加入你管理的群聊', desc }
-    case 'group_join_accept':
-      return { title: groupName ? `同意了你的入群申请（${groupName}）` : '同意了你的入群申请', desc }
-    case 'group_join_reject':
-      return { title: groupName ? `拒绝了你的入群申请（${groupName}）` : '拒绝了你的入群申请', desc }
-    case 'group_left':
-      return { title: groupName ? `退出了群聊「${groupName}」` : '退出了群聊', desc }
-    default:
-      return { title: '你有一条新通知', desc }
+  return {
+    id: `group:${row.requestId}`,
+    eventType: 'group_join_request',
+    name: isApplicant ? (groupName || '群聊') : (row.applicantName || ''),
+    avatar: isApplicant ? '' : (row.applicantAvatar || ''),
+    title,
+    desc: row.message || '',
+    time: formatEventTime(row.createdAt || 0),
+    createdAt: row.createdAt || 0,
+    groupId: row.groupId,
+    actionKind: pendingHandle ? 'group' : undefined,
+    actionRefId: pendingHandle ? row.requestId : undefined,
+    actionStatus: pendingHandle || row.status !== 0 ? row.status : undefined,
   }
 }
 
@@ -116,12 +108,13 @@ function pad(value: number): string {
   return value < 10 ? `0${value}` : String(value)
 }
 
-/** 列表时间：当天只显示时分，跨天显示月日 */
+/** 列表时间：当天只显示时分，跨天显示月日。入参为秒或毫秒时间戳。 */
 export function formatEventTime(timestamp: number): string {
   if (!timestamp) {
     return ''
   }
-  const date = new Date(timestamp)
+  const ms = timestamp < 1e12 ? timestamp * 1000 : timestamp
+  const date = new Date(ms)
   const now = new Date()
   const isToday = date.getFullYear() === now.getFullYear()
     && date.getMonth() === now.getMonth()

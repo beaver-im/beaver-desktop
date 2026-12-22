@@ -19,6 +19,7 @@
 
 import Logger from 'renderModule/utils/logger'
 import { useFriendVerifyStore } from '../../pinia/friend/friend-verify'
+import { useFriendViewStore } from '../../pinia/view/friend'
 
 const logger = new Logger('DatabaseFriendVerifyEventManager')
 
@@ -35,10 +36,9 @@ class DatabaseFriendVerifyEventManager {
     try {
       const friendVerifyStore = useFriendVerifyStore()
 
-      // 处理推送的数据格式
       if (data?.updatedVerifies && Array.isArray(data.updatedVerifies)) {
-        // 使用用户ID列表更新好友验证数据
         const fetchedVerifies = await friendVerifyStore.updateVerifiesByUserIds(data.updatedVerifies)
+        useFriendViewStore().bumpNotificationRefreshKey()
 
         logger.info({
           text: `好友验证表更新处理完成，根据用户ID列表更新了 ${fetchedVerifies?.length || 0} 个验证记录`,

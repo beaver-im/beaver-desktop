@@ -618,6 +618,10 @@ export interface IGroupJoinRequestItem {
    */
   groupId: string
   /**
+   * @description: 群组名称
+   */
+  groupName?: string
+  /**
    * @description: 申请者用户ID
    */
   applicantId: string

@@ -64,6 +64,7 @@ interface WsEventCallbacks {
   onDisconnect?(code?: number, reason?: Buffer): void
   onReconnectFailed?(): void
   onError?(error: any): void
+  onUnauthorized?(): void
 }
 
 interface WsControlFrame {
@@ -143,8 +144,6 @@ class WsManager {
         token,
         userId,
         deviceId: process.custom.DEVICE_ID,
-        platform: process.custom.PLATFORM,
-
       })
 
       const userAgent = generateUserAgentIdentifier()
@@ -152,8 +151,22 @@ class WsManager {
 
       this.socket = new WebSocket(`${wsUrl}?${params.toString()}`, {
         headers: {
-          'User-Agent': userAgent
+          'User-Agent': userAgent,
+          deviceId: process.custom.DEVICE_ID,
+          deviceMode: 'desktop',
+          deviceOs: process.custom.PLATFORM,
         },
+      })
+
+      this.socket.on('unexpected-response', (_req, res) => {
+        const statusCode = res.statusCode || 0
+        logger.error({ text: 'WebSocket握手失败', data: { statusCode } })
+        res.resume()
+        if (statusCode === 401) {
+          this.isManualClose = true
+          this.clearTimers()
+          this.eventCallbacks.onUnauthorized?.()
+        }
       })
 
       this.socket.on('open', () => {

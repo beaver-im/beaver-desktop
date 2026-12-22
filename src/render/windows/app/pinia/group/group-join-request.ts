@@ -20,7 +20,7 @@
 import type { IGroupJoinRequestListRes } from 'commonModule/type/ajax/group'
 import { defineStore } from 'pinia'
 import Logger from 'renderModule/utils/logger'
-import { handleGroupJoinRequestApi } from 'renderModule/api/group'
+import { getGroupJoinRequestListApi, handleGroupJoinRequestApi } from 'renderModule/api/group'
 import { useContactStore } from '../contact/contact'
 
 const logger = new Logger('GroupJoinRequestStore')
@@ -87,15 +87,15 @@ export const useGroupJoinRequestStore = defineStore('groupJoinRequestStore', {
     /**
      * @description: 初始化加载群申请列表
      */
-    async init(page: number = 1, limit: number = 20) {
+    async init(page: number = 1, limit: number = 1000) {
       try {
-        const res = await electron.database.group.getAllGroupJoinRequests({
+        const res = await getGroupJoinRequestListApi({
           page,
           limit,
         })
 
-        this.groupJoinRequestList = res.list || []
-        this.totalCount = res.count || 0
+        this.groupJoinRequestList = res?.result?.list || []
+        this.totalCount = res?.result?.count || 0
         this.currentPage = page
         this.pageSize = limit
         return res
@@ -148,14 +148,14 @@ export const useGroupJoinRequestStore = defineStore('groupJoinRequestStore', {
 
       const nextPage = this.currentPage + 1
       try {
-        const res = await electron.database.group.getAllGroupJoinRequests({
+        const res = await getGroupJoinRequestListApi({
           page: nextPage,
           limit: this.pageSize,
         })
 
-        const newList = res.list || []
+        const newList = res?.result?.list || []
         this.groupJoinRequestList = [...this.groupJoinRequestList, ...newList]
-        this.totalCount = res.count || 0
+        this.totalCount = res?.result?.count || 0
         this.currentPage = nextPage
         return res
       }

@@ -18,17 +18,15 @@
  */
 
 /**
- * 通知列表的一行。
- * 申请类事件（friend_request / group_join_request）直接由 relation 域接口处理。
+ * 通讯录「通知」列表的一行。
+ * 数据来自好友验证、入群申请业务记录，同意/拒绝直接调 relation 域接口。
  */
 export interface INotificationItem {
-  /** 事件ID，列表 key */
+  /** 列表 key：friend:{verifyId} / group:{requestId} */
   id: string
-  /** 事件类型，如 friend_request_accept / group_join_accept / group_left */
-  eventType: string
-  /** 事件分类：social / group / moment */
-  category: string
-  /** 触发方昵称，系统类事件为空 */
+  /** 业务类型 */
+  eventType: 'friend_verify' | 'group_join_request'
+  /** 触发方昵称 */
   name: string
   /** 触发方头像 */
   avatar?: string
@@ -38,12 +36,14 @@ export interface INotificationItem {
   desc: string
   /** 展示用时间 */
   time: string
+  /** 排序用时间戳（秒） */
+  createdAt: number
   /** 关联群ID，用于点击跳转会话 */
   groupId?: string
-  /** 申请类事件的处理类型（好友申请 / 入群申请） */
+  /** 申请处理类型 */
   actionKind?: 'friend' | 'group'
-  /** 申请类事件对应的业务记录ID（verifyId / requestId） */
+  /** 业务记录ID */
   actionRefId?: string | number
-  /** 申请处理状态：0待处理 1已同意 2已拒绝 -1已处理 */
+  /** 申请处理状态：0待处理 1已同意 2已拒绝 */
   actionStatus?: number
 }

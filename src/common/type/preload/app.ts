@@ -51,10 +51,6 @@ export interface IAppModule {
    */
   rootPath: string
   /**
-   * @description: 应用的 token。
-   */
-  token: string | undefined
-  /**
    * @description: 应用的设备唯一标识。
    */
   devicedId: string | undefined

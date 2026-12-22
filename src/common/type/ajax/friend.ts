@@ -25,7 +25,7 @@ export interface IValidInfo {
   nickName: string
   userId: string
   status: number
-  createdAt: string
+  createdAt: number
 }
 
 export interface IValidListRes {

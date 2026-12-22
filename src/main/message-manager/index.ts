@@ -20,6 +20,8 @@
 import { NotificationAppLifecycleCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { dataSyncManager } from 'mainModule/datasync/manager.ts'
 import { sendMainNotification } from 'mainModule/ipc/main-to-render'
+import authHandler from 'mainModule/ipc/render-to-main/auth'
+import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger'
 
 const logger = new Logger('MessageManager')
@@ -54,6 +56,7 @@ class MessageManager {
       onDisconnect: this.onWsDisconnect.bind(this),
       onReconnectFailed: this.onWsReconnectFailed.bind(this),
       onError: this.onWsError.bind(this),
+      onUnauthorized: this.onWsUnauthorized.bind(this),
     })
   }
 
@@ -128,6 +131,12 @@ class MessageManager {
     })
 
     logger.info({ text: 'WebSocket 断开连接，开始重连' })
+  }
+
+  private onWsUnauthorized() {
+    if (!store.get('userInfo')?.token)
+      return
+    void authHandler.handleLogout()
   }
 
   /**

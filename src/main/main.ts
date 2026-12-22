@@ -72,6 +72,7 @@ import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 import trayHandler from './application/tray'
 import cacheManager from './cache'
 import { initCustom, loadConfigs } from './config'
+import { authenticationApi } from './api/auth'
 import ipcManager from './ipc'
 import authHandler from './ipc/render-to-main/auth'
 import messageManager from './message-manager'
@@ -115,7 +116,11 @@ class Main {
     // 启动本地 HTTP 服务（用于第三方网页检测登录状态）
     if (store.get('userInfo')?.token) {
       logger.info({ text: '检测到登录态，初始化登录状态' })
-      authHandler.handleLogin()
+      const res = await authenticationApi()
+      if (res.code !== 0) {
+        logger.info({ text: '登录态已失效，回到登录窗口', data: { code: res.code, msg: res.msg } })
+        authHandler.handleLogout()
+      }
     }
     else {
       logger.info({ text: '未检测到登录态，初始化登出状态' })

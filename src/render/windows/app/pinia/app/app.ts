@@ -21,7 +21,9 @@ import type { AppLifecycleStatus } from 'commonModule/type/preload/notification'
 import { defineStore } from 'pinia'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
 import { useFriendStore } from 'renderModule/windows/app/pinia/friend/friend'
+import { useFriendVerifyStore } from 'renderModule/windows/app/pinia/friend/friend-verify'
 import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
+import { useGroupJoinRequestStore } from 'renderModule/windows/app/pinia/group/group-join-request'
 import { useCircleStore } from '../circle/circle'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useContactStore } from '../contact/contact'
@@ -91,8 +93,10 @@ export const useAppStore = defineStore('useAppStore', {
     async loadAllStoreData() {
       const userStore = useUserStore()
       const friendStore = useFriendStore()
+      const friendVerifyStore = useFriendVerifyStore()
       const conversationStore = useConversationStore()
       const groupStore = useGroupStore()
+      const groupJoinRequestStore = useGroupJoinRequestStore()
       const circleStore = useCircleStore()
       const updateStore = useUpdateStore()
       const contactStore = useContactStore()
@@ -104,8 +108,10 @@ export const useAppStore = defineStore('useAppStore', {
         { name: 'user', init: () => userStore.init() },
         { name: 'contact', init: () => contactStore.init() },
         { name: 'friend', init: () => friendStore.init() },
+        { name: 'friendVerify', init: () => friendVerifyStore.init() },
         { name: 'conversation', init: () => conversationStore.init() },
         { name: 'group', init: () => groupStore.init() },
+        { name: 'groupJoinRequest', init: () => groupJoinRequestStore.init() },
         { name: 'circle', init: () => circleStore.init() },
         { name: 'update', init: () => updateStore.init() },
         { name: 'emoji', init: () => emojiStore.init() },

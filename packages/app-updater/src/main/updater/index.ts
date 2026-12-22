@@ -79,6 +79,8 @@ class AutoUpdaterService {
       url: feedUrl,
       requestHeaders: {
         deviceId: process.custom.DEVICE_ID,
+        deviceMode: 'desktop',
+        deviceOs: process.custom.PLATFORM,
         version: app.getVersion(),
       },
     })
@@ -103,6 +105,8 @@ class AutoUpdaterService {
       return
     this.updater.requestHeaders = {
       deviceId: process.custom.DEVICE_ID,
+      deviceMode: 'desktop',
+      deviceOs: process.custom.PLATFORM,
       version: app.getVersion(),
     }
   }

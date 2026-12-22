@@ -24,7 +24,6 @@ function parseAdditionalArguments() {
   let params = {
     appRootPath: '',
     env: 'prod' as 'prod' | 'test' | 'dev',
-    token: undefined as string | undefined,
     devicedId: undefined as string | undefined,
     deviceMode: 'desktop' as const,
     deviceOs: 'windows' as 'windows' | 'macos' | 'linux',
@@ -53,7 +52,6 @@ const appParsedArgs = parseAdditionalArguments()
 export const appModule: IAppModule = {
   versions: process.versions,
   rootPath: appParsedArgs.appRootPath,
-  token: appParsedArgs.token,
   env: appParsedArgs.env,
   devicedId: appParsedArgs.devicedId,
   deviceMode: appParsedArgs.deviceMode,

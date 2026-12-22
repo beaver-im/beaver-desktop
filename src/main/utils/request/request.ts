@@ -19,8 +19,9 @@
 
 import type { AxiosError, AxiosRequestConfig } from 'axios'
 import axios from 'axios'
-import Logger from 'mainModule/utils/logger/index'
 import { v4 as uuidV4 } from 'uuid'
+import authHandler from 'mainModule/ipc/render-to-main/auth'
+import Logger from 'mainModule/utils/logger/index'
 import { getCommonParams } from '../config/header'
 
 const logger = new Logger('ajax')
@@ -75,7 +76,10 @@ baseRequest.interceptors.response.use(
   (response) => {
     return response.data
   },
-  (error) => {
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      authHandler.handleLogout()
+    }
     return Promise.reject(error)
   },
 )

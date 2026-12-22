@@ -69,7 +69,7 @@ export const useFriendVerifyStore = defineStore('friendVerifyStore', {
         page: 1,
         limit: 1000,
       })
-      this.friendVerifyList = res.result.list || []
+      this.friendVerifyList = res?.result?.list || []
     },
 
     /**
@@ -81,26 +81,8 @@ export const useFriendVerifyStore = defineStore('friendVerifyStore', {
       }
 
       try {
-        // 提取用户ID列表
-        const verifyIds = updatedVerifies.map(v => v.verifyId)
-
-        // 使用验证记录ID列表查询获取最新的验证数据
-        const result = await electron.database.friend.getValidByIds({
-          verifyIds,
-        })
-
-        // 更新friend verify store
-        for (const verify of result.list) {
-          const index = this.friendVerifyList.findIndex(v => v.userId === verify.userId)
-          if (index !== -1) {
-            this.friendVerifyList[index] = verify
-          }
-          else {
-            this.friendVerifyList.push(verify)
-          }
-        }
-
-        return result.list
+        await this.init()
+        return this.friendVerifyList
       }
       catch (error) {
         logger.error({ text: '根据用户ID列表更新好友验证信息失败', data: { error: (error as Error)?.message } })

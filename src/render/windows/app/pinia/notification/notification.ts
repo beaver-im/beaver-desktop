@@ -28,8 +28,8 @@ export interface INotificationSummary {
   byCat?: Array<{ category: string, unread: number }>
 }
 
-// 与后端 notifyconst.Category* 对齐：只有 social / group / moment 三类
-const DEFAULT_CATEGORIES = ['social', 'group', 'moment']
+// 通讯录申请不再走通知分类未读；朋友圈仍用 moment
+const DEFAULT_CATEGORIES = ['moment']
 
 export const useNotificationStore = defineStore('useNotificationStore', {
   state: () => ({
@@ -47,7 +47,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
 
   actions: {
     /**
-     * 初始化未读数据（三类都统计：好友入口取 social/group，朋友圈入口取 moment）
+     * 初始化未读数据（朋友圈入口取 moment）
      */
     async init(categories: string[] = DEFAULT_CATEGORIES) {
       this.reset()

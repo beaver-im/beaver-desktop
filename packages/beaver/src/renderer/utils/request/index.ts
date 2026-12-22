@@ -18,17 +18,14 @@ function getElectron(): any {
   return (globalThis as any).electron || (globalThis as any).window?.electron
 }
 
-let cachedToken = ''
-
-const ensureTokenLoaded = async (): Promise<void> => {
-  if (cachedToken)
-    return
+const readToken = async (): Promise<string> => {
   try {
     const userInfo = await getElectron()?.storage?.getAsync?.('userInfo')
-    cachedToken = userInfo?.token || ''
+    return userInfo?.token || ''
   }
   catch (error) {
     logger.warn({ text: '获取token失败', data: { error: (error as Error)?.message } })
+    return ''
   }
 }
 
@@ -45,9 +42,6 @@ const baseRequest = axios.create({
 
 baseRequest.interceptors.request.use(
   async (config) => {
-    if (!cachedToken)
-      await ensureTokenLoaded()
-
     const app = getElectron()?.app
     config.headers = {
       timestamp: `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`,
@@ -56,7 +50,7 @@ baseRequest.interceptors.request.use(
       deviceMode: app?.deviceMode,
       deviceOs: app?.deviceOs,
       version: app?.version,
-      token: cachedToken,
+      token: await readToken(),
       ...(config.headers || {}),
     } as any
 
@@ -70,7 +64,11 @@ baseRequest.interceptors.request.use(
 
 baseRequest.interceptors.response.use(
   response => response.data,
-  error => Promise.reject(error),
+  async (error: AxiosError) => {
+    if (error.response?.status === 401)
+      await getElectron()?.auth?.logout?.()
+    return Promise.reject(error)
+  },
 )
 
 /** 渲染进程 ajax */
