@@ -59,8 +59,10 @@ class CallMessageRouter {
         this.handleAccepted(payload)
         break
       case 'RTC_HANGUP':
-      case 'RTC_CANCEL':
         this.handleHangup(payload)
+        break
+      case 'RTC_CANCEL':
+        this.handleCancel(payload)
         break
       case 'RTC_REJECT':
         this.handleRejected(payload)
@@ -80,6 +82,7 @@ class CallMessageRouter {
         roomId: data.roomId,
       },
       callType: data.callType, // 1-私聊, 2-群聊
+      callMode: data.callMode === 2 ? 'video' : 'audio',
       callerId: data.callerId,
       userId: data.userId, // [新增] 告知是谁被邀请了
       conversationId: data.conversationId || '',
@@ -90,6 +93,7 @@ class CallMessageRouter {
     sendMainNotification('call', NotificationModule.CALL, NotificationCallCommand.CALL_INVITE, {
       roomInfo: { roomId: data.roomId },
       userId: data.userId,
+      callMode: data.callMode === 2 ? 'video' : 'audio',
       status: data.status || 1
     })
 
@@ -134,6 +138,22 @@ class CallMessageRouter {
     })
 
     logger.info({ text: '通话已挂断/取消', data })
+  }
+
+  /**
+   * 处理呼叫取消 / 振铃超时（与挂断区分，便于窗口直接收起而不重复调用 hangup）
+   */
+  private handleCancel(data: any) {
+    const payload = {
+      ...data,
+      roomInfo: { roomId: data.roomId },
+    }
+    sendMainNotification('call', NotificationModule.CALL, NotificationCallCommand.CALL_CANCELLED, payload)
+    sendMainNotification('call-incoming', NotificationModule.CALL, NotificationCallCommand.CALL_CANCELLED, payload)
+    sendMainNotification('app', NotificationModule.CALL, NotificationCallCommand.CALL_ENDED, {
+      roomInfo: { roomId: data.roomId },
+    })
+    logger.info({ text: '通话已取消/超时', data })
   }
 
   /**

@@ -30,6 +30,13 @@ const logger = new Logger('ChatMessageReceiver')
  */
 class MessageReceiver {
   /**
+   * 通话锚点状态原地更新（增量事件，不占 seq）
+   */
+  async applyCallAnchorPatch(conversationId: string, body: any) {
+    await messageBusiness.applyCallAnchorPatch(conversationId, body)
+  }
+
+  /**
    * 处理消息更新通知
    * 只处理 messages 表的更新
    */

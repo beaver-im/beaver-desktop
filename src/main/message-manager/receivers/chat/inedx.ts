@@ -69,6 +69,11 @@ class ChatMessageRouter {
         await this.messageMediaReceiver.handleTableUpdates(wsMessage.data.body)
         break
 
+      // 通话锚点状态原地更新（不占 seq、不产生未读）
+      case 'chat_message_call_status_receive':
+        await this.messageReceiver.applyCallAnchorPatch(wsMessage.conversationId || data.conversationId, data.body)
+        break
+
       // 流式增量。不落库，转给窗口按 streamId 拼接。
       case WsType.CHAT_MESSAGE_STREAM_RECEIVE:
         streamReceiver.handle(data)

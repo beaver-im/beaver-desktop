@@ -417,6 +417,44 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
 
 
   /**
+   * 通话锚点状态原地更新（不占 seq、不产生未读）。
+   * 服务端通过 chat_message_call_status_receive 增量事件下发，终态幂等不回退。
+   */
+  async applyCallAnchorPatch(conversationId: string, body: {
+    messageId?: string
+    status?: number
+    duration?: number
+    callMode?: number
+    msgPreview?: string
+  }) {
+    const { messageId, status, duration, callMode, msgPreview } = body || {}
+    if (!messageId || !conversationId || !status || status < 2)
+      return
+
+    const existing = await dBServiceMessage.getById(messageId)
+    if (!existing || existing.conversationId !== conversationId)
+      return
+
+    const msg = typeof existing.msg === 'string' ? JSON.parse(existing.msg) : existing.msg
+    if (msg?.type !== 9 || !msg?.callMsg || msg.callMsg.status >= 2)
+      return
+
+    msg.callMsg.status = status
+    msg.callMsg.duration = duration ?? msg.callMsg.duration ?? 0
+    if (callMode)
+      msg.callMsg.callMode = callMode
+
+    const preview = msgPreview || existing.msgPreview || ''
+    await dBServiceMessage.updateContent(messageId, msg, preview)
+
+    const [formatted] = await this.formatChatMessages([{ ...existing, msg, msgPreview: preview }])
+    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
+      conversationId,
+      message: formatted,
+    })
+  }
+
+  /**
    * 这里的同步逻辑是基于会话的具体版本来同步的
    */
   async syncMessagesByVersion(conversationId: string, version: number) {

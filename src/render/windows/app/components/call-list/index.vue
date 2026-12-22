@@ -42,7 +42,7 @@
               <img class="avatar" :src="call.callerAvatar || defaultAvatar" alt="">
               <div class="info">
                 <div class="name">{{ call.callerName || '未知用户' }}</div>
-                <div class="status">正在呼叫...</div>
+                <div class="status">{{ call.callMode === 'video' ? '视频通话' : '语音通话' }} · 正在呼叫...</div>
               </div>
               <div class="actions">
                 <span class="action-btn accept" @click.stop="handleQuickAccept(call)" title="接听">✓</span>
@@ -104,7 +104,7 @@ export default defineComponent({
           callType: call.callType,
           callerId: call.callerId,
           conversationId: call.conversationId,
-          callMode: 'audio',
+          callMode: call.callMode,
           role: 'callee',
           windowType: 'incoming'
         }
@@ -123,7 +123,7 @@ export default defineComponent({
           callType: call.callType,
           callerId: call.callerId,
           conversationId: call.conversationId,
-          callMode: 'audio',
+          callMode: call.callMode,
           role: 'callee',
           autoAccept: true
         }
@@ -154,7 +154,7 @@ export default defineComponent({
           callType: call.callType,
           callerId: call.callerId,
           conversationId: call.conversationId,
-          callMode: 'audio',
+          callMode: call.callMode,
           role: call.status === 'calling' ? 'caller' : 'callee'
         }
       })

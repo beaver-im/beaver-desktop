@@ -17,9 +17,18 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
+/** 后端 ParticipantStatus：1-呼叫中 2-已接听 3-已拒绝 4-超时未接 5-已离开 */
 export interface IParticipant {
   userId: string
-  status: 'calling' | 'joined' | 'left' | 'rejected' | 'busy'
+  status: 'calling' | 'joined' | 'left' | 'rejected' | 'timeout'
+}
+
+/** 后端 CallMode：1-语音 2-视频 */
+export type CallMode = 'audio' | 'video'
+
+export const callModeLabel = (mode?: CallMode | string | number): string => {
+  if (mode === 2 || mode === 'video') return '视频'
+  return '语音'
 }
 
 // 获取通话令牌请求

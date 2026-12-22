@@ -32,6 +32,7 @@ class CallNotificationManager {
   async processCallInvite(data: {
     roomInfo: { roomId: string }
     callType: number // 1-私聊, 2-群聊
+    callMode?: 'audio' | 'video'
     callerId: string
     conversationId: string
     timestamp: number
@@ -48,6 +49,7 @@ class CallNotificationManager {
     callListStore.addIncomingCall({
       roomId: roomId,
       callType: data.callType === 1 ? 'private' : 'group',
+      callMode: data.callMode === 'video' ? 'video' : 'audio',
       callerId: data.callerId,
       conversationId: data.conversationId,
       timestamp: data.timestamp || Date.now()
@@ -66,6 +68,7 @@ class CallNotificationManager {
   private openIncomingWindow(data: {
     roomInfo: { roomId: string }
     callType: number
+    callMode?: 'audio' | 'video'
     callerId: string
     conversationId: string
   }) {
@@ -84,7 +87,7 @@ class CallNotificationManager {
         callType: data.callType === 1 ? 'private' : 'group',
         callerId: data.callerId,
         conversationId: data.conversationId,
-        callMode: 'audio',
+        callMode: data.callMode === 'video' ? 'video' : 'audio',
         role: 'callee',
         autoAccept: false,
         // 传递当前通话状态

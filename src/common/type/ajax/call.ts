@@ -17,9 +17,10 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
+/** 后端 ParticipantStatus：1-呼叫中 2-已接听 3-已拒绝 4-超时未接 5-已离开 */
 export interface IParticipant {
   userId: string
-  status: 'calling' | 'joined' | 'left' | 'rejected' | 'busy'
+  status: 'calling' | 'joined' | 'left' | 'rejected' | 'timeout'
 }
 
 // 发起音视频通话请求

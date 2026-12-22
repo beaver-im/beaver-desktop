@@ -22,6 +22,7 @@ import { defineStore } from 'pinia'
 export interface ICallItem {
   roomId: string
   callType: 'private' | 'group'
+  callMode: 'audio' | 'video'
   callerId: string
   conversationId: string
   callerName?: string

@@ -23,7 +23,7 @@
       <div class="caller-info">
         <div class="text-info">
           <div class="name">{{ callerInfo.name || '来电中...' }}</div>
-          <div class="desc">邀请您进行视频通话</div>
+          <div class="desc">邀请您进行{{ callModeLabel(incomingStore.callInfo.callMode) }}通话</div>
         </div>
       </div>
 
@@ -54,6 +54,7 @@
 import { defineComponent, onMounted, computed, ref } from 'vue'
 import { useIncomingStore } from '../../pinia/incoming'
 import { getCallTokenApi, hangupCallApi } from '../../../../api/call'
+import { callModeLabel } from '../../../../../common/type/ajax/call'
 import { CacheType } from '../../../../../common/type/cache/cache'
 import hangupIcon from '../../../../assets/image/call/hangup.svg'
 import acceptIcon from '../../../../assets/image/call/accept.svg'
@@ -142,14 +143,19 @@ export default defineComponent({
           });
 
           (window as any).electron?.window.closeWindow()
+        } else {
+          logger.error({ text: '接听通话失败', data: { roomId, msg: res.msg } })
+          ;(window as any).electron?.window.closeWindow()
         }
       } catch (error) {
         logger.error({ text: '接听流程异常', data: { error } })
+        ;(window as any).electron?.window.closeWindow()
       }
     }
 
     return {
       callerInfo,
+      callModeLabel,
       handleReject,
       handleAccept,
       showConfirm,

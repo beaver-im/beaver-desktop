@@ -29,8 +29,8 @@ export type CallMember = {
   userId: string
   nickName: string
   avatar: string
-  /** 成员状态：calling 呼叫中/等待接听，joined 已进房，left 已离开，rejected 已拒绝，busy 忙碌占线 */
-  status: 'calling' | 'joined' | 'left' | 'rejected' | 'busy'
+  /** 成员状态：calling 呼叫中/等待接听，joined 已进房，left 已离开，rejected 已拒绝，timeout 超时未接 */
+  status: 'calling' | 'joined' | 'left' | 'rejected' | 'timeout'
   /** 远程视频轨道 SID（LiveKit），仅远程有；本地轨道不用 sid */
   sid?: string
   /** 视频轨道（本地/远程共用，markRaw） */
@@ -108,7 +108,7 @@ export const usecallStore = defineStore('usecallStore', {
         1: 'calling',
         2: 'joined',
         3: 'rejected',
-        4: 'busy',
+        4: 'timeout',
         5: 'left'
       }
 

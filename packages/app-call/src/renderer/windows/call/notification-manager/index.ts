@@ -67,6 +67,9 @@ class NotificationManager {
 
       case NotificationCallCommand.CALL_INVITE:
         // 当自己邀请了别人，或者别人邀请了新人到本群聊房间时
+        if (data.callMode && callStore.baseInfo.callMode !== data.callMode) {
+          callStore.baseInfo.callMode = data.callMode
+        }
         if (data.userId) {
           callStore.upsertMember(data.userId, { status: 'calling' })
         }
@@ -85,10 +88,13 @@ class NotificationManager {
 
       case NotificationCallCommand.CALL_HANGUP:
       case NotificationCallCommand.CALL_CANCELLED:
-        if (data.userId && callStore.baseInfo.callType === 'group') {
+        // 无 userId 的取消/超时是服务端已结单广播，直接关窗，不再回填 hangup 接口。
+        if (!data.userId || command === NotificationCallCommand.CALL_CANCELLED) {
+          callManager.close()
+        } else if (callStore.baseInfo.callType === 'group') {
           callStore.upsertMember(data.userId, { status: 'left' })
         } else {
-          callManager.hangup()
+          callManager.close()
         }
         break
 

@@ -95,6 +95,14 @@ export class CallManager {
   }
 
   /**
+   * 被动结束：对端已挂断/取消/超时结单，仅清理本地房间并关窗，不再重复调用 hangup 接口。
+   */
+  close() {
+    this.room?.disconnect()
+    electron.window.closeWindow('call')
+  }
+
+  /**
    * 切换静音
    */
   async toggleMute() {

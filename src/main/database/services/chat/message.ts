@@ -147,6 +147,20 @@ class dBServiceMessage extends BaseService {
   }
 
   /**
+   * @description 原地更新消息正文与预览（通话锚点状态补丁，不占 seq、不产生未读）
+   */
+  async updateContent(messageId: string, msg: any, msgPreview: string): Promise<void> {
+    await this.db.update(chats)
+      .set({
+        msg: typeof msg === 'string' ? msg : JSON.stringify(msg),
+        msgPreview,
+        updatedAt: Math.floor(Date.now() / 1000),
+      })
+      .where(eq(chats.messageId as any, messageId as any))
+      .run()
+  }
+
+  /**
    * @description 获取单条消息
    */
   async getById(messageId: string): Promise<any> {
