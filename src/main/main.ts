@@ -121,6 +121,9 @@ class Main {
         logger.info({ text: '登录态已失效，回到登录窗口', data: { code: res.code, msg: res.msg } })
         authHandler.handleLogout()
       }
+      else {
+        await authHandler.handleLogin()
+      }
     }
     else {
       logger.info({ text: '未检测到登录态，初始化登出状态' })
