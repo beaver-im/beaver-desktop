@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -57,12 +57,30 @@ export class CallManager {
       // 1. 开始连接
       await this.room?.connect(liveKitUrl, roomToken)
 
-      // 2. 将本地用户加入在线列表（identity 与 storage 的 userId 一致）
-      if (this.room?.localParticipant) {
-        callStore.upsertMember(this.room.localParticipant.identity, { status: 'joined' })
+      // 2. 按通话模式发布本地音视频；本地成员状态与真实发布结果保持一致
+      const local = this.room?.localParticipant
+      if (local) {
+        const enableVideo = callStore.baseInfo.callMode === 'video'
+        await callStore.upsertMember(local.identity, {
+          status: 'joined',
+          isMuted: false,
+          isCameraOff: !enableVideo,
+        })
+        try {
+          await local.setMicrophoneEnabled(true)
+        } catch (e) {
+          logger.error({ text: '开启麦克风失败', data: e })
+          await callStore.updateMemberByUserId(local.identity, { isMuted: true })
+        }
+        if (enableVideo) {
+          try {
+            await local.setCameraEnabled(true)
+          } catch (e) {
+            logger.error({ text: '开启摄像头失败', data: e })
+            await callStore.updateMemberByUserId(local.identity, { isCameraOff: true })
+          }
+        }
       }
-
-
 
       // 3. 同步存量参与者和轨道
       this.syncExistingParticipants()

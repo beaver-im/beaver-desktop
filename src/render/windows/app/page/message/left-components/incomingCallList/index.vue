@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -30,9 +30,11 @@
 
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
-import { useCallListStore, ICallItem } from 'renderModule/windows/app/pinia/call-list'
+import { useCallListStore, type ICallItem } from 'renderModule/windows/app/pinia/call-list'
 import { useActiveCallStore } from 'renderModule/windows/app/pinia/active-call'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
+import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
+import { getCallTokenApi } from 'renderModule/api/call'
 import Logger from 'renderModule/utils/logger'
 
 const logger = new Logger('IncomingCallList')
@@ -43,6 +45,7 @@ export default defineComponent({
     const callListStore = useCallListStore()
     const activeCallStore = useActiveCallStore()
     const conversationStore = useConversationStore()
+    const userStore = useUserStore()
 
     // 获取需要显示的通话列表
     const displayCalls = computed(() => {
@@ -60,26 +63,56 @@ export default defineComponent({
       return call.callerName || '未知用户'
     }
 
-    // 点击列表项 - 打开确认窗口或回到通话窗口
-    const handleItemClick = (call: ICallItem) => {
+    // 点击列表项：来电打开确认窗口；已接通通话重新取令牌后进入通话窗口
+    const handleItemClick = async (call: ICallItem) => {
       logger.info({ text: '点击通话列表项', data: { call } })
-      // 打开 call-incoming 确认窗口
       const { isInCall, currentRoomId } = activeCallStore
 
-      // 如果已经在展示这个弹窗，可能只需 focus（这里简单处理为再次打开/置顶）
-      electron?.window.openWindow('call-incoming', {
-        width: 360,
-        height: 180,
-        params: {
-          roomId: call.roomId,
-          callerId: call.callerId,
-          callType: call.callType,
-          conversationId: call.conversationId,
-          // 传递当前活跃通话状态，用于 call-incoming 里的二次确认判断
-          hasActiveCall: isInCall,
-          activeCallRoomId: currentRoomId
+      if (call.status === 'incoming') {
+        electron?.window.openWindow('call-incoming', {
+          width: 360,
+          height: 180,
+          params: {
+            roomInfo: { roomId: call.roomId },
+            callType: call.callType,
+            callerId: call.callerId,
+            conversationId: call.conversationId,
+            callMode: call.callMode,
+            role: 'callee',
+            autoAccept: false,
+            hasActiveCall: isInCall,
+            activeCallRoomId: currentRoomId
+          }
+        })
+        return
+      }
+
+      try {
+        const res = await getCallTokenApi({ roomId: call.roomId })
+        if (res.code !== 0) {
+          logger.error({ text: '重新进入通话失败', data: { roomId: call.roomId, msg: res.msg } })
+          return
         }
-      })
+        const { roomToken, liveKitUrl, participants } = res.result
+        const callerId = call.callerId || userStore.getUserId
+        electron?.window.openWindow('call', {
+          width: 1000,
+          height: 640,
+          params: {
+            roomInfo: { roomId: call.roomId, roomToken, liveKitUrl },
+            baseInfo: {
+              callMode: call.callMode,
+              callerId,
+              conversationId: call.conversationId,
+              callType: call.callType,
+              role: userStore.getUserId === callerId ? 'caller' : 'callee'
+            },
+            participants: participants || []
+          }
+        })
+      } catch (error) {
+        logger.error({ text: '重新进入通话异常', data: { roomId: call.roomId, error } })
+      }
     }
 
     return {

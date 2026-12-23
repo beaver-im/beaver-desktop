@@ -1,6 +1,6 @@
 # Beaver IM Desktop
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
 [![Electron](https://img.shields.io/badge/Electron-44.x-green.svg)](https://electronjs.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
@@ -140,7 +140,7 @@
 
 ## 开源协议与免责声明
 
-本项目基于 [MIT](LICENSE) 协议开源，详见 [LICENSE](LICENSE)。
+本项目基于 [Apache-2.0](LICENSE) 协议开源，详见 [LICENSE](LICENSE)。
 
 使用要点（摘要）：
 

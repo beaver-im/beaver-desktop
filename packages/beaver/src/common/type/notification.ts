@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  */
@@ -109,6 +109,10 @@ export enum NotificationCallCommand {
    * 通话取消 (未接前取消)
    */
   CALL_CANCELLED = 'callCancelled',
+  /**
+   * 单个参与者振铃超时（群聊仅更新该成员，不关闭整场）
+   */
+  CALL_TIMEOUT = 'callTimeout',
   /**
    * 流程结束 (App 列表移除)
    */

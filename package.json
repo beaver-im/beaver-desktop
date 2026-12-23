@@ -6,7 +6,7 @@
   "packageManager": "pnpm@10.12.4",
   "description": "beaverIM",
   "author": "Robert",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "pnpm run dev:desktop",
