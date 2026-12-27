@@ -19,15 +19,13 @@
 
 import type { INotificationPayload, NotificationModule } from 'commonModule/type/preload/notification'
 import { NotificationChatCommand } from 'commonModule/type/preload/notification'
-
 import Logger from 'renderModule/utils/logger'
-// 导入聊天模块的通知处理器
-import conversationNotificationManager from './conversation'
+import chatStateSync from './chat-state'
 import messageMediaNotificationManager from './message-media'
 import messageNotificationManager from './message'
-import userConversationNotificationManager from './user-conversation'
 
 const logger = new Logger('聊天模块通知路由器')
+
 /**
  * @description: 聊天模块通知路由器
  */
@@ -41,22 +39,18 @@ class ChatNotificationRouter {
       data: params,
     })
 
-    // 处理标准通知命令
     switch (params.command) {
-      case NotificationChatCommand.CONVERSATION_UPDATE:
-        await conversationNotificationManager.processConversationUpdate(params.data)
+      case NotificationChatCommand.CHAT_STATE_CHANGED:
+        await chatStateSync.processChatStateChanged(params.data)
         break
-      case NotificationChatCommand.MESSAGE_UPDATE:
-        await messageNotificationManager.processMessageUpdate(params.data)
-        break
-      case NotificationChatCommand.USER_CONVERSATION_UPDATE:
-        await userConversationNotificationManager.processUserConversationUpdate(params.data)
+      case NotificationChatCommand.MESSAGE_PATCH:
+        messageNotificationManager.processMessagePatch(params.data)
         break
       case NotificationChatCommand.MESSAGE_MEDIA_UPDATE:
         await messageMediaNotificationManager.processMessageMediaUpdate(params.data)
         break
       case NotificationChatCommand.MESSAGE_STREAM:
-        await messageNotificationManager.processMessageStream(params.data)
+        messageNotificationManager.processMessageStream(params.data)
         break
       default:
         logger.warn({ text: '未知的聊天通知命令', data: { command: params.command } })

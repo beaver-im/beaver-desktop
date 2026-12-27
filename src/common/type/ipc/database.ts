@@ -56,6 +56,7 @@ export enum DataChatCommand {
   DELETE_MESSAGES = 'chat:deleteMessages',
   GET_MESSAGE_MEDIA_IDS = 'chat:getMessageMediaIds',
   HIDE_CONVERSATION = 'chat:hideConversation',
+  MARK_CONVERSATION_READ = 'chat:markConversationRead',
 }
 
 export enum DataEmojiCommand {

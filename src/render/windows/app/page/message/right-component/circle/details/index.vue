@@ -19,7 +19,7 @@
 
 <template>
   <CircleDetails
-    :visible="visible"
+    v-if="visible"
     :circle-id="circleId"
     @close="$emit('close')"
     @quit="$emit('quit')"

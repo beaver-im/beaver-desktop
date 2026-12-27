@@ -17,7 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { and, eq, gte, lte } from 'drizzle-orm'
+import { and, eq, gte, lt, lte } from 'drizzle-orm'
 import { chatUserConversations } from 'mainModule/database/tables/chat/user-conversation'
 import { BaseService } from '../base'
 import Logger from 'mainModule/utils/logger';
@@ -95,6 +95,7 @@ class ChatUserConversation extends BaseService {
       .where(and(
         eq(chatUserConversations.userId, req.userId as any),
         eq(chatUserConversations.conversationId, req.conversationId as any),
+        lt(chatUserConversations.userReadSeq, req.readSeq as any),
       ))
       .run()
     return { success: true }

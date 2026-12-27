@@ -105,6 +105,10 @@ export interface IDatabaseModule {
      * 从本地列表隐藏会话
      */
     hideConversation(params: { conversationId: string }): Promise<{ success: boolean }>
+    /**
+     * 标记会话已读（主进程以本地 maxSeq 为权威同步服务端并落库）
+     */
+    markConversationRead(params: { conversationId: string }): Promise<{ success: boolean }>
   }
   group: {
     getGroupList(params: IGetGroupListReq): Promise<IGroupListRes>

@@ -64,6 +64,10 @@ export interface IConversationItem {
    */
   version: number
   /**
+   * @description: 会话消息最大序列号（主进程本地库权威值，用于精确补齐消息与计算未读）
+   */
+  maxSeq: number
+  /**
    * @description: 未读消息数
    */
   unreadCount: number

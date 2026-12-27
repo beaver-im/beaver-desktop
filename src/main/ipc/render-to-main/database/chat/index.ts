@@ -20,6 +20,7 @@
 import type { ICommonHeader } from 'commonModule/type/ajax/common'
 import { DataChatCommand } from 'commonModule/type/ipc/database'
 import conversationBusiness from 'mainModule/business/chat/conversation'
+import chatSyncCoordinator from 'mainModule/business/chat/chat-sync-coordinator'
 import messageBusiness from 'mainModule/business/chat/message'
 import dbServiceChatUserConversation from 'mainModule/database/services/chat/user-conversation'
 import dbServiceChatMessageMedia from 'mainModule/database/services/chat/message-media'
@@ -60,6 +61,12 @@ class ChatHandler {
           settings: { isHidden: 1 },
         })
         return { success: true }
+      case DataChatCommand.MARK_CONVERSATION_READ: {
+        const result = await conversationBusiness.markConversationRead(header.userId, data.conversationId)
+        if (result.changed)
+          chatSyncCoordinator.notifyStateChanged([data.conversationId])
+        return { success: result.success }
+      }
       default:
         throw new Error('聊天数据库命令处理失败ChatHandler')
     }

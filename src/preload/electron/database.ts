@@ -137,6 +137,12 @@ export const databaseModule: IDatabaseModule = {
         data: params,
       })
     },
+    markConversationRead: async (params: { conversationId: string }): Promise<{ success: boolean }> => {
+      return await ipcRenderManager.invoke(IEvent.RenderToMainSyncMsg, DatabaseCommand.CHAT, {
+        command: DataChatCommand.MARK_CONVERSATION_READ,
+        data: params,
+      })
+    },
   },
   group: {
     getGroupList: async (params: IGetGroupListReq): Promise<IGroupListRes> => {

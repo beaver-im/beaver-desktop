@@ -24,6 +24,8 @@ import type {
   IGetConversationsListByIdsRes,
   IGetUserConversationSettingsListByIdsReq,
   IGetUserConversationSettingsListByIdsRes,
+  IUpdateReadSeqReq,
+  IUpdateReadSeqRes,
 } from 'commonModule/type/ajax/chat'
 import { getBaseUrl } from 'commonModule/config'
 import ajax from 'mainModule/utils/request/request'
@@ -58,5 +60,16 @@ export const getUserConversationSettingsListByIdsApi = (data: IGetUserConversati
     method: 'POST',
     data,
     url: `${getBaseUrl()}/beaver/api/message/chat/v1/get_user_conversation_settings_list_by_ids`,
+  })
+}
+
+/**
+ * @description: 同步已读游标到服务端
+ */
+export const updateReadSeqApi = (data: IUpdateReadSeqReq) => {
+  return ajax<IUpdateReadSeqRes>({
+    method: 'POST',
+    data,
+    url: `${getBaseUrl()}/beaver/api/message/chat/v1/update_read_seq`,
   })
 }
