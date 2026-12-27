@@ -45,7 +45,7 @@
         <!-- 已撤回消息 -->
         <RecalledMessage v-if="message.msg.type === 10" :msg="message.msg" :sender="(message.sender as any)" />
         <!-- 文本消息组件 -->
-        <TextMessage v-else-if="message.msg.type === 1" :msg="message.msg" />
+        <TextMessage v-else-if="message.msg.type === 1" :msg="message.msg" :group-id="currentGroupId" />
         <!-- 图片消息组件 -->
         <ImageMessage v-else-if="message.msg.type === 2 && message.msg.imageMsg" :msg="message.msg" />
         <!-- 视频消息组件 -->
@@ -103,6 +103,7 @@ import ContextMenu from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { ChatCore } from 'renderModule/core/message/index'
 import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
+import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
@@ -154,6 +155,8 @@ export default defineComponent({
     const userStore = useUserStore()
     const messageStore = useMessageStore()
     const messageViewStore = useMessageViewStore()
+    const conversationStore = useConversationStore()
+    const groupStore = useGroupStore()
     const messageContainer = ref<HTMLElement | null>(null)
     // 右键菜单相关状态
     const contextMenuVisible = ref(false)
@@ -171,6 +174,15 @@ export default defineComponent({
       const history = messageStore.getChatHistory(currentId)
       const drafts = messageStore.getStreamDrafts(currentId)
       return drafts.length ? [...history, ...drafts] : history
+    })
+
+    // 当前会话是群聊时解析出群 ID，供消息内 @ 高亮反查成员昵称
+    const currentGroupId = computed(() => {
+      const conversationId = messageViewStore.currentChatId
+      if (!conversationId || conversationStore.getConversationInfo(conversationId)?.chatType !== 2)
+        return ''
+      return groupStore.getGroupIdByConversationId(conversationId)
+        || (conversationId.startsWith('group_') ? conversationId.slice(6) : '')
     })
 
     // 多选模式下点击消息气泡区域切换选中状态
@@ -325,6 +337,7 @@ export default defineComponent({
       CacheType,
       MessageStatus,
       messages,
+      currentGroupId,
       userStore,
       messageViewStore,
       messageContainer,

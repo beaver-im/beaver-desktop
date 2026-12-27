@@ -17,7 +17,7 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { and, eq, gte, lt, lte } from 'drizzle-orm'
+import { and, eq, gte, inArray, lt, lte } from 'drizzle-orm'
 import { chatUserConversations } from 'mainModule/database/tables/chat/user-conversation'
 import { BaseService } from '../base'
 import Logger from 'mainModule/utils/logger';
@@ -74,6 +74,7 @@ class ChatUserConversation extends BaseService {
             isPinned: userConversation.isPinned,
             isMuted: userConversation.isMuted,
             userReadSeq: userConversation.userReadSeq,
+            atSeq: userConversation.atSeq,
             version: userConversation.version,
             updatedAt: userConversation.updatedAt,
           },

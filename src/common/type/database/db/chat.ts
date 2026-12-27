@@ -77,6 +77,7 @@ export interface IDBChatUserConversation {
   isPinned?: number
   isMuted?: number
   userReadSeq?: number
+  atSeq?: number
   version?: number
   createdAt?: number
   updatedAt?: number

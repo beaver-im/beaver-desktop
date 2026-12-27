@@ -87,6 +87,7 @@ class ConversationBusiness {
             isPinned: uc.isPinned || 0,
             isMuted: uc.isMuted || 0,
             userReadSeq: uc.userReadSeq || 0,
+            atSeq: uc.atSeq || 0,
             version: uc.version || 0,
           }
         })
@@ -261,6 +262,7 @@ class ConversationBusiness {
           version: conv.version || 0,
           unreadCount,
           isMuted: conv.isMuted === 1,
+          hasMention: (conv.atSeq || 0) > (conv.userReadSeq || 0),
         }
       })
 
@@ -422,6 +424,7 @@ class ConversationBusiness {
       maxSeq: meta.maxSeq || 0,
       unreadCount, // 使用计算出的未读数
       isMuted: userConversation.isMuted === 1,
+      hasMention: (userConversation.atSeq || 0) > (userConversation.userReadSeq || 0),
     }
 
     return mergedConversation

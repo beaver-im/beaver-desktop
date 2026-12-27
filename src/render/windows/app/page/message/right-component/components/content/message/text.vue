@@ -41,10 +41,15 @@ import type { IMessageMsg } from 'commonModule/type/ws/message-types'
 import Message from '@beaver-im/beaver-ui/message'
 import PreviewDialog from './card/components/previewDialog.vue'
 import { emojiMap } from 'renderModule/windows/app/utils/emoji'
-import { computed, defineComponent, type PropType, ref } from 'vue'
+import { useGroupMemberStore } from 'renderModule/windows/app/pinia/group/group-member'
+import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
+import { computed, defineComponent, type PropType, ref, watch } from 'vue'
 import Logger from 'renderModule/utils/logger'
 
 const logger = new Logger('TextMessage')
+
+// 已触发成员加载的群，避免同一批消息重复查询
+const requestedGroups = new Set<string>()
 
 function escapeHtml(text: string) {
   return text
@@ -52,6 +57,33 @@ function escapeHtml(text: string) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * 在原始文本上按精确的 `@昵称` token 替换为高亮 span，非提及部分保持转义输出。
+ * 匹配要求 token 后是空白或文本结尾（发送时胶囊渲染固定跟一个空格）。
+ */
+function renderMentions(text: string, targets: Map<string, string>, selfId: string) {
+  const names = [...targets.keys()].sort((a, b) => b.length - a.length)
+  if (!names.length)
+    return escapeHtml(text)
+  const pattern = new RegExp(`@(?:${names.map(escapeRegExp).join('|')})(?=\\s|$)`, 'g')
+  let result = ''
+  let lastIndex = 0
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0
+    result += escapeHtml(text.slice(lastIndex, index))
+    const name = match[0].slice(1)
+    const target = targets.get(name)
+    const isMe = target === '__all__' || target === selfId
+    result += `<span class="message-mention${isMe ? ' is-me' : ''}">${escapeHtml(match[0])}</span>`
+    lastIndex = index + match[0].length
+  }
+  return result + escapeHtml(text.slice(lastIndex))
 }
 
 function parseInviteToken(raw: string): { kind: 'circle' | 'group', token: string } | null {
@@ -99,20 +131,59 @@ export default defineComponent({
       type: Object as PropType<IMessageMsg>,
       required: true,
     },
+    /** 群聊时传入所在群 ID，用于按 atUserIds 反查成员昵称做 @ 高亮 */
+    groupId: {
+      type: String,
+      default: '',
+    },
   },
   setup(props) {
     const previewVisible = ref(false)
     const previewCardType = ref(0)
     const previewId = ref('')
     const previewToken = ref('')
+    const groupMemberStore = useGroupMemberStore()
+    const userStore = useUserStore()
+
+    // 按需加载群成员（消息文本里的 @昵称 需要反查 atUserIds 对应昵称）
+    watch(
+      () => props.groupId,
+      (groupId) => {
+        if (!groupId || requestedGroups.has(groupId))
+          return
+        requestedGroups.add(groupId)
+        if (!groupMemberStore.getMembersByGroupId(groupId).length)
+          void groupMemberStore.init(groupId)
+      },
+      { immediate: true },
+    )
+
+    // 昵称 -> 目标 ID（'__all__' 表示 @所有人），只信任消息自带的 atUserIds / atAll
+    const mentionTargets = computed(() => {
+      const targets = new Map<string, string>()
+      const ids = props.msg?.atUserIds || []
+      if (props.groupId && ids.length) {
+        const members = groupMemberStore.getMembersByGroupId(props.groupId)
+        const nickById = new Map(members.map(m => [m.userId, m.nickName || m.userId]))
+        for (const id of ids) {
+          const name = nickById.get(id)
+          if (name)
+            targets.set(name, id)
+        }
+      }
+      if (props.msg?.atAll)
+        targets.set('所有人', '__all__')
+      return targets
+    })
 
     const formattedContent = computed(() => {
       const text = props.msg?.textMsg?.content
       if (!text)
         return ''
 
-      const escaped = escapeHtml(text)
-      const withEmojiEscaped = escaped.replace(/\[[^\]]+\]/g, (match) => {
+      const withMentions = renderMentions(text, mentionTargets.value, userStore.getUserId)
+
+      const withEmojiEscaped = withMentions.replace(/\[[^\]]+\]/g, (match) => {
         const emojiUrl = emojiMap(match)
         if (emojiUrl) {
           return `<img src="${emojiUrl}" alt="${match}" class="message-emoji" draggable="false" />`
@@ -190,5 +261,21 @@ export default defineComponent({
   text-decoration: underline;
   cursor: pointer;
   word-break: break-all;
+}
+
+:deep(.message-mention) {
+  display: inline;
+  padding: 1px 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  color: #F0642D;
+  background: #FFF0E8;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.is-me {
+    color: #FFFFFF;
+    background: #FF7D45;
+  }
 }
 </style>

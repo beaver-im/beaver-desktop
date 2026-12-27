@@ -31,6 +31,7 @@ export const chatUserConversations = sqliteTable('chat_user_conversations', {
   isPinned: integer('is_pinned').default(0), // 置顶
   isMuted: integer('is_muted').default(0), // 免打扰
   userReadSeq: integer('user_read_seq').default(0), // 用户已读游标
+  atSeq: integer('at_seq').default(0), // 最后一条 @我/@全体 消息的 seq
   version: integer('version').default(0), // 配置版本（基于ConversationID递增，从0开始）
   updatedAt: integer('updated_at').default(sql`(strftime('%s', 'now'))`),
 }) as unknown as IDBChatUserConversation

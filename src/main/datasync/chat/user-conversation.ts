@@ -119,6 +119,7 @@ class UserConversationSync {
             isPinned: uc.isPinned ? 1 : 0,
             isMuted: uc.isMuted ? 1 : 0,
             userReadSeq: uc.userReadSeq,
+            atSeq: uc.atSeq,
             version: uc.version,
             createdAt: uc.createdAt,
             updatedAt: uc.updatedAt,

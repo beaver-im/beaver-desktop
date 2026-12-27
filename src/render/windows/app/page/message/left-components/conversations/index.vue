@@ -47,6 +47,7 @@
           </div>
         </div>
         <div class="chat-preview">
+          <span v-if="chat.hasMention" class="mention-badge">[有人@我]</span>
           <span class="preview-text">{{ chat.msgPreview }}</span>
           <div class="chat-indicators">
             <div v-if="chat.unreadCount && !chat.isMuted" class="unread-badge">
@@ -202,7 +203,17 @@ export default defineComponent({
         justify-content: space-between;
         align-items: center;
 
+        .mention-badge {
+          flex-shrink: 0;
+          margin-right: 4px;
+          font-size: 11px;
+          font-weight: 600;
+          color: #FF7D45;
+        }
+
         .preview-text {
+          flex: 1;
+          min-width: 0;
           font-size: 12px;
           color: #B2BEC3;
           white-space: nowrap;

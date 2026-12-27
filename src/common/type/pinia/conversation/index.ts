@@ -75,4 +75,8 @@ export interface IConversationItem {
    * @description: 是否免打扰
    */
   isMuted: boolean
+  /**
+   * @description: 是否有未读的 @我/@全体 消息（atSeq > userReadSeq）
+   */
+  hasMention: boolean
 }

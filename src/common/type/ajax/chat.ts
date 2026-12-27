@@ -269,6 +269,10 @@ export interface IConversationInfoRes {
    * @description: 是否免打扰
    */
   isMuted: boolean
+  /**
+   * @description: 是否有未读的 @我/@全体 消息
+   */
+  hasMention?: boolean
 }
 
 // 最近聊天列表请求
@@ -504,6 +508,7 @@ export interface IUserConversationSettingById {
   isPinned: boolean // 是否置顶
   isMuted: boolean // 是否免打扰
   userReadSeq: number // 用户已读序列号
+  atSeq: number // 最后一条 @我/@全体 消息的序列号
   version: number // 版本号
   createdAt: number // 创建时间戳
   updatedAt: number // 更新时间戳

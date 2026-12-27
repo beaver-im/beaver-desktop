@@ -33,6 +33,7 @@ export const initChatUserConversationsTable = (sqlite: any) => {
       is_pinned INTEGER DEFAULT 0,
       is_muted INTEGER DEFAULT 0,
       user_read_seq INTEGER DEFAULT 0,
+      at_seq INTEGER DEFAULT 0,
       version INTEGER DEFAULT 0,
       created_at INTEGER DEFAULT (strftime('%s', 'now')),
       updated_at INTEGER DEFAULT (strftime('%s', 'now')),
@@ -45,6 +46,7 @@ export const initChatUserConversationsTable = (sqlite: any) => {
     'is_hidden INTEGER DEFAULT 0',
     'is_muted INTEGER DEFAULT 0',
     'user_read_seq INTEGER DEFAULT 0',
+    'at_seq INTEGER DEFAULT 0',
   ]
 
   fields.forEach((field) => {

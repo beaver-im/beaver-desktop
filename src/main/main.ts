@@ -117,12 +117,21 @@ class Main {
     if (store.get('userInfo')?.token) {
       logger.info({ text: '检测到登录态，初始化登录状态' })
       const res = await authenticationApi()
-      if (res.code !== 0) {
-        logger.info({ text: '登录态已失效，回到登录窗口', data: { code: res.code, msg: res.msg } })
-        authHandler.handleLogout()
+      if (res.code === 0) {
+        await authHandler.handleLogin()
+      }
+      else if (res.status === 401) {
+        // 401 已由请求拦截器触发登出，避免重复登出
+        logger.info({ text: '登录态已失效，回到登录窗口', data: { status: res.status } })
+      }
+      else if (res.code === -1) {
+        // 网络错误或服务端 5xx：服务不可用不等于登录态失效，保留本地登录态继续启动
+        logger.warn({ text: '认证接口不可用，保留登录态继续启动', data: { msg: res.msg, status: res.status } })
+        await authHandler.handleLogin()
       }
       else {
-        await authHandler.handleLogin()
+        logger.info({ text: '登录态已失效，回到登录窗口', data: { code: res.code, msg: res.msg } })
+        authHandler.handleLogout()
       }
     }
     else {

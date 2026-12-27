@@ -112,8 +112,10 @@ export interface ICardMsg {
 export interface IMessageMsg {
   type: number
   targetMsgId?: string
-  /** 群消息里 @ 到的用户 ID。服务端据此决定要不要叫醒数字伙伴 */
+  /** 群消息里 @ 到的用户 ID */
   atUserIds?: string[]
+  /** 群消息里 @全体成员（仅群主/管理员可发，由服务端校验） */
+  atAll?: boolean
   textMsg?: ITextMsg | null
   imageMsg?: IImageMsg | null
   videoMsg?: IVideoMsg | null

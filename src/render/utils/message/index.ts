@@ -19,18 +19,16 @@
 
 import { MessageType } from 'commonModule/type/ajax/chat'
 import type { IMessageMsg } from 'commonModule/type/ws/message-types'
-import Logger from 'renderModule/utils/logger';
-const logger = new Logger('utils-message')
-
 
 /**
  * @description: 从编辑器 DOM 提取结构化消息列表 (IMessageMsg 格式)
+ * @ 提及以 contenteditable=false 的 span.mention-chip 为唯一真相源，
+ * 同时输出 @昵称 文本与 atUserIds / atAll，避免靠昵称扫文本误判。
  */
 export function parseEditorDOM(editorElement: HTMLElement): IMessageMsg[] {
   const messages: IMessageMsg[] = []
 
   const walk = (node: Node) => {
-    logger.info({ text: 'walk 开始' })
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent
       if (text) {
@@ -41,7 +39,19 @@ export function parseEditorDOM(editorElement: HTMLElement): IMessageMsg[] {
       }
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement
-      if (el.tagName === 'IMG') {
+      if (el.classList.contains('mention-chip')) {
+        const name = el.getAttribute('data-mention-name') || ''
+        if (name) {
+          const userId = el.getAttribute('data-mention-user-id')
+          const atAll = el.getAttribute('data-mention-all') === 'true'
+          messages.push({
+            type: MessageType.TEXT,
+            textMsg: { content: `@${name} ` },
+            atUserIds: userId ? [userId] : undefined,
+            atAll: atAll || undefined,
+          })
+        }
+      } else if (el.tagName === 'IMG') {
         const fileUrl = el.getAttribute('data-file-url')
         const typeStr = el.getAttribute('data-type') || 'image'
         const infoStr = el.getAttribute('data-info')
@@ -87,8 +97,13 @@ export function parseEditorDOM(editorElement: HTMLElement): IMessageMsg[] {
     const last = merged[merged.length - 1]
     if (msg.type === MessageType.TEXT && last && last.type === MessageType.TEXT && last.textMsg && msg.textMsg) {
       last.textMsg.content += msg.textMsg.content
+      const ids = new Set([...(last.atUserIds || []), ...(msg.atUserIds || [])])
+      if (ids.size > 0)
+        last.atUserIds = [...ids]
+      if (msg.atAll)
+        last.atAll = true
     } else {
-      merged.push(msg)
+      merged.push({ ...msg })
     }
   }
   return merged

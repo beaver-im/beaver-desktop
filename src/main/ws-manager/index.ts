@@ -160,13 +160,17 @@ class WsManager {
 
       this.socket.on('unexpected-response', (_req, res) => {
         const statusCode = res.statusCode || 0
-        logger.error({ text: 'WebSocket握手失败', data: { statusCode } })
-        res.resume()
-        if (statusCode === 401) {
-          this.isManualClose = true
-          this.clearTimers()
-          this.eventCallbacks.onUnauthorized?.()
-        }
+        const chunks: Buffer[] = []
+        res.on('data', (chunk: Buffer) => chunks.push(chunk))
+        res.on('end', () => {
+          const body = Buffer.concat(chunks).toString()
+          logger.error({ text: 'WebSocket握手失败', data: { statusCode, body } })
+          if (statusCode === 401) {
+            this.isManualClose = true
+            this.clearTimers()
+            this.eventCallbacks.onUnauthorized?.()
+          }
+        })
       })
 
       this.socket.on('open', () => {

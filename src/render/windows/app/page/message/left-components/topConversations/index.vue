@@ -39,6 +39,7 @@
           <template v-else>
             <div class="top-avatar">
               <BeaverImage :file-name="chat.avatar" :cache-type="CacheType.USER_AVATAR" :alt="chat.nickName" />
+              <span v-if="chat.hasMention" class="mention-dot" />
             </div>
             <div class="top-name">
               {{ chat.nickName }}
@@ -57,6 +58,7 @@
         >
           <div class="top-avatar">
             <BeaverImage :file-name="chat.avatar" :cache-type="CacheType.USER_AVATAR" :alt="chat.nickName" />
+            <span v-if="chat.hasMention" class="mention-dot" />
           </div>
           <div class="top-name">
             {{ chat.nickName }}
@@ -179,17 +181,29 @@ export default defineComponent({
         background: #F9FAFB;
       }
       .top-avatar {
+        position: relative;
         width: 30px;
         height: 30px;
         border-radius: 6px;
         margin-bottom: 2px;
-        overflow: hidden;
         flex-shrink: 0;
 
         img {
           width: 100%;
           height: 100%;
+          border-radius: 6px;
           object-fit: cover;
+        }
+
+        .mention-dot {
+          position: absolute;
+          top: -2px;
+          right: -2px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #FF7D45;
+          border: 1px solid #FFFFFF;
         }
       }
 

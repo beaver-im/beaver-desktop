@@ -29,6 +29,8 @@ export interface IResponseSuccessData<T> {
   code: number
   msg: string
   result: T
+  /** 请求失败时的 HTTP 状态码（网络错误无此值） */
+  status?: number
 }
 
 export interface headerRequest {
@@ -142,6 +144,7 @@ function ajax<T>(config: AxiosRequestConfig): Promise<IResponseSuccessData<T>> {
       return {
         code: -1,
         msg: err.message,
+        status: err.response?.status,
       }
     }) as Promise<IResponseSuccessData<T>>
 }
