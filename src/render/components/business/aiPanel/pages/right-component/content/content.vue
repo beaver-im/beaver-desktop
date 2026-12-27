@@ -239,19 +239,23 @@ export default defineComponent({
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  background: #FAFBFC;
+  background: linear-gradient(180deg, #FCFDFE 0%, #F7F9FB 100%);
 
   &::-webkit-scrollbar {
     width: 6px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(178, 190, 195, 0.5);
+    background: rgba(178, 190, 195, 0.45);
     border-radius: 3px;
+
+    &:hover {
+      background: rgba(178, 190, 195, 0.75);
+    }
   }
 
   .loading-more {
-    padding: 10px 0 0;
+    padding: 14px 0 2px;
     text-align: center;
     font-size: 12px;
     color: #A6ADB3;
@@ -263,45 +267,61 @@ export default defineComponent({
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 32px 28px;
+    padding: 36px 32px;
     text-align: center;
 
     .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: #FFF1EA;
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 18px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #FFF6F0 0%, #FFE7D8 100%);
+      box-shadow:
+        0 10px 24px rgba(255, 125, 69, 0.16),
+        inset 0 0 0 1px rgba(255, 125, 69, 0.10);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -18px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 125, 69, 0.14) 0%, rgba(255, 125, 69, 0) 70%);
+        pointer-events: none;
+      }
 
       img {
-        width: 28px;
-        height: 28px;
+        position: relative;
+        width: 30px;
+        height: 30px;
       }
     }
 
     .empty-title {
       margin: 0 0 6px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
+      letter-spacing: 0.01em;
       color: #2D3436;
     }
 
     .empty-desc {
       margin: 0;
+      max-width: 260px;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.7;
       color: #8A9196;
     }
   }
 
   .thread {
-    padding: 20px 18px;
+    padding: 20px 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 }
 </style>

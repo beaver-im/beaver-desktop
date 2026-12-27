@@ -29,8 +29,14 @@
     api/                   接口（话题、历史、发送、回传）
 -->
 <template>
-  <div class="ai-panel app__no_drag">
-    <aside class="drawer" :class="{ active: visible }">
+  <div class="ai-panel">
+    <div
+      class="overlay"
+      :class="{ active: visible }"
+      @click="emit('close')"
+    />
+
+    <aside class="drawer app__no_drag" :class="{ active: visible }">
       <AiPanelPage
         :visible="visible"
         :module="module"
@@ -43,12 +49,6 @@
         @close="emit('close')"
       />
     </aside>
-
-    <div
-      class="overlay"
-      :class="{ active: visible }"
-      @click="emit('close')"
-    />
   </div>
 </template>
 
@@ -107,32 +107,45 @@ export default defineComponent({
 <style lang="less" scoped>
 /* 只留抽屉本身：定位、滑入、遮罩。页面内容样式在 pages 里 */
 .ai-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+
   .drawer {
-    position: fixed;
+    position: absolute;
     top: 0;
-    right: -400px;
-    width: 400px;
+    right: 0;
+    z-index: 2;
+    width: min(420px, calc(100vw - 72px));
     height: 100%;
-    background: #fff;
-    z-index: 100;
+    background: #FFFFFF;
+    border-radius: 18px 0 0 18px;
+    box-shadow:
+      -20px 0 48px rgba(15, 23, 42, 0.16),
+      -2px 0 10px rgba(15, 23, 42, 0.06);
     display: flex;
     flex-direction: column;
-    transition: right 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+    overflow: hidden;
+    pointer-events: auto;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 
     &.active {
-      right: 0;
+      transform: translateX(0);
     }
   }
 
   .overlay {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.28);
-    z-index: 90;
+    z-index: 1;
+    background: rgba(15, 23, 42, 0.32);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.3s, visibility 0.3s;
+    transition: opacity 0.28s ease, visibility 0.28s ease;
 
     &.active {
       opacity: 1;

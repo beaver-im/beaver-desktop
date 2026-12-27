@@ -46,7 +46,10 @@
         title="发送"
         @click="submit"
       >
-        <img src="renderModule/assets/images/moment/send.svg" alt="发送">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 13V3M8 3L3.8 7.2M8 3l4.2 4.2" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
     </div>
   </footer>
@@ -168,23 +171,26 @@ export default defineComponent({
 <style lang="less" scoped>
 .ai-editor {
   flex-shrink: 0;
-  padding: 12px 16px 14px;
-  border-top: 1px solid #ECEEF0;
-  background: #fff;
+  padding: 10px 14px 14px;
+  border-top: 1px solid #F0F2F5;
+  background: #FFFFFF;
 
   .input-wrap {
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    padding: 8px 8px 8px 12px;
-    border: 1px solid #ECEEF0;
-    border-radius: 12px;
-    background: #FAFBFC;
-    transition: border-color 0.15s, background 0.15s;
+    padding: 8px 9px 8px 14px;
+    border: 1px solid #E7EBEF;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.04);
+    transition: border-color 0.16s, box-shadow 0.16s;
 
     &.is-focused {
-      border-color: #FF7D45;
-      background: #fff;
+      border-color: #FFAE8A;
+      box-shadow:
+        0 0 0 3px rgba(255, 125, 69, 0.12),
+        0 4px 12px rgba(16, 24, 40, 0.06);
     }
 
     .input {
@@ -192,14 +198,14 @@ export default defineComponent({
       min-width: 0;
       min-height: 22px;
       max-height: 120px;
-      padding: 0;
+      padding: 6px 0;
       border: none;
       outline: none;
       resize: none;
       background: transparent;
       color: #2D3436;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 22px;
 
       &::placeholder {
@@ -208,34 +214,32 @@ export default defineComponent({
     }
 
     .send {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
       border: none;
-      border-radius: 9px;
-      background: #E6E8EA;
+      border-radius: 50%;
+      background: #F1F3F5;
+      color: #B2BEC3;
       cursor: not-allowed;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s;
-
-      img {
-        width: 16px;
-        height: 16px;
-        filter: grayscale(1) brightness(1.6);
-      }
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s, transform 0.12s;
 
       &.is-ready {
-        background: #FF7D45;
+        background: linear-gradient(135deg, #FF8A55 0%, #F0672E 100%);
+        color: #fff;
         cursor: pointer;
-
-        img {
-          filter: none;
-        }
+        box-shadow: 0 4px 12px rgba(240, 103, 46, 0.28);
 
         &:hover {
-          background: #F06A32;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 16px rgba(240, 103, 46, 0.32);
+        }
+
+        &:active {
+          transform: translateY(0);
         }
       }
     }

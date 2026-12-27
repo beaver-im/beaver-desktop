@@ -50,7 +50,10 @@
         :disabled="streaming"
         @click="onNewTopic"
       >
-        <span class="plus">+</span> 新话题
+        <svg class="plus" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1.75v8.5M1.75 6h8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        新话题
       </button>
       <button class="close" type="button" title="关闭" @click="emit('close')">
         <img src="renderModule/assets/images/common/close.svg" alt="关闭">
@@ -107,9 +110,9 @@ export default defineComponent({
 <style lang="less" scoped>
 .ai-header {
   flex-shrink: 0;
-  height: 68px;
-  padding: 0 20px;
-  border-bottom: 1px solid #ECEEF0;
+  height: 60px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid #F0F2F5;
   background: #fff;
   display: flex;
   align-items: center;
@@ -119,23 +122,24 @@ export default defineComponent({
   .brand {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     min-width: 0;
   }
 
   .brand-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     flex-shrink: 0;
-    border-radius: 10px;
-    background: #FFF1EA;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #FFF3EC 0%, #FFE2D2 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 125, 69, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
 
     img {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
   }
 
@@ -144,58 +148,59 @@ export default defineComponent({
   }
 
   .brand-title {
-    margin: 0 0 2px;
-    font-size: 15px;
+    margin: 0 0 1px;
+    font-size: 14.5px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
     color: #2D3436;
   }
 
-    .brand-subtitle {
-      display: block;
-      max-width: 260px;
-      font-size: 12px;
-      color: #8A9196;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+  .brand-subtitle {
+    display: block;
+    max-width: 220px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #8A9196;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   .actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
     flex-shrink: 0;
   }
 
   .new-topic {
     flex-shrink: 0;
-    height: 26px;
-    padding: 0 10px;
-    border: 1px solid #ECEEF0;
-    border-radius: 7px;
-    background: #fff;
-    color: #2D3436;
+    height: 30px;
+    padding: 0 11px 0 9px;
+    border: none;
+    border-radius: 9px;
+    background: #F5F7F9;
+    color: #55606A;
     font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 3px;
-    transition: border-color 0.15s, color 0.15s;
+    gap: 4px;
+    transition: background 0.15s, color 0.15s;
 
     &:hover:not(:disabled) {
-      border-color: #FF7D45;
-      color: #FF7D45;
+      background: #FFF0E8;
+      color: #F0642D;
     }
 
     &:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .plus {
-      font-size: 14px;
-      line-height: 1;
+      flex-shrink: 0;
     }
   }
 
@@ -204,20 +209,21 @@ export default defineComponent({
     height: 30px;
     flex-shrink: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     background: transparent;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: background 0.15s;
 
     &:hover {
-      background: #F3F4F6;
+      background: #F3F5F7;
     }
 
     img {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
     }
   }
 }

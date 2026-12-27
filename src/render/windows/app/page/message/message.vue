@@ -29,7 +29,8 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, onMounted } from 'vue'
+import chatStateSync from '../../notification-manager/chat/chat-state'
 import { useMessageViewStore } from '../../pinia/view/message'
 import MessageLeftComponent from './left-components/index.vue'
 import MessageRightComponent from './right-component/index.vue'
@@ -43,6 +44,15 @@ export default defineComponent({
   setup() {
     const messageViewStore = useMessageViewStore()
     const currentChatId = computed(() => messageViewStore.currentChatId)
+
+    onMounted(() => {
+      messageViewStore.setChatViewActive(true)
+      void chatStateSync.markCurrentConversationRead()
+    })
+
+    onBeforeUnmount(() => {
+      messageViewStore.setChatViewActive(false)
+    })
 
     return {
       currentChatId,

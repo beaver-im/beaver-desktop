@@ -148,12 +148,16 @@ export default defineComponent({
     // 按需加载群成员（消息文本里的 @昵称 需要反查 atUserIds 对应昵称）
     watch(
       () => props.groupId,
-      (groupId) => {
+      async (groupId) => {
         if (!groupId || requestedGroups.has(groupId))
           return
+        if (groupMemberStore.getMembersByGroupId(groupId).length)
+          return
         requestedGroups.add(groupId)
+        await groupMemberStore.init(groupId)
+        // 拉到空列表说明本次加载失败，放开重试（否则 @ 高亮永久缺失）
         if (!groupMemberStore.getMembersByGroupId(groupId).length)
-          void groupMemberStore.init(groupId)
+          requestedGroups.delete(groupId)
       },
       { immediate: true },
     )

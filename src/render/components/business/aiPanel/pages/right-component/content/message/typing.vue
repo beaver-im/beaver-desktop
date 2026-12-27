@@ -35,17 +35,18 @@ export default defineComponent({
 <style lang="less" scoped>
 .typing {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
   height: 16px;
-  margin-left: 2px;
+  margin-left: 4px;
+  vertical-align: middle;
 
   i {
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: #FF7D45;
-    animation: ai-bounce 1.2s ease-in-out infinite;
+    background: #FF9A6C;
+    animation: ai-bounce 1.1s ease-in-out infinite;
 
     &:nth-child(2) { animation-delay: 0.15s; }
     &:nth-child(3) { animation-delay: 0.3s; }

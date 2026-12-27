@@ -43,6 +43,10 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
      */
     currentChatId: null as string | null,
     /**
+     * @description: 消息页是否处于激活状态（路由离开后为 false，此时不做自动已读）
+     */
+    chatViewActive: false,
+    /**
      * @description: 当前正在引用/回复的消息，null 表示无引用
      */
     replyingTo: null as IChatHistory | null,
@@ -164,6 +168,11 @@ export const useMessageViewStore = defineStore('useMessageViewStore', {
 
     toggleAiAssistant() {
       this.setAiAssistantShow(!this.showAiAssistant)
+    },
+
+    /** 消息页挂载/卸载时切换；只有页面可见且窗口激活时当前会话才算已读 */
+    setChatViewActive(active: boolean) {
+      this.chatViewActive = active
     },
 
     /**

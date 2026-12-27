@@ -158,9 +158,9 @@ function formatKeyEvent(event: KeyboardEvent): string | null {
 function memberTag(member: IGroupMember): { tag: string, tagType: MentionCandidate['tagType'] } {
   if (member.userType === 3)
     return { tag: '数字伙伴', tagType: 'bot' }
-  if (member.role === 2)
-    return { tag: '群主', tagType: 'owner' }
   if (member.role === 1)
+    return { tag: '群主', tagType: 'owner' }
+  if (member.role === 2)
     return { tag: '管理员', tagType: 'admin' }
   return { tag: '', tagType: 'admin' }
 }
@@ -217,7 +217,7 @@ export default defineComponent({
           if (a.startsWith !== b.startsWith)
             return a.startsWith ? -1 : 1
           if (a.member.role !== b.member.role)
-            return b.member.role - a.member.role
+            return a.member.role - b.member.role
           return a.name.localeCompare(b.name, 'zh-CN')
         })
         .slice(0, 8)

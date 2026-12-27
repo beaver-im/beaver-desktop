@@ -337,10 +337,10 @@ export const useConversationStore = defineStore('useConversationStore', {
     updateTrayUnreadItems() {
       electron.notification.updateTray({
         menuItems: this.conversations
-          .filter(conversation => !conversation.isMuted && (conversation.unreadCount || 0) > 0)
+          .filter(conversation => (!conversation.isMuted || conversation.hasMention) && (conversation.unreadCount || 0) > 0)
           .map(conversation => ({
             id: conversation.conversationId,
-            label: `${conversation.nickName}`,
+            label: `${conversation.hasMention ? '[有人@我] ' : ''}${conversation.nickName}`,
             count: conversation.unreadCount,
             type: 'chat' as const
           }))

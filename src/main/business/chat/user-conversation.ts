@@ -51,6 +51,7 @@ class UserConversationBusiness {
           isPinned: userConversationData.isPinned ? 1 : 0,
           isMuted: userConversationData.isMuted ? 1 : 0,
           userReadSeq: userConversationData.userReadSeq,
+          atSeq: userConversationData.atSeq,
           version: userConversationData.version,
           createdAt: userConversationData.createdAt,
           updatedAt: userConversationData.updatedAt,

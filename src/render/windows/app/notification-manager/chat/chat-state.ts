@@ -76,15 +76,38 @@ class ChatStateSync {
     // 3. 统一刷新会话徽章与托盘
     conversationStore.updateTrayUnreadItems()
 
-    // 4. 当前打开的会话自动已读（仅存在未读时触发，避免无谓 IPC 与循环通知）
-    const currentChatId = messageViewStore.currentChatId
-    const currentUnread = currentChatId
-      ? (conversationStore.getConversationInfo(currentChatId)?.unreadCount || 0)
-      : 0
-    if (currentChatId && conversationIds.includes(currentChatId) && currentUnread > 0) {
-      await conversationStore.markConversationAsRead(currentChatId)
-      logger.info({ text: '当前会话收到新消息，已自动标记已读', data: { conversationId: currentChatId } })
+    // 4. 当前打开的会话自动已读：仅窗口在前台且页面可见时才执行，
+    //    否则后台/最小化期间收到的消息（含 @我）会被静默标已读，丢失未读与 [有人@我]。
+    if (currentChatId && conversationIds.includes(currentChatId)) {
+      await this.markCurrentConversationRead()
     }
+  }
+
+  /** 窗口是否在前台且页面可见（后台/最小化不算已读） */
+  private isWindowActive() {
+    return document.visibilityState === 'visible' && document.hasFocus()
+  }
+
+  /**
+   * 用户正在看的会话：未读清零。
+   * 新消息到达时由 apply() 调用；窗口重新聚焦/恢复到前台时由 App 调用。
+   */
+  async markCurrentConversationRead() {
+    if (!this.isWindowActive())
+      return
+
+    const conversationStore = useConversationStore()
+    const messageViewStore = useMessageViewStore()
+    if (!messageViewStore.chatViewActive)
+      return
+    const currentChatId = messageViewStore.currentChatId
+    if (!currentChatId)
+      return
+    if ((conversationStore.getConversationInfo(currentChatId)?.unreadCount || 0) <= 0)
+      return
+
+    await conversationStore.markConversationAsRead(currentChatId)
+    logger.info({ text: '当前会话已标记已读', data: { conversationId: currentChatId } })
   }
 }
 
