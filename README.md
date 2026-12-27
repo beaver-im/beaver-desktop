@@ -1,7 +1,7 @@
 # Beaver IM Desktop
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-3.1.4-blue.svg)](package.json)
 [![Electron](https://img.shields.io/badge/Electron-44.x-green.svg)](https://electronjs.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@
 
 核心闭环独立可用：`beaver-desktop` 与 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即可构成完整的即时通讯闭环；外置的 `beaver-desktop-package/`（AI 助手、在线文档）与 `beaver-server-package/` 均为独立可选的增值能力包，不安装或部署也不影响核心 IM 正常使用。
 
-**当前版本：[3.0.4](package.json)**（见 [`package.json`](package.json) 与 [`VERSION`](VERSION)）
+**当前版本：[3.1.0](package.json)**（见 [`package.json`](package.json) 与 [`VERSION`](VERSION)）
 
 [English](README_EN.md) | [中文](README.md)
 
