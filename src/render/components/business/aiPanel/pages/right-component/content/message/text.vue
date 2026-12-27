@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -53,16 +53,17 @@ export default defineComponent({
 <style lang="less" scoped>
 .msg {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
 
   &.is-user {
     justify-content: flex-end;
 
     .bubble {
-      background: #FF7D45;
+      background: linear-gradient(135deg, #FF8A55 0%, #F0672E 100%);
       color: #fff;
-      border-bottom-right-radius: 4px;
+      border-radius: 16px 5px 16px 16px;
+      box-shadow: 0 4px 12px rgba(240, 103, 46, 0.22);
     }
   }
 
@@ -70,18 +71,20 @@ export default defineComponent({
     .bubble {
       background: #fff;
       color: #2D3436;
-      border: 1px solid #ECEEF0;
-      border-bottom-left-radius: 4px;
+      border: 1px solid #EEF1F4;
+      border-radius: 5px 16px 16px 16px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
     }
   }
 
   .avatar {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
-    margin-top: 2px;
-    border-radius: 8px;
-    background: #FFF1EA;
+    margin-top: 1px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #FFF3EC 0%, #FFE2D2 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 125, 69, 0.10);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,11 +96,10 @@ export default defineComponent({
   }
 
   .bubble {
-    max-width: calc(100% - 36px);
-    padding: 10px 13px;
-    border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.65;
+    max-width: calc(100% - 40px);
+    padding: 9px 13px;
+    font-size: 13.5px;
+    line-height: 1.7;
 
     .text {
       white-space: pre-wrap;

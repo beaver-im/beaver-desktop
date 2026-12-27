@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -31,12 +31,18 @@ export function getUserDataPath(): string {
   return app.getPath('userData')
 }
 
-export const getCachePath = () => path.join(getUserDataPath(), 'BEAVER_CACHE')
+export const getCachePath = () => {
+  if (process.env.NODE_ENV === 'development') {
+    return path.join(app.getAppPath(), 'BEAVER_CACHE')
+  }
+  return path.join(getUserDataPath(), 'BEAVER_CACHE')
+}
 
 /** 安装目录（生产：exe 旁；开发：工程根，便于读仓库内 config.ini） */
 export function getInstallPath(): string {
   if (process.env.NODE_ENV === 'development') {
-    return path.resolve(__dirname, '../../')
+    // 主进程打包到 dist-electron 后，__dirname 不再是 src/main/config，不能再用相对上溯
+    return app.getAppPath()
   }
   return path.dirname(app.getPath('exe'))
 }
@@ -44,12 +50,12 @@ export function getInstallPath(): string {
 export function initCustom() {
   const deviceId = machineIdSync()
 
-  let platform: 'windows' | 'mac' | 'linux' | 'ios' | 'android'
+  let platform: 'windows' | 'macos' | 'linux'
   if (process.platform === 'win32') {
     platform = 'windows'
   }
   else if (process.platform === 'darwin') {
-    platform = 'mac'
+    platform = 'macos'
   }
   else if (process.platform === 'linux') {
     platform = 'linux'

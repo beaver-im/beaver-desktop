@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -23,7 +23,7 @@
       <div class="caller-info">
         <div class="text-info">
           <div class="name">{{ callerInfo.name || '来电中...' }}</div>
-          <div class="desc">邀请您进行视频通话</div>
+          <div class="desc">邀请您进行{{ callModeLabel(incomingStore.callInfo.callMode) }}通话</div>
         </div>
       </div>
 
@@ -51,9 +51,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onMounted, computed, ref } from 'vue'
+import { defineComponent, onMounted, computed, ref, watch } from 'vue'
 import { useIncomingStore } from '../../pinia/incoming'
 import { getCallTokenApi, hangupCallApi } from '../../../../api/call'
+import { callModeLabel } from '../../../../../common/type/ajax/call'
 import { CacheType } from '../../../../../common/type/cache/cache'
 import hangupIcon from '../../../../assets/image/call/hangup.svg'
 import acceptIcon from '../../../../assets/image/call/accept.svg'
@@ -94,6 +95,10 @@ export default defineComponent({
     }
 
     onMounted(() => {
+      loadCallerInfo()
+    })
+    watch(() => incomingStore.callInfo.callerId, () => {
+      incomingStore.setCallerInfo({ name: '', avatar: '' })
       loadCallerInfo()
     })
 
@@ -142,14 +147,19 @@ export default defineComponent({
           });
 
           (window as any).electron?.window.closeWindow()
+        } else {
+          logger.error({ text: '接听通话失败', data: { roomId, msg: res.msg } })
+          ;(window as any).electron?.window.closeWindow()
         }
       } catch (error) {
         logger.error({ text: '接听流程异常', data: { error } })
+        ;(window as any).electron?.window.closeWindow()
       }
     }
 
     return {
       callerInfo,
+      callModeLabel,
       handleReject,
       handleAccept,
       showConfirm,

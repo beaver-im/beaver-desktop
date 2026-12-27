@@ -1,13 +1,13 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  */
 
 import type { AxiosError, AxiosRequestConfig } from 'axios'
 import type { IAjaxRequestConfig, IAjaxResponse, AjaxFn } from '@beaver-im/beaver'
-import axios, { AxiosHeaders } from 'axios'
+import axios from 'axios'
 import moment from 'moment'
 import { v4 as uuidV4 } from 'uuid'
 import Logger from '../logger'
@@ -18,17 +18,14 @@ function getElectron(): any {
   return (globalThis as any).electron || (globalThis as any).window?.electron
 }
 
-let cachedToken = ''
-
-const ensureTokenLoaded = async (): Promise<void> => {
-  if (cachedToken)
-    return
+const readToken = async (): Promise<string> => {
   try {
     const userInfo = await getElectron()?.storage?.getAsync?.('userInfo')
-    cachedToken = userInfo?.token || ''
+    return userInfo?.token || ''
   }
   catch (error) {
     logger.warn({ text: '获取token失败', data: { error: (error as Error)?.message } })
+    return ''
   }
 }
 
@@ -45,28 +42,20 @@ const baseRequest = axios.create({
 
 baseRequest.interceptors.request.use(
   async (config) => {
-    if (!cachedToken)
-      await ensureTokenLoaded()
-
     const app = getElectron()?.app
-    const headers = AxiosHeaders.from(config.headers)
-
-    headers.set('source', 'beaver-desktop')
-    headers.set('timestamp', `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`)
-    if (app?.env != null)
-      headers.set('env', String(app.env))
-    if (app?.devicedId)
-      headers.set('deviceId', String(app.devicedId))
-    if (app?.version)
-      headers.set('version', String(app.version))
-
-    if (!headers.has('Authorization'))
-      headers.set('token', cachedToken)
+    config.headers = {
+      timestamp: `${moment().format('YYYY-MM-DD HH:mm:ss.SSS')}`,
+      env: app?.env,
+      deviceId: app?.devicedId,
+      deviceMode: app?.deviceMode,
+      deviceOs: app?.deviceOs,
+      version: app?.version,
+      token: await readToken(),
+      ...(config.headers || {}),
+    } as any
 
     if (typeof FormData !== 'undefined' && config.data instanceof FormData)
-      headers.delete('Content-Type')
-
-    config.headers = headers
+      delete config.headers['Content-Type']
 
     return config
   },
@@ -75,10 +64,14 @@ baseRequest.interceptors.request.use(
 
 baseRequest.interceptors.response.use(
   response => response.data,
-  error => Promise.reject(error),
+  async (error: AxiosError) => {
+    if (error.response?.status === 401)
+      await getElectron()?.auth?.logout?.()
+    return Promise.reject(error)
+  },
 )
 
-/** 渲染进程 ajax（直接依赖 electron.storage / electron.app） */
+/** 渲染进程 ajax */
 export function ajax<T = any>(config: IAjaxRequestConfig): Promise<IAjaxResponse<T>> {
   const httpId = uuidV4()
   const currentTime = Date.now()

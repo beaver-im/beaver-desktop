@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -44,6 +44,7 @@ if (process.defaultApp) {
 }
 
 import Logger from 'mainModule/utils/logger'
+import Log from 'mainModule/utils/log'
 import { bindBeaverMain } from './plugin/bind'
 import { activatePlugins } from './plugin/activate-plugins'
 
@@ -71,6 +72,7 @@ import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 import trayHandler from './application/tray'
 import cacheManager from './cache'
 import { initCustom, loadConfigs } from './config'
+import { authenticationApi } from './api/auth'
 import ipcManager from './ipc'
 import authHandler from './ipc/render-to-main/auth'
 import messageManager from './message-manager'
@@ -89,6 +91,8 @@ class Main {
 
     // 只有当前实例是唯一的才继续初始化
     initCustom()
+    // 日志与账号无关，应用启动时初始化一次，登录/登出不再切换目录
+    Log.init()
     this.initUa()
     loadConfigs()
     void this.initMainProcess()
@@ -112,7 +116,23 @@ class Main {
     // 启动本地 HTTP 服务（用于第三方网页检测登录状态）
     if (store.get('userInfo')?.token) {
       logger.info({ text: '检测到登录态，初始化登录状态' })
-      authHandler.handleLogin()
+      const res = await authenticationApi()
+      if (res.code === 0) {
+        await authHandler.handleLogin()
+      }
+      else if (res.status === 401) {
+        // 401 已由请求拦截器触发登出，避免重复登出
+        logger.info({ text: '登录态已失效，回到登录窗口', data: { status: res.status } })
+      }
+      else if (res.code === -1) {
+        // 网络错误或服务端 5xx：服务不可用不等于登录态失效，保留本地登录态继续启动
+        logger.warn({ text: '认证接口不可用，保留登录态继续启动', data: { msg: res.msg, status: res.status } })
+        await authHandler.handleLogin()
+      }
+      else {
+        logger.info({ text: '登录态已失效，回到登录窗口', data: { code: res.code, msg: res.msg } })
+        authHandler.handleLogout()
+      }
     }
     else {
       logger.info({ text: '未检测到登录态，初始化登出状态' })

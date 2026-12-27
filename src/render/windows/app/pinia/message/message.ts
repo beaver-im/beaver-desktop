@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -56,7 +56,6 @@ export const useMessageStore = defineStore('useMessageStore', {
       hasMore: boolean
       isLoadingMore: boolean
       currentMinSeq: number // 当前加载的最小消息序列号（用于加载历史消息）
-      currentMaxSeq: number // 当前加载的最大消息序列号（用于增量同步）
     }>(),
 
     /**
@@ -83,8 +82,17 @@ export const useMessageStore = defineStore('useMessageStore', {
         hasMore: true,
         isLoadingMore: false,
         currentMinSeq: 0,
-        currentMaxSeq: 0,
       }
+    },
+
+    /**
+     * @description: 当前已加载到内存的最大消息序列号（增量补齐的下界依据）
+     */
+    getLoadedMaxSeq: state => (conversationId: string) => {
+      const messages = state.chatHistory.get(conversationId)
+      if (!messages?.length)
+        return 0
+      return messages.reduce((max, m) => Math.max(max, m.seq || 0), 0)
     },
 
     /**
@@ -135,7 +143,6 @@ export const useMessageStore = defineStore('useMessageStore', {
         hasMore: true,
         isLoadingMore: false,
         currentMinSeq: 0,
-        currentMaxSeq: 0,
       })
 
       const pagination = this.messagePagination.get(conversationId)!
@@ -160,10 +167,8 @@ export const useMessageStore = defineStore('useMessageStore', {
         const pending = current.filter(item => item.messageId && !loadedIds.has(item.messageId))
         this.chatHistory.set(conversationId, [...reversedList, ...pending])
 
-        // 更新序列号范围
-        const seqs = result.list.map(m => m.seq)
-        pagination.currentMinSeq = Math.min(...seqs)
-        pagination.currentMaxSeq = Math.max(...seqs)
+        // 更新历史加载下界
+        pagination.currentMinSeq = Math.min(...result.list.map(m => m.seq))
 
         // 如果返回的消息数量等于请求数量，说明可能还有更多历史消息
         pagination.hasMore = result.list.length >= 30
@@ -254,14 +259,10 @@ export const useMessageStore = defineStore('useMessageStore', {
       // 终稿已经进来了，清掉同一发送者已经说完的草稿，避免和正式气泡叠在一起。
       this.dropFinishedStreams(conversationId, message.sender?.userId)
 
-      // 更新消息分页状态的序列号范围
+      // 更新历史加载下界
       const pagination = this.messagePagination.get(conversationId)
-      if (pagination) {
-        pagination.currentMaxSeq = Math.max(pagination.currentMaxSeq, message.seq)
-        // 如果是历史消息（seq比当前最小值还小），更新最小seq
-        if (pagination.currentMinSeq === 0 || message.seq < pagination.currentMinSeq) {
-          pagination.currentMinSeq = message.seq
-        }
+      if (pagination && (pagination.currentMinSeq === 0 || message.seq < pagination.currentMinSeq)) {
+        pagination.currentMinSeq = message.seq
       }
 
       // 更新会话列表的最新消息预览
@@ -293,11 +294,6 @@ export const useMessageStore = defineStore('useMessageStore', {
         if (result && result.list && result.list.length > 0) {
           for (const message of result.list) {
             this.addMessage(conversationId, message)
-          }
-
-          const pagination = this.messagePagination.get(conversationId)
-          if (pagination) {
-            pagination.currentMaxSeq = Math.max(pagination.currentMaxSeq, maxSeq)
           }
         }
       }

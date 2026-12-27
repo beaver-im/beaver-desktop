@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -67,6 +67,9 @@ class NotificationManager {
 
       case NotificationCallCommand.CALL_INVITE:
         // 当自己邀请了别人，或者别人邀请了新人到本群聊房间时
+        if (data.callMode && callStore.baseInfo.callMode !== data.callMode) {
+          callStore.baseInfo.callMode = data.callMode
+        }
         if (data.userId) {
           callStore.upsertMember(data.userId, { status: 'calling' })
         }
@@ -74,6 +77,10 @@ class NotificationManager {
 
       case NotificationCallCommand.CALL_ACCEPTED:
         if (data.userId) callStore.upsertMember(data.userId, { status: 'joined' })
+        break
+
+      case NotificationCallCommand.CALL_TIMEOUT:
+        if (data.userId) callStore.upsertMember(data.userId, { status: 'timeout' })
         break
 
       case NotificationCallCommand.CALL_REJECTED:
@@ -85,10 +92,13 @@ class NotificationManager {
 
       case NotificationCallCommand.CALL_HANGUP:
       case NotificationCallCommand.CALL_CANCELLED:
-        if (data.userId && callStore.baseInfo.callType === 'group') {
+        // 无 userId 的取消/超时是服务端已结单广播，直接关窗，不再回填 hangup 接口。
+        if (!data.userId || command === NotificationCallCommand.CALL_CANCELLED) {
+          callManager.close()
+        } else if (callStore.baseInfo.callType === 'group') {
           callStore.upsertMember(data.userId, { status: 'left' })
         } else {
-          callManager.hangup()
+          callManager.close()
         }
         break
 

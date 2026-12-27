@@ -1,32 +1,31 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { NotificationChatCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { chatSyncApi } from 'mainModule/api/chat'
 import { datasyncGetSyncChatMessagesApi } from 'mainModule/api/datasync'
 import dBServiceMessage from 'mainModule/database/services/chat/message'
 import dBServiceChatSyncStatus from 'mainModule/database/services/chat/sync-status'
 import dbServiceDataSync from 'mainModule/database/services/datasync/datasync'
-import { sendMainNotification } from 'mainModule/ipc/main-to-render'
 import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger'
 import messageBusiness from 'mainModule/business/chat/message'
+import chatSyncCoordinator from 'mainModule/business/chat/chat-sync-coordinator'
 
 const logger = new Logger('datasync-chat-message')
 // 消息同步器 - 负责同步聊天消息数据
@@ -126,15 +125,8 @@ class MessageSync {
         await dBServiceChatSyncStatus.upsertMessageSyncStatus({ conversationId, seq: serverSeq })
       }
 
-      // 发送通知到render进程，告知消息数据已同步
-      if (conversationsWithSeq.length > 0) {
-        sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
-          syncedConversations: conversationsWithSeq.map(item => ({
-            conversationId: item.conversationId,
-            syncedSeq: item.serverSeq,
-          })),
-        })
-      }
+      // 通知渲染进程从主进程 DB 拉取一致快照
+      chatSyncCoordinator.notifyStateChanged(conversationsWithSeq.map(item => item.conversationId))
     }
     catch (error) {
       logger.error({ text: '消息同步失败2', data: { error: (error as any)?.message } })

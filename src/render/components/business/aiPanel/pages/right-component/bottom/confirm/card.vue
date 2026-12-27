@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -33,7 +33,13 @@
 <template>
   <div class="ai-confirm" :class="{ 'is-danger': tone === 'danger' }">
     <div class="head">
-      <span class="dot" />
+      <span class="mark">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1.6l4.3 7.7H1.7L6 1.6z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+          <path d="M6 4.5v2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          <circle cx="6" cy="8" r="0.65" fill="currentColor" />
+        </svg>
+      </span>
       <span class="title">{{ title }}</span>
       <span v-if="expiresAt > 0" class="countdown">{{ remain }}s</span>
     </div>
@@ -145,29 +151,38 @@ export default defineComponent({
 <style lang="less" scoped>
 .ai-confirm {
   flex-shrink: 0;
-  margin: 0 16px 8px;
-  padding: 10px 12px;
-  border: 1px solid #ECEEF0;
-  border-left: 3px solid #FF7D45;
-  border-radius: 10px;
-  background: #FFF1EA;
+  margin: 0 14px 10px;
+  padding: 12px 13px;
+  border: 1px solid #FFE3D3;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow:
+    0 6px 18px rgba(255, 125, 69, 0.10),
+    0 1px 2px rgba(16, 24, 40, 0.04);
 
   /* 危险动作：整张卡换成告警红，让人不会顺手点下去 */
   &.is-danger {
-    border-left-color: #FF5252;
-    background: #FFF0F0;
+    border-color: #FFD9D9;
+    box-shadow:
+      0 6px 18px rgba(255, 82, 82, 0.10),
+      0 1px 2px rgba(16, 24, 40, 0.04);
 
-    .dot {
-      background: #FF5252;
+    .mark {
+      background: #FFECEC;
+      color: #E54848;
+    }
+
+    .countdown {
+      background: #FFF1F1;
+      color: #D64545;
     }
 
     .btn.is-primary {
-      border-color: #FF5252;
-      background: #FF5252;
+      background: linear-gradient(135deg, #FF6B6B 0%, #E54848 100%);
+      box-shadow: 0 3px 10px rgba(229, 72, 72, 0.26);
 
       &:hover:not(:disabled) {
-        background: #E64343;
-        border-color: #E64343;
+        box-shadow: 0 5px 14px rgba(229, 72, 72, 0.32);
       }
     }
   }
@@ -175,40 +190,48 @@ export default defineComponent({
   .head {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
-  .dot {
-    width: 6px;
-    height: 6px;
+  .mark {
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
-    border-radius: 50%;
-    background: #FF7D45;
+    border-radius: 7px;
+    background: #FFF0E7;
+    color: #F0672E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .title {
     flex: 1;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: #2D3436;
   }
 
   .countdown {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #FFF4ED;
+    color: #D06A3C;
     font-size: 11px;
-    color: #8A9196;
+    line-height: 1.6;
     font-variant-numeric: tabular-nums;
   }
 
   .body {
     max-height: 96px;
     overflow-y: auto;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: #fff;
-    color: #2D3436;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #F8F9FB;
+    color: #4A555C;
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -217,38 +240,39 @@ export default defineComponent({
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   .btn {
-    height: 26px;
+    height: 28px;
     padding: 0 14px;
-    border: 1px solid #ECEEF0;
-    border-radius: 7px;
+    border: 1px solid #E7EBEF;
+    border-radius: 8px;
     background: #fff;
-    color: #2D3436;
+    color: #55606A;
     font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 
     &:hover:not(:disabled) {
-      background: #FAFBFC;
-      border-color: #DFE3E6;
+      background: #F7F8FA;
+      border-color: #DCE2E8;
     }
 
     &:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     &.is-primary {
-      border-color: #FF7D45;
-      background: #FF7D45;
+      border-color: transparent;
+      background: linear-gradient(135deg, #FF8A55 0%, #F0672E 100%);
       color: #fff;
+      box-shadow: 0 3px 10px rgba(240, 103, 46, 0.26);
 
       &:hover:not(:disabled) {
-        background: #F26A2E;
-        border-color: #F26A2E;
+        box-shadow: 0 5px 14px rgba(240, 103, 46, 0.32);
       }
     }
   }

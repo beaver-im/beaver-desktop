@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  */
@@ -11,7 +11,6 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import Logger from '../utils/logger'
 import { getCustom, getDirname } from '../config'
-import { store } from '../store'
 
 const logger = new Logger('ApplicationBase')
 const require = createRequire(import.meta.url)
@@ -73,8 +72,9 @@ export default class ApplicationBase {
     const custom = getCustom()
     return {
       env: custom.env,
-      token: store.get('userInfo')?.token,
       devicedId: custom.deviceId,
+      deviceMode: 'desktop',
+      deviceOs: custom.platform,
       version: custom.version,
       loginMode: custom.loginMode,
       // 仅透传 config.ini 覆盖；默认域名由 common 按 env 解析

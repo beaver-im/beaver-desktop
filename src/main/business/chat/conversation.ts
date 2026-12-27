@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -24,43 +24,25 @@ import type {
 } from 'commonModule/type/ajax/chat'
 import type { ICommonHeader } from 'commonModule/type/ajax/common'
 import type { IConversationItem } from 'commonModule/type/pinia/conversation'
-import type { QueueItem } from '../base/base'
-import { NotificationChatCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import { ChatType, isP2PChatType } from 'commonModule/utils/conversation/chatType'
 import { parseCircleId } from 'commonModule/utils/conversation/circle'
-import { getConversationsListByIdsApi } from 'mainModule/api/chat'
+import { getConversationsListByIdsApi, updateReadSeqApi } from 'mainModule/api/chat'
 import dBServiceChatConversation from 'mainModule/database/services/chat/conversation'
 import dbServiceChatUserConversation from 'mainModule/database/services/chat/user-conversation'
 import dBServiceFriend from 'mainModule/database/services/friend/friend'
 import dbServiceCircle from 'mainModule/database/services/circle/circle'
 import dbServiceGroup from 'mainModule/database/services/group/group'
-import { sendMainNotification } from 'mainModule/ipc/main-to-render'
-import { BaseBusiness } from '../base/base'
 import dBServiceUser  from 'mainModule/database/services/user/user'
+import Logger from 'mainModule/utils/logger'
 
-/**
- * 会话同步队列项
- */
-interface ConversationSyncItem extends QueueItem {
-  conversationId: string
-  minVersion: number
-  maxVersion: number
-}
+const logger = new Logger('ConversationBusiness')
 
 /**
  * 会话业务逻辑
  * 对应 chat_conversations 表
- * 负责会话的创建、更新、查询等业务逻辑
+ * 负责会话的创建、更新、查询等业务逻辑（纯数据服务，不自行广播通知）
  */
-class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
-  protected readonly businessName = 'ConversationBusiness'
-
-  constructor() {
-    super({
-      queueSizeLimit: 30, // 会话同步请求较少
-      delayMs: 1000,
-    })
-  }
+class ConversationBusiness {
 
   /**
    * 获取聚合后的最近聊天列表
@@ -105,6 +87,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
             isPinned: uc.isPinned || 0,
             isMuted: uc.isMuted || 0,
             userReadSeq: uc.userReadSeq || 0,
+            atSeq: uc.atSeq || 0,
             version: uc.version || 0,
           }
         })
@@ -279,6 +262,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
           version: conv.version || 0,
           unreadCount,
           isMuted: conv.isMuted === 1,
+          hasMention: (conv.atSeq || 0) > (conv.userReadSeq || 0),
         }
       })
 
@@ -288,7 +272,7 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
       }
     }
     catch (error) {
-      this.logger.error({ text: '获取聚合后的最近聊天列表失败', data: { error: (error as Error)?.message } })
+      logger.error({ text: '获取聚合后的最近聊天列表失败', data: { error: (error as Error)?.message } })
       throw error
     }
   }
@@ -437,49 +421,50 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
       chatType: meta.type || 1,
       notice,
       version: userConversation.version || 0,
+      maxSeq: meta.maxSeq || 0,
       unreadCount, // 使用计算出的未读数
       isMuted: userConversation.isMuted === 1,
+      hasMention: (userConversation.atSeq || 0) > (userConversation.userReadSeq || 0),
     }
 
     return mergedConversation
     }
     catch (error) {
-      this.logger.error({ text: '获取单个会话信息失败', data: { error: (error as Error)?.message } })
+      logger.error({ text: '获取单个会话信息失败', data: { error: (error as Error)?.message } })
       throw error
     }
   }
 
   /**
-   * 处理来自WS的会话更新
+   * 标记会话已读。
+   * 以主进程本地库 conversation_metas.maxSeq 为唯一权威游标：先同步服务端成功，
+   * 再提交本地 user_read_seq（只增不减）；游标无变化时直接返回，不产生多余通知。
    */
-  async handleWSConversationUpdates(updates: any[]) {
-    if (updates.length === 0)
-      return
+  async markConversationRead(userId: string, conversationId: string): Promise<{ success: boolean, changed: boolean }> {
+    if (!conversationId)
+      return { success: false, changed: false }
 
-    // 检查参数类型：如果是字符串数组（conversationIds），则从服务端同步
-    if (typeof updates[0] === 'string') {
-      await this.syncConversationsFromServer(updates as string[])
-      return
-    }
+    const meta = (await dBServiceChatConversation.getConversationsByIds({ conversationIds: [conversationId] }))[0]
+    const maxSeq = meta?.maxSeq || 0
+    if (maxSeq <= 0)
+      return { success: true, changed: false }
 
-    // 批量更新数据库（兼容旧格式）
-    for (const update of updates) {
-      switch (update.operation) {
-        case 'conversation_create':
-          await dBServiceChatConversation.create(update.data)
-          break
-        case 'conversation_update':
-          await dBServiceChatConversation.upsert({ conversationId: update.conversationId, ...update.data })
-          break
-      }
-    }
+    const userConversationResult = await dbServiceChatUserConversation.getConversationInfo({
+      header: { userId } as ICommonHeader,
+      params: { conversationId },
+    })
+    const currentReadSeq = userConversationResult.conversationInfo?.userReadSeq || 0
+    if (maxSeq <= currentReadSeq)
+      return { success: true, changed: false }
 
-    // 发送表更新通知
-    await this.notifyConversationTableUpdate(updates)
+    await updateReadSeqApi({ conversationId, readSeq: maxSeq })
+    await dbServiceChatUserConversation.updateReadSeq({ userId, conversationId, readSeq: maxSeq })
+    logger.info({ text: '已读游标已同步', data: { userId, conversationId, readSeq: maxSeq } })
+    return { success: true, changed: true }
   }
 
   /**
-   * 从服务端同步会话数据 - 兼容旧方法
+   * 从服务端同步会话数据
    */
   async syncConversationsFromServer(conversationIds: string[]) {
     for (const conversationId of conversationIds) {
@@ -507,71 +492,17 @@ class ConversationBusiness extends BaseBusiness<ConversationSyncItem> {
         // 更新本地数据库
         await dBServiceChatConversation.upsert(conversationData)
 
-        this.logger.info({ text: '会话同步成功', data: { conversationId, minVersion, maxVersion } })
+        logger.info({ text: '会话同步成功', data: { conversationId, minVersion, maxVersion } })
       }
       else {
-        this.logger.warn({ text: '会话未找到', data: { conversationId, minVersion, maxVersion } })
+        logger.warn({ text: '会话未找到', data: { conversationId, minVersion, maxVersion } })
       }
     }
     catch (error) {
-      this.logger.error({ text: '通过版本区间同步会话失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
+      logger.error({ text: '通过版本区间同步会话失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
     }
   }
 
-  /**
-   * 通过单个版本号从服务端同步会话数据
-   * 将同步请求加入队列，1秒后批量处理
-   */
-  async syncConversationByVersion(conversationId: string, version: number) {
-    this.addToQueue({
-      key: conversationId,
-      data: { conversationId, version },
-      timestamp: Date.now(),
-      conversationId,
-      minVersion: version,
-      maxVersion: version,
-    })
-  }
-
-  /**
-   * 批量处理会话同步请求
-   */
-  protected async processBatchRequests(items: ConversationSyncItem[]): Promise<void> {
-    // 按 conversationId 聚合版本范围
-    const conversationMap = new Map<string, { minVersion: number, maxVersion: number }>()
-
-    for (const item of items) {
-      const existing = conversationMap.get(item.conversationId)
-      if (existing) {
-        existing.minVersion = Math.min(existing.minVersion, item.minVersion)
-        existing.maxVersion = Math.max(existing.maxVersion, item.maxVersion)
-      }
-      else {
-        conversationMap.set(item.conversationId, {
-          minVersion: item.minVersion,
-          maxVersion: item.maxVersion,
-        })
-      }
-    }
-
-    // 批量同步会话数据
-    for (const [conversationId, versionRange] of conversationMap) {
-      await this.syncConversationsByVersionRange(conversationId, versionRange.minVersion, versionRange.maxVersion)
-    }
-
-    // 发送表更新通知
-    const conversationIds = Array.from(conversationMap.keys())
-    this.notifyConversationTableUpdate(conversationIds)
-  }
-
-  /**
-   * 发送会话表更新通知
-   */
-  private notifyConversationTableUpdate(conversationIds: string[]) {
-    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.CONVERSATION_UPDATE, {
-      conversationIds,
-    })
-  }
 }
 
 // 导出单例实例

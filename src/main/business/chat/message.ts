@@ -1,28 +1,26 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
-import { BaseBusiness } from '../base/base'
 import type { ICommonHeader } from 'commonModule/type/ajax/common'
 import type { IChatHistoryReq, IChatHistoryRes, IChatMessageVerRangeReq, IChatMessageVerRangeRes, IChatHistory } from 'commonModule/type/ajax/chat'
 import { MessageStatus } from 'commonModule/type/ajax/chat'
 import { chatSyncApi } from 'mainModule/api/chat'
-import type { QueueItem } from '../base/base'
 import dBServiceMessage from 'mainModule/database/services/chat/message'
 import dBServiceUser from 'mainModule/database/services/user/user'
 import dBServiceUserSyncStatus from 'mainModule/database/services/user/sync-status'
@@ -35,24 +33,12 @@ import { sendMainNotification } from 'mainModule/ipc/main-to-render'
 import { NotificationChatCommand, NotificationModule } from 'commonModule/type/preload/notification'
 import type { DBCreateMessageReq } from 'commonModule/type/database/server/chat/message'
 import { SendStatus } from 'commonModule/type/database/db/chat'
+import Logger from 'mainModule/utils/logger'
 
-export interface MessageSyncItem extends QueueItem {
-  conversationId: string
-  minVersion: number
-  maxVersion: number
-}
+const logger = new Logger('MessageBusiness')
 
-class MessageBusiness extends BaseBusiness<MessageSyncItem> {
-  protected readonly businessName = 'MessageBusiness'
-
+class MessageBusiness {
   private sendingTimers = new Map<string, NodeJS.Timeout>()
-
-  constructor() {
-    super({
-      queueSizeLimit: 20, // 消息同步请求较多
-      delayMs: 1000,
-    })
-  }
 
   /**
    * @description: 本地发送消息核心业务 (Main 进程接管)
@@ -88,7 +74,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         }
       }
     } catch (e) {
-      this.logger.error({ text: '获取发送者本地信息失败', data: { userId, error: (e as Error)?.message } })
+      logger.error({ text: '获取发送者本地信息失败', data: { userId, error: (e as Error)?.message } })
     }
 
     const formattedMessage: IChatHistory = {
@@ -106,7 +92,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     }
 
     // 3. 广播给所有渲染进程 (包括发起的窗口)，实现多窗同步和逻辑归一
-    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
+    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_PATCH, {
       conversationId,
       message: formattedMessage
     })
@@ -171,11 +157,11 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     // 如果已经不再是发送中（可能被 ACK 确认为成功了），则直接退出
     const currentMsg = await dBServiceMessage.getById(messageId)
     if (!currentMsg || currentMsg.sendStatus !== SendStatus.SENDING) {
-      this.logger.info({ text: '消息已处理或不再是发送中状态，取消超时处理', data: { messageId, conversationId } })
+      logger.info({ text: '消息已处理或不再是发送中状态，取消超时处理', data: { messageId, conversationId } })
       return
     }
 
-    this.logger.warn({ text: '消息发送超时', data: { messageId, conversationId } })
+    logger.warn({ text: '消息发送超时', data: { messageId, conversationId } })
 
     // 2. 更新数据库状态为失败
     await dBServiceMessage.batchUpdateSendStatus({
@@ -184,7 +170,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     })
 
     // 3. 通知所有 Render 进程 UI 变更
-    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
+    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_PATCH, {
       conversationId,
       messageId,
       sendStatus: MessageStatus.FAILED
@@ -212,7 +198,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         })
       }
       catch (error) {
-        this.logger.error({ text: '获取聊天历史发送者信息失败', data: { senderCount: senderIds.length, error: (error as Error)?.message } })
+        logger.error({ text: '获取聊天历史发送者信息失败', data: { senderCount: senderIds.length, error: (error as Error)?.message } })
       }
     }
 
@@ -223,7 +209,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         messageId: message.messageId,
         conversationId: message.conversationId,
         seq: message.seq,
-        msg: typeof message.msg === 'string' ? JSON.parse(message.msg) : message.msg,
+        msg: JSON.parse(message.msg),
         sender: {
           userId: message.sendUserId || '',
           avatar: senderDetail?.avatar || '',
@@ -248,7 +234,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
 
       // 调用服务层获取消息数据（纯数据库查询）
       const messages = await dBServiceMessage.getChatHistory({ conversationId, seq, limit })
-      this.logger.info({ text: '本地DB查询聊天历史完成', data: { conversationId, messageCount: messages.length } })
+      logger.info({ text: '本地DB查询聊天历史完成', data: { conversationId, messageCount: messages.length } })
 
       // 判断是否还有更多数据（返回 limit+1 条，如果超过 limit 条说明有更多数据）
       const hasMore = messages.length > limit
@@ -261,7 +247,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       }
     }
     catch (error) {
-      this.logger.error({ text: '获取聊天历史失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
+      logger.error({ text: '获取聊天历史失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
       return {
         count: 0,
         list: [],
@@ -283,7 +269,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       return { list } as any
     }
     catch (error) {
-      this.logger.error({ text: '按序列号范围获取消息失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
+      logger.error({ text: '按序列号范围获取消息失败', data: { conversationId: params.conversationId, error: (error as Error)?.message } })
       return { list: [] } as any
     }
   }
@@ -297,7 +283,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       return { success: true }
     }
     catch (error) {
-      this.logger.error({ text: '批量删除消息失败', data: { messageIds: params.messageIds, error: (error as Error)?.message } })
+      logger.error({ text: '批量删除消息失败', data: { messageIds: params.messageIds, error: (error as Error)?.message } })
       return { success: false }
     }
   }
@@ -350,7 +336,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
       )
     }
     catch (error) {
-      this.logger.error({ text: '补拉发送者信息失败', data: { missingIds, error: (error as Error)?.message } })
+      logger.error({ text: '补拉发送者信息失败', data: { missingIds, error: (error as Error)?.message } })
     }
   }
 
@@ -375,14 +361,14 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
         // 处理同步到的消息数据
         await this.handleSyncedMessages(response.result.messages)
 
-        this.logger.info({ text: '消息同步成功', data: { conversationId, minVersion, maxVersion, count: response.result.messages.length } })
+        logger.info({ text: '消息同步成功', data: { conversationId, minVersion, maxVersion, count: response.result.messages.length } })
       }
       else {
-        this.logger.info({ text: '消息已同步', data: { conversationId, minVersion, maxVersion } })
+        logger.info({ text: '消息已同步', data: { conversationId, minVersion, maxVersion } })
       }
     }
     catch (error) {
-      this.logger.error({ text: '通过版本区间同步消息失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
+      logger.error({ text: '通过版本区间同步消息失败', data: { conversationId, minVersion, maxVersion, error: (error as Error)?.message } })
     }
   }
 
@@ -390,7 +376,7 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     if (messages.length === 0)
       return
 
-    this.logger.info({ text: '开始处理同步到的消息数据', data: { messageCount: messages.length } })
+    logger.info({ text: '开始处理同步到的消息数据', data: { messageCount: messages.length } })
 
     // 格式化消息数据，转换为数据库格式
     const formattedMessages = messages.map(msg => ({
@@ -412,58 +398,45 @@ class MessageBusiness extends BaseBusiness<MessageSyncItem> {
     // 批量保存到本地数据库
     await dBServiceMessage.batchCreate({ messages: formattedMessages })
 
-    this.logger.info({ text: '消息数据保存成功', data: { messageCount: formattedMessages.length } })
+    logger.info({ text: '消息数据保存成功', data: { messageCount: formattedMessages.length } })
   }
 
 
   /**
-   * 这里的同步逻辑是基于会话的具体版本来同步的
+   * 通话锚点状态原地更新（不占 seq、不产生未读）。
+   * 服务端通过 chat_message_call_status_receive 增量事件下发，终态幂等不回退。
    */
-  async syncMessagesByVersion(conversationId: string, version: number) {
-    this.addToQueue({
-      key: conversationId,
-      data: { conversationId, version },
-      timestamp: Date.now(),
+  async applyCallAnchorPatch(conversationId: string, body: {
+    messageId: string
+    status: number
+    duration: number
+    callMode: number
+    msgPreview: string
+  }) {
+    const { messageId, status, duration, callMode, msgPreview } = body
+    if (!messageId || !conversationId || status < 2 || status > 5)
+      return
+
+    const existing = await dBServiceMessage.getById(messageId)
+    if (!existing || existing.conversationId !== conversationId)
+      return
+
+    const msg = JSON.parse(existing.msg)
+    if (msg.type !== 9 || !msg.callMsg || msg.callMsg.status >= 2)
+      return
+
+    msg.callMsg.status = status
+    msg.callMsg.duration = duration
+    msg.callMsg.callMode = callMode
+    await dBServiceMessage.updateContent(messageId, msg, msgPreview)
+
+    const [formatted] = await this.formatChatMessages([{ ...existing, msg: JSON.stringify(msg), msgPreview }])
+    sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_PATCH, {
       conversationId,
-      minVersion: version,
-      maxVersion: version,
+      message: formatted,
     })
   }
 
-  /**
-   * 实现 BaseBusiness 的抽象方法
-   */
-  protected async processBatchRequests(items: MessageSyncItem[]): Promise<void> {
-    // 按 conversationId 聚合版本范围
-    const conversationMap = new Map<string, { minVersion: number, maxVersion: number }>()
-
-    for (const item of items) {
-      const existing = conversationMap.get(item.conversationId)
-      if (existing) {
-        existing.minVersion = Math.min(existing.minVersion, item.minVersion)
-        existing.maxVersion = Math.max(existing.maxVersion, item.maxVersion)
-      }
-      else {
-        conversationMap.set(item.conversationId, {
-          minVersion: item.minVersion,
-          maxVersion: item.maxVersion,
-        })
-      }
-    }
-
-    // 批量同步消息数据
-    for (const [conversationId, versionRange] of conversationMap) {
-      await this.syncMessagesByVersionRange(conversationId, versionRange.minVersion, versionRange.maxVersion)
-    }
-
-    // 发送消息表更新通知 - 为每个更新的会话发送通知
-    for (const [conversationId, versionRange] of conversationMap) {
-      sendMainNotification('*', NotificationModule.DATABASE_CHAT, NotificationChatCommand.MESSAGE_UPDATE, {
-        conversationId,
-        seq: versionRange.maxVersion, // 使用最大版本号作为最新序列号
-      })
-    }
-  }
 }
 
 export default new MessageBusiness()

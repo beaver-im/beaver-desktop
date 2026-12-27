@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -30,7 +30,6 @@ export enum MessageType {
   AUDIO_FILE = 8, // 音频文件消息（用户上传的音频文件）
   CALL = 9, // 音视频通话
   WITHDRAW = 10, // 撤回消息
-  REPLY = 11, // 回复消息
   FORWARD = 12, // 转发消息（聊天记录）
   MARKDOWN = 13, // Markdown 富文本
   LINK = 14, // 链接卡片
@@ -43,10 +42,6 @@ export const CardType = {
   GROUP: 2,
   CIRCLE: 3,
 } as const
-/**
- * @deprecated Use MessageType.FORWARD instead
- */
-export const MERGED_FORWARD = MessageType.FORWARD
 
 // 消息发送状态
 export enum MessageStatus {
@@ -87,7 +82,7 @@ export interface IMessage {
   emojiMsg?: IEmojiMessage | null | undefined
   notificationMsg?: INotificationMessage | null | undefined
   audioFileMsg?: IAudioFileMessage | null | undefined
-  replyMsg?: IReplyMessage | null | undefined
+  reply?: IReplyRef | null | undefined
   forwardMsg?: IForwardMessage | null | undefined
   withdrawMsg?: IWithdrawMessage | null | undefined
   callMsg?: ICallMessage | null | undefined
@@ -138,10 +133,11 @@ export interface INotificationMessage {
   actors: string[] // 相关用户ID列表
 }
 
-// 回复消息
-export interface IReplyMessage {
-  originMsgId: string // 被回复的消息ID
-  originMsg?: IMessage | null // 被回复的消息内容快照
+// 回复引用元数据（服务端派生 originSeq/originPreview，不携带原文快照）
+export interface IReplyRef {
+  originMsgId: string
+  originSeq: number
+  originPreview: string
 }
 
 
@@ -156,13 +152,13 @@ export interface IForwardMessage {
 // 撤回消息
 export interface IWithdrawMessage {
   originMsgId: string
-  originMsg?: IMessage | null // 被撤回的消息内容快照
 }
 
 // 通话消息
 export interface ICallMessage {
   roomId: string
   callType: number
+  callMode: number
   status: number
   duration?: number
 }
@@ -273,6 +269,10 @@ export interface IConversationInfoRes {
    * @description: 是否免打扰
    */
   isMuted: boolean
+  /**
+   * @description: 是否有未读的 @我/@全体 消息
+   */
+  hasMention?: boolean
 }
 
 // 最近聊天列表请求
@@ -364,14 +364,6 @@ export interface IRecallMessageReq {
 export interface IRecallMessageRes {
   messageId: string // 客户端消息ID
   recallTime: string // 撤回时间
-}
-
-// 转发请求 (已废弃，统一使用 IForwardMessageReq)
-/** @deprecated */
-export interface IForwardMessageResOld {
-  id: number // 数据库自增ID
-  messageId: string // 客户端消息ID
-  forwardTime: string
 }
 
 // 批量删除消息请求（仅对自己生效，对方仍可见）
@@ -516,6 +508,7 @@ export interface IUserConversationSettingById {
   isPinned: boolean // 是否置顶
   isMuted: boolean // 是否免打扰
   userReadSeq: number // 用户已读序列号
+  atSeq: number // 最后一条 @我/@全体 消息的序列号
   version: number // 版本号
   createdAt: number // 创建时间戳
   updatedAt: number // 更新时间戳

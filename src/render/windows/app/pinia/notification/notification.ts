@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -28,8 +28,8 @@ export interface INotificationSummary {
   byCat?: Array<{ category: string, unread: number }>
 }
 
-// 与后端 notifyconst.Category* 对齐：只有 social / group / moment 三类
-const DEFAULT_CATEGORIES = ['social', 'group', 'moment']
+// 通讯录申请不再走通知分类未读；朋友圈仍用 moment
+const DEFAULT_CATEGORIES = ['moment']
 
 export const useNotificationStore = defineStore('useNotificationStore', {
   state: () => ({
@@ -47,7 +47,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
 
   actions: {
     /**
-     * 初始化未读数据（三类都统计：好友入口取 social/group，朋友圈入口取 moment）
+     * 初始化未读数据（朋友圈入口取 moment）
      */
     async init(categories: string[] = DEFAULT_CATEGORIES) {
       this.reset()
@@ -104,13 +104,7 @@ export const useNotificationStore = defineStore('useNotificationStore', {
      */
     async markCategoryAsViewed(category: string) {
       try {
-        // 获取该分类的未读数量
-        const unreadCount = this.getCategoryUnread(category)
-        if (unreadCount === 0) {
-          return
-        }
-
-        // 调用API标记该分类的所有通知为已读
+        // 始终调用服务端推进已读水位，避免本地缓存未同步时漏标
         await markReadByCategoryApi({ category })
 
         // 更新本地store，将该分类的未读数量设置为0

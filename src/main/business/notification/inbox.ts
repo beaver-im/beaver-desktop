@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -95,6 +95,7 @@ class NotificationInboxBusiness extends BaseBusiness<NotificationInboxSyncItem> 
             isRead: inbox.isRead ? 1 : 0,
             readAt: inbox.readAt,
             status: inbox.status,
+            isDeleted: inbox.isDeleted ? 1 : 0,
             silent: inbox.silent ? 1 : 0,
             createdAt: inbox.createdAt,
             updatedAt: inbox.updatedAt,
@@ -131,14 +132,12 @@ class NotificationInboxBusiness extends BaseBusiness<NotificationInboxSyncItem> 
       const hasCategories = !!categories && categories.length > 0
       const filterCategories = hasCategories ? categories : ['social', 'group', 'system', 'moment']
 
-      // 为每个分类计算真正的未读数：createdAt > lastReadAt 且 isRead = 0
+      // 未读口径与服务端一致：未单条已读、未删除、状态正常，且版本高于该分类已读水位
       const byCatPromises = filterCategories.map(async (category) => {
-        // 获取该分类的游标时间
         const cursor = await dBServiceNotificationReadCursor.getCursor({ userId, category })
-        const lastReadAt = cursor?.lastReadAt || 0
+        const readVersion = cursor?.version || 0
 
-        // 计算该分类的未读数
-        const unreadCount = await dBServiceNotificationInbox.getUnreadCountAfterTime({ userId, category, afterTime: lastReadAt })
+        const unreadCount = await dBServiceNotificationInbox.getUnreadCountAfterVersion({ userId, category, afterVersion: readVersion })
 
         return {
           category,

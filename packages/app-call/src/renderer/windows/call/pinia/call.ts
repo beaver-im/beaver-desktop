@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -29,8 +29,8 @@ export type CallMember = {
   userId: string
   nickName: string
   avatar: string
-  /** 成员状态：calling 呼叫中/等待接听，joined 已进房，left 已离开，rejected 已拒绝，busy 忙碌占线 */
-  status: 'calling' | 'joined' | 'left' | 'rejected' | 'busy'
+  /** 成员状态：calling 呼叫中/等待接听，joined 已进房，left 已离开，rejected 已拒绝，timeout 超时未接 */
+  status: 'calling' | 'joined' | 'left' | 'rejected' | 'timeout'
   /** 远程视频轨道 SID（LiveKit），仅远程有；本地轨道不用 sid */
   sid?: string
   /** 视频轨道（本地/远程共用，markRaw） */
@@ -108,7 +108,7 @@ export const usecallStore = defineStore('usecallStore', {
         1: 'calling',
         2: 'joined',
         3: 'rejected',
-        4: 'busy',
+        4: 'timeout',
         5: 'left'
       }
 

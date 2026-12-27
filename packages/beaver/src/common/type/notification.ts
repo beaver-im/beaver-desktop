@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  */
@@ -110,6 +110,10 @@ export enum NotificationCallCommand {
    */
   CALL_CANCELLED = 'callCancelled',
   /**
+   * 单个参与者振铃超时（群聊仅更新该成员，不关闭整场）
+   */
+  CALL_TIMEOUT = 'callTimeout',
+  /**
    * 流程结束 (App 列表移除)
    */
   CALL_ENDED = 'callEnded',
@@ -158,17 +162,15 @@ export enum NotificationSearchToVerifyCommand {
 
 export enum NotificationChatCommand {
   /**
-   * 会话表更新 - conversations表有变更
+   * 聊天状态已一致性落库。只携带受影响的会话 ID，渲染层从主进程 DB 拉取一致快照。
+   * 所有数据同步路径（WS 聚合/单表更新、启动补齐、已读同步）统一收敛到此命令。
    */
-  CONVERSATION_UPDATE = 'conversationUpdate',
+  CHAT_STATE_CHANGED = 'chatStateChanged',
   /**
-   * 消息表更新 - messages表有变更
+   * 仅消息内存态增量（本地发送中 / 超时失败 / 通话锚点原地更新）。
+   * 不改会话与未读数；未读数只由 CHAT_STATE_CHANGED 的快照刷新驱动。
    */
-  MESSAGE_UPDATE = 'messageUpdate',
-  /**
-   * 用户会话设置表更新 - user_conversations表有变更
-   */
-  USER_CONVERSATION_UPDATE = 'userConversationUpdate',
+  MESSAGE_PATCH = 'messagePatch',
   /**
    * 消息媒体状态表更新 - message_medias表有变更
    */

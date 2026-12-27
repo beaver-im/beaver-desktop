@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -87,7 +87,9 @@
 </template>
 
 <script lang="ts">
-import { useNotificationStore } from 'renderModule/windows/app/pinia/notification/notification'
+import { useFriendVerifyStore } from 'renderModule/windows/app/pinia/friend/friend-verify'
+import { useGroupJoinRequestStore } from 'renderModule/windows/app/pinia/group/group-join-request'
+import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useFriendViewStore } from 'renderModule/windows/app/pinia/view/friend'
 import { computed, ref } from 'vue'
 import Logger from 'renderModule/utils/logger'
@@ -112,7 +114,9 @@ export default {
   },
   setup() {
     const friendViewStore = useFriendViewStore()
-    const notificationStore = useNotificationStore()
+    const friendVerifyStore = useFriendVerifyStore()
+    const groupJoinRequestStore = useGroupJoinRequestStore()
+    const userStore = useUserStore()
 
     // 选项卡配置：tab 层是稳定的三个大类，新类型一律并进「机器人」列表靠行内标签区分，tab 不再增加
     const tabs = ref([
@@ -139,7 +143,6 @@ export default {
     const notificationList = ref([{
       key: 'notification',
       text: '通知',
-      badgeCategories: ['social', 'group'],
     }])
 
     // 当前选中的项目ID - 从 friend view store 获取
@@ -152,18 +155,9 @@ export default {
       friendViewStore.setCurrentTab(tab)
     }
 
-    const handleNotificationClick = async (value: string) => {
-      // 点击通知入口：跳转到通知页面，并标记该分类为已读
-      // 这符合用户习惯：点击查看通知后，红点消失
-      const notificationItem = notificationList.value.find(item => item.key === value)
-      if (notificationItem && notificationItem.badgeCategories) {
-        // 标记相关分类为已读（调用后端API）
-        for (const category of notificationItem.badgeCategories) {
-          await notificationStore.markCategoryAsViewed(category)
-        }
-      }
-
+    const handleNotificationClick = (value: string) => {
       friendViewStore.setSelectedConversationWithType('', 'notification')
+      friendViewStore.bumpNotificationRefreshKey()
     }
     // 处理添加菜单指令（Dropdown 的 command 事件）
     const handlePopupCommand = async (command: string | number) => {
@@ -188,14 +182,10 @@ export default {
       friendViewStore.setSelectedConversationWithType(id, type)
     }
 
-    const badgeCount = (item: any) => {
-      if (item.badgeCategories && Array.isArray(item.badgeCategories)) {
-        return item.badgeCategories.reduce((sum: number, cat: string) => sum + notificationStore.getCategoryUnread(cat), 0)
-      }
-      if (item.badgeCategory) {
-        return notificationStore.getCategoryUnread(item.badgeCategory)
-      }
-      return 0
+    const badgeCount = (_item: any) => {
+      const pendingFriends = friendVerifyStore.friendVerifyList.filter(row => row.flag === 'receive' && row.status === 0).length
+      const pendingGroups = groupJoinRequestStore.groupJoinRequestList.filter(row => row.status === 0 && row.applicantId !== userStore.getUserId).length
+      return pendingFriends + pendingGroups
     }
 
     return {

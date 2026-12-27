@@ -1,7 +1,7 @@
 # Beaver IM Desktop
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](package.json)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-3.1.4-blue.svg)](package.json)
 [![Electron](https://img.shields.io/badge/Electron-44.x-green.svg)](https://electronjs.org/)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@ Desktop instant messaging client for Beaver IM built with Electron, Vue 3, and T
 
 Core Closed Loop: `beaver-desktop` paired with [beaver-server](https://github.com/beaver-im/beaver-server) forms a complete, runnable IM closed loop. `beaver-desktop-package/` (`ai` / `online`) and `beaver-server-package/` are independent, optional value-added capability packs and services—core IM works normally without them.
 
-**Current Version: [3.0.4](package.json)** (see [`package.json`](package.json) and [`VERSION`](VERSION))
+**Current Version: [3.1.0](package.json)** (see [`package.json`](package.json) and [`VERSION`](VERSION))
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -140,7 +140,7 @@ If this project helps you, consider buying the author a coffee:
 
 ## License & Legal Disclaimer
 
-This project is licensed under the [MIT License](LICENSE) — see [LICENSE](LICENSE).
+This project is licensed under the [Apache-2.0 License](LICENSE) — see [LICENSE](LICENSE).
 
 Summary:
 

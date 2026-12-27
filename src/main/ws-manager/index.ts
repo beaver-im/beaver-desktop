@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -22,6 +22,7 @@ import type { Buffer } from 'node:buffer'
 import { getCurrentConfig } from 'commonModule/config'
 import { store } from 'mainModule/store'
 import Logger from 'mainModule/utils/logger/index'
+import { getClientHeaders } from 'mainModule/utils/config/header'
 import { generateUserAgentIdentifier } from 'mainModule/utils/ua'
 
 import WebSocket from 'ws'
@@ -63,6 +64,7 @@ interface WsEventCallbacks {
   onDisconnect?(code?: number, reason?: Buffer): void
   onReconnectFailed?(): void
   onError?(error: any): void
+  onUnauthorized?(): void
 }
 
 interface WsControlFrame {
@@ -138,23 +140,37 @@ class WsManager {
     }
 
     try {
-      const deviceId = process.custom.DEVICE_ID
-
       const params = new URLSearchParams({
         token,
         userId,
-        platform: process.custom.PLATFORM,
-        deviceId,
+        deviceId: process.custom.DEVICE_ID,
       })
 
       const userAgent = generateUserAgentIdentifier()
-
       logger.info({ text: 'WebSocket连接地址', data: { wsUrl, userId } })
 
       this.socket = new WebSocket(`${wsUrl}?${params.toString()}`, {
         headers: {
-          'User-Agent': userAgent
+          'User-Agent': userAgent,
+          deviceId: process.custom.DEVICE_ID,
+          deviceMode: 'desktop',
+          deviceOs: process.custom.PLATFORM,
         },
+      })
+
+      this.socket.on('unexpected-response', (_req, res) => {
+        const statusCode = res.statusCode || 0
+        const chunks: Buffer[] = []
+        res.on('data', (chunk: Buffer) => chunks.push(chunk))
+        res.on('end', () => {
+          const body = Buffer.concat(chunks).toString()
+          logger.error({ text: 'WebSocket握手失败', data: { statusCode, body } })
+          if (statusCode === 401) {
+            this.isManualClose = true
+            this.clearTimers()
+            this.eventCallbacks.onUnauthorized?.()
+          }
+        })
       })
 
       this.socket.on('open', () => {

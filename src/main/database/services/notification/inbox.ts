@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -38,8 +38,8 @@ import type {
   DBGetVersionMapByEventIdsRes,
   DBGetByEventIdsReq,
   DBGetByEventIdsRes,
-  DBGetUnreadCountAfterTimeReq,
-  DBGetUnreadCountAfterTimeRes,
+  DBGetUnreadCountAfterVersionReq,
+  DBGetUnreadCountAfterVersionRes,
   DBGetBasicUnreadByCategoriesReq,
   DBGetBasicUnreadByCategoriesRes,
   DBGetByUserIdAndCategoriesReq,
@@ -69,6 +69,7 @@ class dBServiceNotificationInbox extends BaseService {
           readAt: sql.raw(`excluded.read_at`),
           status: sql.raw(`excluded.status`),
           silent: sql.raw(`excluded.silent`),
+          isDeleted: sql.raw(`excluded.is_deleted`),
           updatedAt: sql.raw(`excluded.updated_at`),
         },
       })
@@ -84,7 +85,7 @@ class dBServiceNotificationInbox extends BaseService {
     if (!eventIds.length)
       return
 
-    const readTime = readAt ?? Math.floor(Date.now() / 1000)
+    const readTime = readAt ?? Date.now()
     await this.db.update(notificationInboxes)
       .set({
         isRead: 1,
@@ -232,16 +233,19 @@ class dBServiceNotificationInbox extends BaseService {
   }
 
   /**
-   * @description 获取指定时间之后指定分类的未读数量
+   * @description 获取版本水位之后指定分类的未读数量
+   * 未读口径：未删除、状态正常、未单条已读，且版本高于分类已读水位。
    */
-  async getUnreadCountAfterTime(req: DBGetUnreadCountAfterTimeReq): Promise<DBGetUnreadCountAfterTimeRes> {
-    logger.info({ text: 'getUnreadCountAfterTime 开始' })
-    const { userId, category, afterTime } = req
+  async getUnreadCountAfterVersion(req: DBGetUnreadCountAfterVersionReq): Promise<DBGetUnreadCountAfterVersionRes> {
+    logger.info({ text: 'getUnreadCountAfterVersion 开始' })
+    const { userId, category, afterVersion } = req
     const unreadCount = await this.db.$count(notificationInboxes, and(
       eq(notificationInboxes.userId as any, userId as any),
       eq(notificationInboxes.category as any, category as any),
-      gt(notificationInboxes.createdAt as any, afterTime),
+      gt(notificationInboxes.version as any, afterVersion as any),
       eq(notificationInboxes.isRead as any, 0),
+      eq(notificationInboxes.isDeleted as any, 0),
+      eq(notificationInboxes.status as any, 1),
     ))
     return unreadCount
   }

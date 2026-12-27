@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -24,11 +24,9 @@ import { ChatType, isP2PChatType } from 'commonModule/utils/conversation/chatTyp
 import { defineStore } from 'pinia'
 import Logger from 'renderModule/utils/logger'
 import { getRecentChatInfoApi } from 'renderModule/api/chat'
-import { updateReadSeqApi } from 'renderModule/api/chat'
 import { useCircleStore } from '../circle/circle'
 import { useContactStore } from '../contact/contact'
 import { useGroupStore } from '../group/group'
-import { useMessageStore } from '../message/message'
 import { useUserStore } from '../user/user'
 
 const logger = new Logger('ConversationStore')
@@ -47,12 +45,6 @@ export const useConversationStore = defineStore('useConversationStore', {
      * @description: 当前加载的最大版本号（用于增量同步）
      */
     currentMaxVersion: 0,
-
-    /**
-     * @description: 已读序列号更新缓存，避免重复API调用
-     */
-    lastReadSeqUpdate: null as Map<string, number> | null,
-
   }),
 
   getters: {
@@ -325,67 +317,17 @@ export const useConversationStore = defineStore('useConversationStore', {
     },
 
     /**
-     * @description: 标记会话为已读（本地立即更新 + API同步）
+     * @description: 标记会话为已读。
+     * 不再乐观清零；由主进程以本地库 maxSeq 为权威同步服务端并落库，
+     * 再通过 CHAT_STATE_CHANGED 统一刷新未读数与托盘。
      */
     async markConversationAsRead(conversationId: string) {
       logger.info({ text: '标记会话为已读', data: { conversationId } })
-      electron.notification.deleteTrayItem(conversationId)
-
-      // 1. 立即在本地清零未读数（乐观更新）
-      const conversationIndex = this.conversations.findIndex(conv => conv.conversationId === conversationId)
-
-      if (conversationIndex !== -1) {
-        // 将未读数设为0
-        this.conversations[conversationIndex].unreadCount = 0
-
-        logger.info({ text: '本地清零未读数', data: { conversationId } })
-      }
-
-      // 2. 同步更新托盘
-
-      // 3. 异步调用API更新后端已读数
-      setTimeout(async () => {
-        await this.syncReadSeqToServer(conversationId)
-      }, 100)
-    },
-
-
-    /**
-     * @description: 同步已读序列号到服务器
-     */
-    async syncReadSeqToServer(conversationId: string) {
       try {
-        // 获取最新消息序列号
-        const messageStore = useMessageStore()
-        const messages = messageStore.getChatHistory(conversationId)
-
-        if (!messages || messages.length === 0) {
-          return
-        }
-
-        const maxSeq = Math.max(...messages.map((m: any) => m.seq || 0))
-
-        // 检查是否已经更新过这个序列号
-        const lastUpdate = this.lastReadSeqUpdate?.get(conversationId)
-        if (lastUpdate === maxSeq) {
-          return // 已经更新过
-        }
-
-        if (maxSeq > 0) {
-          // 调用API更新已读数
-          await updateReadSeqApi({ conversationId, readSeq: maxSeq })
-
-          // 记录更新状态
-          if (!this.lastReadSeqUpdate) {
-            this.lastReadSeqUpdate = new Map()
-          }
-          this.lastReadSeqUpdate.set(conversationId, maxSeq)
-
-          logger.info({ text: '同步已读数到服务器', data: { conversationId, readSeq: maxSeq } })
-        }
+        await electron.database.chat.markConversationRead({ conversationId })
       }
       catch (error) {
-        logger.error({ text: '同步已读数失败', data: { conversationId, error: (error as Error)?.message } })
+        logger.error({ text: '标记会话已读失败', data: { conversationId, error: (error as Error)?.message } })
       }
     },
 
@@ -395,10 +337,10 @@ export const useConversationStore = defineStore('useConversationStore', {
     updateTrayUnreadItems() {
       electron.notification.updateTray({
         menuItems: this.conversations
-          .filter(conversation => !conversation.isMuted && (conversation.unreadCount || 0) > 0)
+          .filter(conversation => (!conversation.isMuted || conversation.hasMention) && (conversation.unreadCount || 0) > 0)
           .map(conversation => ({
             id: conversation.conversationId,
-            label: `${conversation.nickName}`,
+            label: `${conversation.hasMention ? '[有人@我] ' : ''}${conversation.nickName}`,
             count: conversation.unreadCount,
             type: 'chat' as const
           }))
@@ -421,61 +363,24 @@ export const useConversationStore = defineStore('useConversationStore', {
     },
 
     /**
-     * @description: 通过会话ID初始化会话（确保会话存在）
-     * 优先级：本地store -> 主进程数据库 -> 服务端API
+     * @description: 通过会话ID初始化会话（始终从主进程 DB 拉取一致快照）
      */
     async initConversationById(conversationId: string) {
-      // 1. 先检查本地store是否已存在
-      const existingConversation = this.conversations.find((c: IConversationItem) => c.conversationId === conversationId)
-      if (existingConversation) {
-        return existingConversation
-      }
-
-      // 2. 本地不存在，从主进程数据库查询（包含隐藏的会话）
-      try {
-        const localResult = await electron.database.chat.getConversationInfo({
-          conversationId,
-        })
-
-        if (localResult) {
-          // 主进程有数据，添加到store并移到顶部
-          this.upsertConversation(localResult)
-          this.moveConversationToTop(conversationId)
-          return localResult
-        }
-      }
-      catch (error) {
-        logger.warn({ text: '从主进程获取会话信息失败', data: { conversationId, error: (error as Error)?.message } })
-      }
-
-      // 3. 主进程也没有，从服务端获取
-      try {
-        const serverResult = await getRecentChatInfoApi({
-          conversationId,
-        })
-
-        if (serverResult && serverResult.result) {
-          // 服务端有数据，添加到store并移到顶部
-          this.upsertConversation(serverResult.result)
-          this.moveConversationToTop(conversationId)
-          return serverResult.result
-        }
-      }
-      catch (error) {
-        logger.error({ text: '从服务端获取会话信息失败', data: { conversationId, error: (error as Error)?.message } })
-        throw error
-      }
-
-      // 4. 都没有找到
-      throw new Error(`会话 ${conversationId} 不存在`)
+      await this.batchUpdateConversationsByIds([conversationId])
+      const conversation = this.getConversationInfo(conversationId)
+      if (!conversation)
+        throw new Error(`会话 ${conversationId} 不存在`)
+      this.moveConversationToTop(conversationId)
+      return conversation
     },
 
     /**
      * @description: 根据会话ID批量更新会话信息（用于数据库更新通知）
      */
-    async batchUpdateConversationsByIds(conversationIds: string[]) {
+    async batchUpdateConversationsByIds(conversationIds: string[]): Promise<Map<string, IConversationItem>> {
+      const snapshots = new Map<string, IConversationItem>()
       if (!conversationIds || conversationIds.length === 0) {
-        return
+        return snapshots
       }
 
       try {
@@ -488,8 +393,9 @@ export const useConversationStore = defineStore('useConversationStore', {
             })
             logger.info({ text: '批量更新会话获取本地信息', data: { conversationId, found: !!localResult } })
             if (localResult) {
-              // 2. 更新本地store中的会话信息
+              // 2. 更新本地store中的会话信息，并记录权威快照
               this.upsertConversation(localResult)
+              snapshots.set(conversationId, localResult)
               return { conversationId, success: true }
             }
             else {
@@ -529,6 +435,8 @@ export const useConversationStore = defineStore('useConversationStore', {
         else {
           logger.info({ text: '批量更新会话信息完成', data: { successCount } })
         }
+
+        return snapshots
       }
       catch (error) {
         logger.error({ text: '批量更新会话信息失败', data: { conversationCount: conversationIds.length, error: (error as Error)?.message } })

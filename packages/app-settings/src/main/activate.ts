@@ -1,13 +1,13 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  */
 
 import type { IMainActivateContext } from '@beaver-im/beaver'
 import { SettingsCommand } from '../common/type/ipc/command'
-import { registerIpcHandler, registerPostLoginHook } from '@beaver-im/beaver/main'
+import { registerDataSyncHook, registerIpcHandler, registerPostLoginHook } from '@beaver-im/beaver/main'
 import settingsHandler from './ipc/render-to-main/settings'
 
 /**
@@ -19,7 +19,10 @@ export async function activate(_ctx: IMainActivateContext): Promise<void> {
   registerIpcHandler(Object.values(SettingsCommand), (event, command, data) =>
     settingsHandler.handle(event, command as any, data),
   )
-  registerPostLoginHook(async () => {
-    await settingsHandler.handle(void 0 as any, SettingsCommand.SETTINGS_INIT, {})
+  registerPostLoginHook(() => {
+    settingsHandler.applyLocal()
+  })
+  registerDataSyncHook(async () => {
+    await settingsHandler.init()
   })
 }

@@ -1,18 +1,18 @@
 <!--
   Copyright (c) 2024-2026 Beaver IM Team
-  SPDX-License-Identifier: MIT
+  SPDX-License-Identifier: Apache-2.0
   Project: beaver-desktop
   https://github.com/beaver-im/beaver-desktop
 
   中文：
   本文件为海狸 IM（Beaver IM）开源项目源代码。
-  版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+  版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
   禁止删除、篡改或替换本文件头部版权与许可声明。
   使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
 
   English:
   This file is part of the Beaver IM open-source project.
-  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+  Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 -->
@@ -40,10 +40,12 @@
       <!--  -->
       <div class="message-content" @contextmenu.prevent="handleContextMenu($event, message)"
         @click="handleMessageClick($event, message)">
+        <!-- 回复引用条（任意消息可携带，服务端派生 preview） -->
+        <ReplyReference v-if="message.msg.reply" :reply="message.msg.reply" />
         <!-- 已撤回消息 -->
         <RecalledMessage v-if="message.msg.type === 10" :msg="message.msg" :sender="(message.sender as any)" />
         <!-- 文本消息组件 -->
-        <TextMessage v-else-if="message.msg.type === 1" :msg="message.msg" />
+        <TextMessage v-else-if="message.msg.type === 1" :msg="message.msg" :group-id="currentGroupId" />
         <!-- 图片消息组件 -->
         <ImageMessage v-else-if="message.msg.type === 2 && message.msg.imageMsg" :msg="message.msg" />
         <!-- 视频消息组件 -->
@@ -65,8 +67,6 @@
         <EmojiMessage v-else-if="message.msg.type === 6 && message.msg.emojiMsg" :msg="message.msg" />
         <!-- 音视频通话组件（type=9） -->
         <CallMessage v-else-if="message.msg.type === 9" :msg="message.msg" />
-        <!-- 回复消息组件（type=11） -->
-        <ReplyMessage v-else-if="message.msg.type === 11" :msg="message.msg" :sender="(message.sender as any)" />
         <!-- 合并转发消息组件（type=12） -->
         <MergedForwardMessage v-else-if="message.msg.type === 12 && message.msg.forwardMsg" :msg="message.msg" />
         <!-- Markdown 消息组件（type=13） -->
@@ -103,6 +103,7 @@ import ContextMenu from '@beaver-im/beaver-ui/context-menu/index.vue'
 import { ChatCore } from 'renderModule/core/message/index'
 import BeaverImage from '@beaver-im/beaver-ui/image/index.vue'
 import { useConversationStore } from 'renderModule/windows/app/pinia/conversation/conversation'
+import { useGroupStore } from 'renderModule/windows/app/pinia/group/group'
 import { useMessageStore } from 'renderModule/windows/app/pinia/message/message'
 import { useUserStore } from 'renderModule/windows/app/pinia/user/user'
 import { useMessageViewStore } from 'renderModule/windows/app/pinia/view/message'
@@ -119,7 +120,7 @@ import ImageMessage from './message/image.vue'
 import MarkdownMessage from './message/markdown.vue'
 import MergedForwardMessage from './message/merged-forward.vue'
 import NotificationMessage from './message/notification.vue'
-import ReplyMessage from './message/reply.vue'
+import ReplyReference from './message/reply.vue'
 import RecalledMessage from './message/recalled.vue'
 import TextMessage from './message/text.vue'
 import VideoMessage from './message/video.vue'
@@ -146,7 +147,7 @@ export default defineComponent({
     MergedForwardMessage,
     NotificationMessage,
     RecalledMessage,
-    ReplyMessage,
+    ReplyReference,
     VideoMessage,
     VoiceMessage,
   },
@@ -154,6 +155,8 @@ export default defineComponent({
     const userStore = useUserStore()
     const messageStore = useMessageStore()
     const messageViewStore = useMessageViewStore()
+    const conversationStore = useConversationStore()
+    const groupStore = useGroupStore()
     const messageContainer = ref<HTMLElement | null>(null)
     // 右键菜单相关状态
     const contextMenuVisible = ref(false)
@@ -171,6 +174,15 @@ export default defineComponent({
       const history = messageStore.getChatHistory(currentId)
       const drafts = messageStore.getStreamDrafts(currentId)
       return drafts.length ? [...history, ...drafts] : history
+    })
+
+    // 当前会话是群聊时解析出群 ID，供消息内 @ 高亮反查成员昵称
+    const currentGroupId = computed(() => {
+      const conversationId = messageViewStore.currentChatId
+      if (!conversationId || conversationStore.getConversationInfo(conversationId)?.chatType !== 2)
+        return ''
+      return groupStore.getGroupIdByConversationId(conversationId)
+        || (conversationId.startsWith('group_') ? conversationId.slice(6) : '')
     })
 
     // 多选模式下点击消息气泡区域切换选中状态
@@ -325,6 +337,7 @@ export default defineComponent({
       CacheType,
       MessageStatus,
       messages,
+      currentGroupId,
       userStore,
       messageViewStore,
       messageContainer,

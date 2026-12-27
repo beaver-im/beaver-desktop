@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -25,7 +25,6 @@ import LoginApplication from 'mainModule/application/login'
 import cacheManager from 'mainModule/cache'
 import dbManager from 'mainModule/database/db'
 import { store } from 'mainModule/store'
-import Log from 'mainModule/utils/log'
 import Logger from 'mainModule/utils/logger'
 import wsManager from 'mainModule/ws-manager'
 
@@ -68,9 +67,6 @@ class AuthHandler {
       if (userInfo?.userId) {
         await cacheManager.init(userInfo.userId)
 
-        // 初始化用户日志
-        Log.init(userInfo.userId)
-
         logger.info({
           text: '开始初始化数据库',
         })
@@ -112,10 +108,7 @@ class AuthHandler {
       store.clearAll()
       logger.info({ text: 'Store数据已清空' })
 
-      // 2. 切换回公共日志
-      Log.init()
-
-      // 3. 打开login窗口
+      // 2. 打开login窗口
       LoginApplication.createBrowserWindow()
       // 2. 关闭所有窗口
       this.closeAllWindows()

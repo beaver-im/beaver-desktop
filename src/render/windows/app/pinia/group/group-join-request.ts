@@ -1,18 +1,18 @@
 /**
  * Copyright (c) 2024-2026 Beaver IM Team
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: Apache-2.0
  * Project: beaver-desktop
  * https://github.com/beaver-im/beaver-desktop
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
- * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
+ * 版权所有 © 2024-2026 Beaver IM Team，基于 Apache-2.0 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
  * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
- * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
+ * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the Apache License, Version 2.0.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
@@ -20,7 +20,7 @@
 import type { IGroupJoinRequestListRes } from 'commonModule/type/ajax/group'
 import { defineStore } from 'pinia'
 import Logger from 'renderModule/utils/logger'
-import { handleGroupJoinRequestApi } from 'renderModule/api/group'
+import { getGroupJoinRequestListApi, handleGroupJoinRequestApi } from 'renderModule/api/group'
 import { useContactStore } from '../contact/contact'
 
 const logger = new Logger('GroupJoinRequestStore')
@@ -87,15 +87,15 @@ export const useGroupJoinRequestStore = defineStore('groupJoinRequestStore', {
     /**
      * @description: 初始化加载群申请列表
      */
-    async init(page: number = 1, limit: number = 20) {
+    async init(page: number = 1, limit: number = 1000) {
       try {
-        const res = await electron.database.group.getAllGroupJoinRequests({
+        const res = await getGroupJoinRequestListApi({
           page,
           limit,
         })
 
-        this.groupJoinRequestList = res.list || []
-        this.totalCount = res.count || 0
+        this.groupJoinRequestList = res?.result?.list || []
+        this.totalCount = res?.result?.count || 0
         this.currentPage = page
         this.pageSize = limit
         return res
@@ -148,14 +148,14 @@ export const useGroupJoinRequestStore = defineStore('groupJoinRequestStore', {
 
       const nextPage = this.currentPage + 1
       try {
-        const res = await electron.database.group.getAllGroupJoinRequests({
+        const res = await getGroupJoinRequestListApi({
           page: nextPage,
           limit: this.pageSize,
         })
 
-        const newList = res.list || []
+        const newList = res?.result?.list || []
         this.groupJoinRequestList = [...this.groupJoinRequestList, ...newList]
-        this.totalCount = res.count || 0
+        this.totalCount = res?.result?.count || 0
         this.currentPage = nextPage
         return res
       }
